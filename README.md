@@ -39,6 +39,16 @@ Benzetmeler ve tekerlemeler `js/memo.js` dosyasındaki `MEMO` listesinden düzen
 - 🧩 **Kelime Kur** – heceleri / kelimeleri doğru sırayla diz
 - ✍️ **Harf Yazma** – parmakla harfin üzerinden geç (kapsama kontrolü yapılır)
 
+### 🐉 Boğaz'da Ejderha (3D oyun)
+Oyun Parkı'ndaki tam ekran 3D oyun. Çocuk, İstanbul Boğazı'nın üzerinde (iki yaka, köprüler, camiler,
+Galata Kulesi, Kız Kulesi, Rumeli Hisarı, vapurlar, martılar, gün batımı ve yansımalı deniz) büyük bir ejderha uçurur.
+- Harfler alfabe sırasıyla **sesli** söylenir; o harfin halkasından geçmek **+10** (art arda doğrularda bonus),
+  başka bir halkadan geçmek **+2** puan verir. İki kez kaçırılan harfin halkası parlayarak ipucu verir.
+- Yön: alttaki **sanal klavye** (▲ ◀ ▼ ▶, 🔥 HIZ, 🔊 Harf), klavyedeki ok/WASD tuşları ve Boşluk, ya da ekranı sürüklemek.
+- Puanın dörtte biri altın olarak kazanılır.
+- Three.js (MIT lisanslı) `vendor/three/` klasöründe gelir; ayrıca internet gerekmez. WebGL ve güncel bir tarayıcı gerekir
+  (iOS 16.4+, Chrome/Edge 89+).
+
 ### Ödül sistemi
 - ⭐ Her derste 1–3 yıldız (az hata = çok yıldız)
 - 🪙 Her doğru cevapta altın, ders sonunda bonus altın
@@ -88,6 +98,8 @@ elif/
 │   ├── memo.js              # Hafıza teknikleri ve harf animasyonları
 │   ├── games.js             # Alıştırmalar, kartlar, oyunlar
 │   └── app.js               # Ekranlar, ders akışı, ödüller
+├── js/dragon.js             # 3D ejderha oyunu (ES modülü)
+├── vendor/three/            # Three.js r160 (MIT)
 ├── icons/icon.svg
 ├── audio/manifest.json      # İsteğe bağlı ses kayıtları
 └── .github/workflows/deploy.yml

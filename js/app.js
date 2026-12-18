@@ -458,6 +458,7 @@ function letterModal(L) {
 
 /* ---------- Oyun parkı ---------- */
 const PARK_GAMES = [
+  { id: 'dragon', icon: '🐉', name: 'Boğaz’da Ejderha', desc: 'İstanbul’un üstünde uç, söylenen harfin halkasından geç!', big: true },
   { id: 'pop', icon: '🎈', name: 'Balon Patlat', desc: 'Doğru harfin balonlarını patlat!' },
   { id: 'memory', icon: '🃏', name: 'Hafıza Kartları', desc: 'Kartları çevir, harfi ve resmini bul.' },
   { id: 'listen', icon: '👂', name: 'Dinle ve Bul', desc: 'Duyduğun harfi seç.' },
@@ -474,7 +475,7 @@ function renderPark() {
     <p class="lead">Öğrendiğin harflerle oyna, altın ve çıkartma kazan! 🎁</p>
     <div class="park">${PARK_GAMES.map(g => {
       const lk = parkLocked(g);
-      return `<button class="pgame ${lk ? 'locked' : ''}" data-g="${g.id}"><span class="pi">${lk ? '🔒' : g.icon}</span><b>${g.name}</b><small>${lk ? `"${lessonById(g.need).name}" dersinden sonra açılır` : g.desc}</small></button>`;
+      return `<button class="pgame ${lk ? 'locked' : ''} ${g.big ? 'big' : ''}" data-g="${g.id}"><span class="pi">${lk ? '🔒' : g.icon}</span><b>${g.name}</b><small>${lk ? `"${lessonById(g.need).name}" dersinden sonra açılır` : g.desc}</small></button>`;
     }).join('')}</div>
   </main>`;
   $$('.pgame').forEach(b => b.onclick = () => {
@@ -485,7 +486,29 @@ function renderPark() {
   });
 }
 
+async function startDragon() {
+  Sound.ensure(); Voice.unlock();
+  toast('🐉 Ejderha uyanıyor…');
+  let mod;
+  try { mod = await import('./dragon.js'); } catch (e) {
+    console.error(e); toast('Oyun yüklenemedi. İnternet bağlantını kontrol et.'); return;
+  }
+  mod.start({
+    onExit: res => {
+      if (res.error) { toast('⚠️ ' + res.error); return; }
+      if (res.coins) {
+        addCoins(res.coins); bumpStreak();
+        const b = checkBadges(); App.save();
+        toast(`🪙 +${res.coins} altın kazandın!` + (b.length ? ` 🏅 ${b[0].name}` : ''));
+      }
+      if (res.again) startDragon(); else go('park');
+      if (!res.again && location.hash === '#/park') renderPark();
+    }
+  });
+}
+
 function startPark(id, L) {
+  if (id === 'dragon') { startDragon(); return; }
   const pool = learnedLetters();
   const g = PARK_GAMES.find(x => x.id === id);
   let make;
