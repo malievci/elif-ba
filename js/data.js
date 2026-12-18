@@ -228,27 +228,27 @@ const STICKERS = ['🐱', '🐶', '🐼', '🐨', '🦊', '🐯', '🐸', '🐵'
 /* Savaşçı kahramanlar – e: simge, n: ad, t: unvan, r: nadirlik, p: fiyat,
    c: renkler, s: [güç, hız, zekâ] */
 const RARITY = {
-  common: { name: 'Sıradan', icon: '⚔️' },
-  rare: { name: 'Nadir', icon: '💎' },
-  epic: { name: 'Epik', icon: '🔥' },
+  common: { name: 'Sıradan', icon: '🟢' },
+  rare: { name: 'Nadir', icon: '🔷' },
+  epic: { name: 'Epik', icon: '🟣' },
   legend: { name: 'Efsanevi', icon: '👑' }
 };
 const HEROES = [
-  { e: '🤺', n: 'Kılıç Ustası', t: 'Harf Şövalyesi', r: 'common', p: 0, c: ['#4facfe', '#1e3c72'], s: [6, 7, 5] },
-  { e: '🥷', n: 'Gölge Ninja', t: 'Sessiz Okuyucu', r: 'common', p: 0, c: ['#434343', '#0f0f1a'], s: [5, 9, 6] },
-  { e: '🦸', n: 'Süper Kahraman', t: 'Hece Bekçisi', r: 'common', p: 0, c: ['#ff512f', '#b3122e'], s: [8, 6, 5] },
-  { e: '🦸‍♀️', n: 'Süper Kahraman Kız', t: 'Nokta Avcısı', r: 'common', p: 0, c: ['#f953c6', '#7b1fa2'], s: [7, 7, 6] },
-  { e: '🧝', n: 'Okçu Elf', t: 'Keskin Göz', r: 'rare', p: 30, c: ['#56ab2f', '#134e1a'], s: [6, 8, 8] },
-  { e: '🧝‍♀️', n: 'Elf Prenses', t: 'Orman Koruyucusu', r: 'rare', p: 30, c: ['#43e97b', '#0f6b4b'], s: [6, 8, 9] },
-  { e: '🧙', n: 'Büyücü', t: 'Harf Sihirbazı', r: 'rare', p: 45, c: ['#8e2de2', '#2b0a5c'], s: [5, 5, 10] },
-  { e: '🤖', n: 'Savaş Robotu', t: 'Çelik Zırh', r: 'rare', p: 45, c: ['#bdc3c7', '#2c3e50'], s: [9, 6, 7] },
-  { e: '🦁', n: 'Aslan Yürek', t: 'Ormanın Kralı', r: 'epic', p: 80, c: ['#f7971e', '#a83d00'], s: [10, 7, 7] },
-  { e: '🐺', n: 'Kurt Savaşçı', t: 'Ay Işığı Avcısı', r: 'epic', p: 80, c: ['#5c6bc0', '#1a1446'], s: [8, 9, 7] },
-  { e: '🦅', n: 'Kartal Gözcü', t: 'Gökyüzü Hâkimi', r: 'epic', p: 100, c: ['#ffd200', '#8a5a00'], s: [7, 10, 8] },
-  { e: '🦈', n: 'Okyanus Avcısı', t: 'Derinlerin Efendisi', r: 'epic', p: 100, c: ['#00c6ff', '#003d73'], s: [9, 9, 6] },
-  { e: '🐉', n: 'Ejderha Lordu', t: 'Ateş Nefesli', r: 'legend', p: 180, c: ['#ff416c', '#5c0018'], s: [10, 9, 9] },
-  { e: '🦖', n: 'Dino Titan', t: 'Dünyayı Sarsan', r: 'legend', p: 180, c: ['#a8e063', '#1f5c10'], s: [10, 8, 8] },
-  { e: '🦄', n: 'Gökkuşağı Savaşçısı', t: 'Işığın Koruyucusu', r: 'legend', p: 250, c: ['#ff9a9e', '#7f00ff'], s: [9, 10, 10] }
+  { e: '🤺', n: 'Kaan Kılıç', t: 'Harf Şövalyesi', r: 'common', p: 0, c: ['#4facfe', '#1e3c72'], s: [6, 7, 5] },
+  { e: '🥷', n: 'Gölge', t: 'Sessiz Okuyucu', r: 'common', p: 0, c: ['#434343', '#0f0f1a'], s: [5, 9, 6] },
+  { e: '🦸', n: 'Volt', t: 'Hece Bekçisi', r: 'common', p: 0, c: ['#ff512f', '#b3122e'], s: [8, 6, 5] },
+  { e: '🦸‍♀️', n: 'Yıldız Ela', t: 'Nokta Avcısı', r: 'common', p: 0, c: ['#f953c6', '#7b1fa2'], s: [7, 7, 6] },
+  { e: '🧝', n: 'Okçu Arda', t: 'Keskin Göz', r: 'rare', p: 30, c: ['#56ab2f', '#134e1a'], s: [6, 8, 8] },
+  { e: '🧝‍♀️', n: 'Orman Nil', t: 'Yaprak Koruyucu', r: 'rare', p: 30, c: ['#43e97b', '#0f6b4b'], s: [6, 8, 9] },
+  { e: '🧙', n: 'Bilge Zeki', t: 'Harf Sihirbazı', r: 'rare', p: 45, c: ['#8e2de2', '#2b0a5c'], s: [5, 5, 10] },
+  { e: '🤖', n: 'Çelik Bot', t: 'Çekiç Kafa', r: 'rare', p: 45, c: ['#bdc3c7', '#2c3e50'], s: [9, 6, 7] },
+  { e: '🦁', n: 'Aslan Ali', t: 'Kalkan Kralı', r: 'epic', p: 80, c: ['#f7971e', '#a83d00'], s: [10, 7, 7] },
+  { e: '🐺', n: 'Kurt Bora', t: 'Ay Pençesi', r: 'epic', p: 80, c: ['#5c6bc0', '#1a1446'], s: [8, 9, 7] },
+  { e: '🦅', n: 'Kartal Kaya', t: 'Gökyüzü Mızrağı', r: 'epic', p: 100, c: ['#ffd200', '#8a5a00'], s: [7, 10, 8] },
+  { e: '🦈', n: 'Dalga Deniz', t: 'Üç Dişli Avcı', r: 'epic', p: 100, c: ['#00c6ff', '#003d73'], s: [9, 9, 6] },
+  { e: '🐉', n: 'Ejder Efe', t: 'Ateş Kılıcı', r: 'legend', p: 180, c: ['#ff416c', '#5c0018'], s: [10, 9, 9] },
+  { e: '🦖', n: 'Dino Doruk', t: 'Sopa Ustası', r: 'legend', p: 180, c: ['#a8e063', '#1f5c10'], s: [10, 8, 8] },
+  { e: '🦄', n: 'Gökkuşağı Ece', t: 'Yıldız Kalkanı', r: 'legend', p: 250, c: ['#ff9a9e', '#7f00ff'], s: [9, 10, 10] }
 ];
 const AVATARS = HEROES;
 const heroOf = e => HEROES.find(h => h.e === e) || HEROES[0];

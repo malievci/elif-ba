@@ -98,6 +98,7 @@ elif/
 │   ├── memo.js              # Hafıza teknikleri ve harf animasyonları
 │   ├── games.js             # Alıştırmalar, kartlar, oyunlar
 │   └── app.js               # Ekranlar, ders akışı, ödüller
+├── js/heroart.js            # Özgün çizgi film kahraman çizimleri (SVG)
 ├── js/dragon.js             # 3D ejderha oyunu (ES modülü)
 ├── vendor/three/            # Three.js r160 (MIT)
 ├── icons/icon.svg

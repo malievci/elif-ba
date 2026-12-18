@@ -94,7 +94,7 @@ function checkBadges() {
 function heroBadge(e, size = 'md', extra = '') {
   const h = heroOf(e);
   return `<span class="hb hb-${size} r-${h.r} ${extra}" style="--h1:${h.c[0]};--h2:${h.c[1]}">
-    <span class="hb-ring"></span><span class="hb-core"><span class="hb-e">${h.e}</span>${size === 'sm' ? '' : '<span class="hb-shine"></span>'}</span>
+    <span class="hb-bg"></span>${heroSVG(h, size === 'sm')}${size === 'sm' ? '' : '<span class="hb-shine"></span>'}
     ${h.r === 'legend' && size !== 'sm' ? '<span class="hb-spark">✨</span><span class="hb-spark s2">✦</span>' : ''}
   </span>`;
 }
@@ -108,6 +108,7 @@ function heroCard(h, state) {
     <span class="rar">${R.icon} ${R.name}</span>
     ${heroBadge(h.e, 'md')}
     <b class="hn">${h.n}</b><small class="ht">${h.t}</small>
+    <span class="hpow">⚡ ${h.s.reduce((x, y) => x + y, 0) * 10} GÜÇ</span>
     ${heroStats(h)}
     <span class="hprice">${state.includes('cur') ? 'Seçili ✓' : state.includes('own') ? 'Seç' : '🪙 ' + h.p}</span>
   </button>`;
