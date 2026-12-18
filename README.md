@@ -18,6 +18,19 @@ bir kez açıldıktan sonra çevrimdışı da çalışır. Kurulum, sunucu ya da
 Her ders önce **tanıtım kartlarıyla** (dokun-dinle) başlar, ardından oyunlara geçer.
 Bir ders bitince sıradaki ders açılır.
 
+### Hafıza teknikleri (harf öğretimi)
+Her yeni harf, adım adım oynayan animasyonlu bir **hafıza kartıyla** tanıtılır (🔁 ile tekrar izlenebilir):
+1. **Şekil benzetmesi** – harf tanıdık bir nesneyle eşleşir (Be = kayık 🛶, Mim = balon 🎈, Ayn = göz 👁️…); resim zıplayarak gelir ve köşeye küçülür.
+2. **Yazılış animasyonu** – harf kalemle **sağdan sola** yazılır.
+3. **Nokta vurgusu** – noktalar turuncu renkte parlar ve tek tek sayılır ("2 nokta üstünde!").
+4. **Kardeş harfler** – gövdesi aynı harfler (ب ت ث, ج ح خ, س ش…) yan yana, farkları renkli noktalarla gösterilir.
+5. **Tekerleme** – her harfin kısa, ritimli bir tekerlemesi sesli okunur.
+
+Derslerde bunları pekiştiren alıştırmalar vardır: **Noktaları say**, **Kardeşler karıştı! Hangisi?** (yanlışta benzetme ipucu çıkar)
+ve önceki derslerin harflerini yeniden soran **🔁 Hatırla!** soruları (aralıklı tekrar).
+Alfabe sayfasında her harfin hafıza animasyonu izlenebilir; Oyun Parkı'nda **Nokta Dedektifi** oyunu vardır.
+Benzetmeler ve tekerlemeler `js/memo.js` dosyasındaki `MEMO` listesinden düzenlenebilir.
+
 ### Oyun türleri
 - 👂 **Dinle ve Bul** – duyduğun harfi / heceyi / kelimeyi seç
 - 🖼️ **Resmi Bul** – harfle başlayan resmi ya da kelimenin resmini bul
@@ -72,6 +85,7 @@ elif/
 ├── js/
 │   ├── data.js              # Harfler, harekeler, kelimeler, cümleler, aşamalar
 │   ├── sound.js             # Efekt sesleri ve seslendirme
+│   ├── memo.js              # Hafıza teknikleri ve harf animasyonları
 │   ├── games.js             # Alıştırmalar, kartlar, oyunlar
 │   └── app.js               # Ekranlar, ders akışı, ödüller
 ├── icons/icon.svg

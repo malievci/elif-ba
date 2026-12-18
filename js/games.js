@@ -60,6 +60,23 @@ const Ex = {
   popText(target, say, pool, need = 5) {
     return { kind: 'pop', target, say, pool: [...new Set(pool)], need };
   },
+  /* Hafıza: nokta sayma, kardeş harfi ayırt etme, aralıklı tekrar */
+  dotCount(t) {
+    const n = MEMO[t.id].dots;
+    return { kind: 'choice', prompt: 'Bu harfin kaç noktası var?', show: layeredGlyph(t, 'q'), answer: n, after: t.arName,
+      options: [0, 1, 2, 3].map(k => ({ v: k, html: `<span class="dotsv">${k ? '<i></i>'.repeat(k) : '∅'}</span><small>${k ? k + ' nokta' : 'Noktasız'}</small>` })) };
+  },
+  familyPick(t) {
+    const fam = familyOf(t.id).map(id => LBY[id]);
+    return { kind: 'choice', prompt: `Kardeşler karıştı! Hangisi ${t.name}?`, say: t.arName, answer: t.id, hintText: MEMO[t.id].look,
+      options: U.shuffle(fam).map(l => ({ v: l.id, html: layeredGlyph(l) })) };
+  },
+  recall(t, pool) {
+    const e = Ex.letterListen(t, pool);
+    e.prompt = '🔁 Hatırla! Bu harf hangisi?';
+    e.recall = true;
+    return e;
+  },
   pop(t, pool, need = 5) { return Ex.popText(t.ch, t.arName, pool.map(l => l.ch), need); },
   trace(t) { return { kind: 'trace', ch: t.ch, say: t.arName, name: t.name }; },
 
@@ -167,14 +184,18 @@ const Lessons = {
         const g = l.letters.map(id => LBY[id]);
         const pool = LETTERS.slice(0, l.upto);
         const popPool = pool.length > 4 ? U.sample(pool, 6).concat(g) : g;
+        const old = LETTERS.slice(0, l.upto - g.length);           // önceki derslerin harfleri
+        const withFam = g.filter(L => familyOf(L.id));
         return {
           intro: g.map(L => ({ kind: 'letter', L })),
           ex: [
             ...U.shuffle(g).map(L => Ex.letterListen(L, pool)),
             Ex.letterMatch(g),
-            ...U.sample(g, 3).map(L => Ex.letterLook(L, pool)),
+            Ex.dotCount(U.pick(g)),
+            ...U.sample(g, 2).map(L => Ex.letterLook(L, pool)),
+            ...U.sample(withFam, 2).map(L => Ex.familyPick(L)),
             Ex.pop(U.pick(g), popPool),
-            ...U.sample(g, 2).map(L => Ex.letterName(L, pool)),
+            ...U.sample(old, 2).map(L => Ex.recall(L, pool)),        // aralıklı tekrar
             Ex.trace(U.pick(g))
           ]
         };
@@ -187,6 +208,7 @@ const Lessons = {
             ...p.slice(0, 4).map(L => Ex.letterListen(L, LETTERS)),
             Ex.letterMatch(U.sample(LETTERS, 4)),
             ...p.slice(4, 7).map(L => Ex.letterLook(L, LETTERS)),
+            ...U.sample(LETTERS.filter(L => familyOf(L.id)), 2).map(L => Ex.familyPick(L)),
             Ex.pop(p[7], U.sample(LETTERS, 6).concat(p[7])),
             ...p.slice(8, 10).map(L => Ex.letterName(L, LETTERS))
           ]
@@ -291,14 +313,12 @@ const Cards = {
       case 'letter': {
         const L = c.L;
         html = `<div class="card">
-          <span class="tag">Yeni harf</span>
-          <button class="big-letter" data-say="${L.arName}">${arHtml(L.ch, 'mega')}</button>
-          <div class="lname">${L.name}</div>
-          <p class="hint">${L.hint}</p>
+          <span class="tag">Yeni harf: ${L.name}</span>
+          ${Memo.html(L)}
           <button class="example" data-say="${L.word}"><span class="emo">${L.emoji}</span>${arHtml(L.word, 'lg')}<span class="tr">${L.wordTr}</span></button>
-          <p class="tip">👆 Harfe ve resme dokun, dinle!</p>
+          <p class="hint">🗣️ ${L.hint}</p>
         </div>`;
-        auto = () => Voice.instruct(`Bu harfin adı ${L.name}.`, L.arName);
+        auto = () => Memo.mount(root, L);
         break;
       }
       case 'forms': {
@@ -374,9 +394,13 @@ const Cards = {
         break;
       }
     }
+    Memo.stop();
     root.innerHTML = html;
     bindSay(root);
-    if (auto) setTimeout(auto, 250);
+    if (auto) {
+      if (c.kind === 'letter') auto();
+      else setTimeout(auto, 250);
+    }
   }
 };
 
@@ -417,6 +441,7 @@ const Games = {
       } else {
         b.classList.add('bad'); b.disabled = true;
         ctx.wrong();
+        if (ex.hintText) toast('💡 ' + ex.hintText);
       }
     }));
   },

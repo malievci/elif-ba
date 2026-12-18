@@ -135,7 +135,7 @@ const Modal = {
     this.el = bg;
     if (bind) bind(bg);
   },
-  close() { if (this.el) { this.el.remove(); this.el = null; } }
+  close() { if (this.el) { this.el.remove(); this.el = null; Memo.stop(); Voice.stop(); } }
 };
 
 function parentGate(cb) {
@@ -278,6 +278,7 @@ const Runner = {
 
   stop() {
     if (this.cleanup) { this.cleanup(); this.cleanup = null; }
+    Memo.stop();
     Voice.stop();
   },
 
@@ -416,15 +417,14 @@ function renderAlphabet() {
 function letterModal(L) {
   const f = letterForms(L);
   Modal.open(`<button class="mclose" data-close aria-label="Kapat">✕</button>
-    <button class="big-letter" data-say="${L.arName}">${arHtml(L.ch, 'mega')}</button>
-    <div class="lname">${L.name}</div>
+    ${Memo.html(L)}
     <p class="hint">${L.hint}</p>
     <div class="forms">${['iso', 'ini', 'med', 'fin'].map(p => `<div class="form"><small>${POS_NAMES[p]}</small>${arHtml(f[p], 'lg')}</div>`).join('')}</div>
     <div class="chips-ar">${HAREKE.map(h => { const s = syl(L, h); return `<button data-say="${s.say}">${arHtml(s.ar, 'lg')}<small>${s.lat}</small></button>`; }).join('')}</div>
     <button class="example" data-say="${L.word}"><span class="emo">${L.emoji}</span>${arHtml(L.word, 'lg')}<span class="tr">${L.wordTr}</span></button>
     <div class="row"><button class="btn yel" data-say="${L.arName}">🔊 Dinle</button><button class="btn" id="wr">✍️ Yaz</button></div>`, m => {
     bindSay(m);
-    Voice.ar(L.arName);
+    Memo.mount(m, L);
     $('#wr', m).onclick = () => { Modal.close(); startPark('trace', L); };
   });
 }
@@ -434,6 +434,7 @@ const PARK_GAMES = [
   { id: 'pop', icon: '🎈', name: 'Balon Patlat', desc: 'Doğru harfin balonlarını patlat!' },
   { id: 'memory', icon: '🃏', name: 'Hafıza Kartları', desc: 'Kartları çevir, harfi ve resmini bul.' },
   { id: 'listen', icon: '👂', name: 'Dinle ve Bul', desc: 'Duyduğun harfi seç.' },
+  { id: 'dots', icon: '🔴', name: 'Nokta Dedektifi', desc: 'Noktaları say, kardeş harfleri ayırt et.' },
   { id: 'trace', icon: '✍️', name: 'Harf Yazma', desc: 'Parmağınla harfleri yaz.' },
   { id: 'syll', icon: '🎵', name: 'Hece Avı', desc: 'Harekeli heceleri dinle ve bul.', need: 's3l3' },
   { id: 'words', icon: '🧩', name: 'Kelime Kur', desc: 'Heceleri birleştirip kelime yap.', need: 's5l1' }
@@ -471,6 +472,11 @@ function startPark(id, L) {
     case 'listen':
       make = () => ({ ex: U.shuffle(pool).concat(U.shuffle(pool)).slice(0, 8).map(t => Ex.letterListen(t, pool)) });
       break;
+    case 'dots': {
+      const fam = pool.filter(t => familyOf(t.id));
+      make = () => ({ ex: U.shuffle([...U.sample(pool, 4).map(t => Ex.dotCount(t)), ...U.sample(fam.length ? fam : LETTERS.slice(1, 4), 4).map(t => Ex.familyPick(t))]) });
+      break;
+    }
     case 'trace':
       make = () => ({ ex: (L ? [L, L] : U.sample(pool, 3)).map(t => Ex.trace(t)) });
       break;

@@ -3,7 +3,7 @@
 const CACHE = 'elif-dev';
 const CORE = [
   './', 'index.html', 'css/style.css',
-  'js/data.js', 'js/sound.js', 'js/games.js', 'js/app.js',
+  'js/data.js', 'js/sound.js', 'js/memo.js', 'js/games.js', 'js/app.js',
   'manifest.webmanifest', 'icons/icon.svg', 'audio/manifest.json'
 ];
 
