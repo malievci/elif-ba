@@ -1,0 +1,129 @@
+# 🦉 Elif – Çocuklar için Arapça Okuma
+
+Elif, çocuklara Arapça alfabeyi ve okumayı **oyunlarla, aşama aşama** öğreten bir web uygulamasıdır.
+Telefon, tablet ve bilgisayar tarayıcısında çalışır; ana ekrana eklenip uygulama gibi kullanılabilir ve
+bir kez açıldıktan sonra çevrimdışı da çalışır. Kurulum, sunucu ya da veritabanı gerektirmez.
+
+## Öğrenme yolu
+
+| Aşama | İçerik | Dersler |
+|---|---|---|
+| 1. Harfleri Tanıyalım 🔤 | 28 harf, 4'erli gruplar, örnek kelime ve resim | 7 ders + Büyük Tekrar |
+| 2. Harflerin Şekilleri 🧩 | Tek / başta / ortada / sonda yazılış, bağlanmayan harfler | 4 ders |
+| 3. Harekeler 🎵 | Üstün, esre, ötre; karışık hece okuma | 5 ders |
+| 4. Okuma İşaretleri ✨ | Cezm, şedde, tenvin, med (uzatma) | 5 ders |
+| 5. Kelime Okuyalım 📚 | Heceleri birleştirerek kelime okuma | 3 ders |
+| 6. Cümle Okuyalım 🌟 | Kısa cümleler ve anlamları | 2 ders |
+
+Her ders önce **tanıtım kartlarıyla** (dokun-dinle) başlar, ardından oyunlara geçer.
+Bir ders bitince sıradaki ders açılır.
+
+### Oyun türleri
+- 👂 **Dinle ve Bul** – duyduğun harfi / heceyi / kelimeyi seç
+- 🖼️ **Resmi Bul** – harfle başlayan resmi ya da kelimenin resmini bul
+- 🃏 **Eşleştir / Hafıza Kartları** – harf ↔ resim, hece ↔ okunuş
+- 🎈 **Balon Patlat** – doğru harfi taşıyan balonları patlat
+- 🧩 **Kelime Kur** – heceleri / kelimeleri doğru sırayla diz
+- ✍️ **Harf Yazma** – parmakla harfin üzerinden geç (kapsama kontrolü yapılır)
+
+### Ödül sistemi
+- ⭐ Her derste 1–3 yıldız (az hata = çok yıldız)
+- 🪙 Her doğru cevapta altın, ders sonunda bonus altın
+- 🌈 Her yeni derste bir çıkartma (40 çıkartmalık albüm)
+- 🏅 Rozetler (aşama bitirme, yıldız, günlük seri, yazma…)
+- 🔥 Günlük çalışma serisi
+- 🛍️ Altınla yeni karakter satın alma
+
+İlerleme yalnızca cihazın tarayıcısında (`localStorage`) saklanır; hiçbir veri dışarı gönderilmez.
+
+## Sesler
+
+Arapça ve Türkçe sesler cihazın **metin okuma motoruyla** (Web Speech API) üretilir.
+Cihazda Arapça ses yoksa *Ayarlar* sayfası nasıl ekleneceğini anlatır:
+
+- **Android:** Ayarlar › Metin okuma çıktısı › Google Metin Okuma › Arapça ses verisini indirin
+- **iPhone / iPad:** Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler › Arapça
+- **Windows:** Ayarlar › Zaman ve dil › Konuşma › Ses ekle › Arapça
+
+### Kendi ses kayıtlarınızı eklemek (isteğe bağlı)
+Daha doğal bir telaffuz için kendi kayıtlarınızı kullanabilirsiniz. Dosyaları `audio/` klasörüne koyun
+ve `audio/manifest.json` içinde **ekranda görünen Arapça metni** dosya adıyla eşleyin:
+
+```json
+{
+  "أَلِف": "elif.mp3",
+  "بَاء": "be.mp3",
+  "بَ": "ba.mp3",
+  "كِتَابٌ": "kitabun.mp3"
+}
+```
+
+Listede olan metinler için kayıt, olmayanlar için metin okuma motoru kullanılır.
+Harf adlarının Arapça yazımları `js/data.js` dosyasındaki `LETTERS` listesindedir.
+
+## Klasör yapısı
+
+```
+elif/
+├── index.html
+├── manifest.webmanifest     # Ana ekrana ekleme (PWA)
+├── sw.js                    # Çevrimdışı çalışma
+├── css/style.css
+├── js/
+│   ├── data.js              # Harfler, harekeler, kelimeler, cümleler, aşamalar
+│   ├── sound.js             # Efekt sesleri ve seslendirme
+│   ├── games.js             # Alıştırmalar, kartlar, oyunlar
+│   └── app.js               # Ekranlar, ders akışı, ödüller
+├── icons/icon.svg
+├── audio/manifest.json      # İsteğe bağlı ses kayıtları
+└── .github/workflows/deploy.yml
+```
+
+## GitHub Pages'te yayınlama
+
+1. GitHub'da yeni bir depo oluşturun (ör. `elif`).
+2. **Bu klasörün içeriğini** deponun köküne gönderin:
+   ```bash
+   cd elif
+   git init
+   git add .
+   git commit -m "Elif ilk sürüm"
+   git branch -M main
+   git remote add origin https://github.com/KULLANICI_ADI/elif.git
+   git push -u origin main
+   ```
+3. Depoda **Settings › Pages › Build and deployment › Source** alanını **GitHub Actions** yapın.
+4. `main` dalına her gönderimde `.github/workflows/deploy.yml` çalışır: JavaScript dosyalarını
+   kontrol eder, yayın klasörünü hazırlar ve siteyi yayınlar. **Actions** sekmesinden de elle başlatabilirsiniz.
+5. Site şu adreste açılır: `https://KULLANICI_ADI.github.io/elif/`
+
+> `elif` klasörünü daha büyük bir deponun alt klasörü olarak koyarsanız, `.github` klasörünü deponun
+> köküne taşıyın ve workflow'daki adımlara `working-directory: elif` ekleyin, yüklenecek yolu da
+> `elif/_site` yapın.
+
+Workflow her yayında service worker önbellek adını commit kimliğiyle değiştirir; böylece kullanıcılar
+uygulamayı bir sonraki açışlarında güncel sürümü alır.
+
+## Yerelde deneme
+
+Service worker ve ses dosyaları için küçük bir yerel sunucu kullanın:
+
+```bash
+cd elif
+python -m http.server 8080
+# veya: npx serve .
+```
+
+Ardından tarayıcıda `http://localhost:8080` adresini açın.
+
+## İçerik ekleme
+
+- **Yeni kelime:** `js/data.js` › `WORDS` listesine `{ ar, parts, tr, emoji }` ekleyin ve bir dersin `words` dizisine indeksini yazın.
+- **Yeni cümle:** `SENTENCES` listesine `{ ar, tr, emoji }` ekleyin (kelimeler boşluktan otomatik ayrılır).
+- **Yeni ders / aşama:** `STAGES` listesine ekleyin; ders türleri `js/games.js` › `Lessons.build` içinde tanımlıdır.
+
+## Ebeveyn alanı
+
+*Ayarlar › Ebeveyn Alanı* bölümünde (basit bir çarpma sorusuyla korunur):
+- Tüm dersleri açma
+- İlerlemeyi sıfırlama

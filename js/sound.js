@@ -1,0 +1,143 @@
+'use strict';
+/* =========================================================
+   Elif – Ses efektleri (Web Audio) ve seslendirme (Web Speech)
+   ========================================================= */
+
+const Sound = {
+  ctx: null,
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  tone(f, t, d, type = 'sine', v = 0.18, f2 = null) {
+    const c = this.ctx;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + d + 0.05);
+  },
+  play(name) {
+    if (typeof App === 'undefined' || !App.S || !App.S.settings.sfx) return;
+    const c = this.ensure();
+    if (!c) return;
+    const t = c.currentTime + 0.01;
+    switch (name) {
+      case 'ok': this.tone(784, t, 0.14, 'triangle'); this.tone(1175, t + 0.1, 0.26, 'triangle'); break;
+      case 'no': this.tone(240, t, 0.16, 'square', 0.06); this.tone(190, t + 0.12, 0.22, 'square', 0.06); break;
+      case 'pop': this.tone(900, t, 0.12, 'sine', 0.25, 180); break;
+      case 'tap': this.tone(620, t, 0.06, 'sine', 0.12); break;
+      case 'coin': this.tone(988, t, 0.08, 'square', 0.05); this.tone(1319, t + 0.07, 0.2, 'square', 0.05); break;
+      case 'win':
+        [523, 659, 784, 1047].forEach((f, i) => this.tone(f, t + i * 0.12, 0.3, 'triangle'));
+        this.tone(1319, t + 0.5, 0.7, 'triangle', 0.14);
+        break;
+    }
+  }
+};
+
+const Voice = {
+  hasSynth: 'speechSynthesis' in window,
+  arVoice: null, trVoice: null, map: {}, token: 0, cur: null, lastCancel: 0, unlocked: false, checked: false,
+
+  init() {
+    if (this.hasSynth) {
+      const load = () => {
+        const vs = speechSynthesis.getVoices();
+        if (!vs.length) return;
+        this.arVoice = this.pick(vs, 'ar');
+        this.trVoice = this.pick(vs, 'tr');
+        this.checked = true;
+      };
+      load();
+      if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', load);
+      else speechSynthesis.onvoiceschanged = load;
+      setTimeout(() => { load(); this.checked = true; }, 2000);
+    }
+    // İsteğe bağlı kayıtlı sesler: audio/manifest.json → { "بَ": "ba.mp3", ... }
+    fetch('audio/manifest.json', { cache: 'no-cache' })
+      .then(r => (r.ok ? r.json() : {}))
+      .then(m => { this.map = m || {}; })
+      .catch(() => {});
+  },
+
+  pick(vs, lang) {
+    const c = vs.filter(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith(lang));
+    if (!c.length) return null;
+    const score = v => (/google|natural|neural|premium|enhanced|siri/i.test(v.name) ? 2 : 0) +
+      (/sa|eg/i.test(v.lang.slice(3)) ? 1 : 0);
+    return c.sort((a, b) => score(b) - score(a))[0];
+  },
+
+  unlock() {
+    if (!this.hasSynth || this.unlocked) return;
+    this.unlocked = true;
+    try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { /* yok say */ }
+  },
+
+  stop() {
+    this.token++;
+    if (this.hasSynth) { speechSynthesis.cancel(); this.lastCancel = Date.now(); }
+    if (this.cur) { try { this.cur.pause(); } catch (e) { /* yok say */ } this.cur = null; }
+  },
+
+  speak(text, lang) {
+    return new Promise(res => {
+      if (!this.hasSynth || !text) { res(); return; }
+      const u = new SpeechSynthesisUtterance(text);
+      const v = lang === 'ar' ? this.arVoice : this.trVoice;
+      u.lang = v ? v.lang : (lang === 'ar' ? 'ar-SA' : 'tr-TR');
+      if (v) u.voice = v;
+      u.rate = lang === 'ar' ? App.S.settings.rate : 1;
+      u.pitch = lang === 'tr' ? 1.1 : 1;
+      let done = false;
+      const fin = () => { if (done) return; done = true; clearTimeout(tm); res(); };
+      u.onend = fin; u.onerror = fin;
+      const tm = setTimeout(fin, 1500 + text.length * 250);
+      const go = () => speechSynthesis.speak(u);
+      if (Date.now() - this.lastCancel < 120) setTimeout(go, 80); else go();
+    });
+  },
+
+  file(f) {
+    return new Promise(res => {
+      const a = new Audio('audio/' + f);
+      this.cur = a;
+      a.onended = res; a.onerror = res;
+      a.play().catch(res);
+    });
+  },
+
+  _ar(t) { return this.map[t] ? this.file(this.map[t]) : this.speak(t, 'ar'); },
+  ar(t) { this.stop(); return this._ar(t); },
+  canTr() { return App.S.settings.voiceTr && !!this.trVoice; },
+  tr(t) { this.stop(); return this.canTr() ? this.speak(t, 'tr') : Promise.resolve(); },
+
+  async instruct(trText, arText) {
+    this.stop();
+    const my = this.token;
+    if (trText && this.canTr()) await this.speak(trText, 'tr');
+    if (my !== this.token) return;
+    if (arText) await this._ar(arText);
+  },
+
+  status() {
+    if (!this.hasSynth) return { ok: false, text: 'Bu tarayıcı sesli okumayı desteklemiyor.' };
+    if (!this.checked) return { ok: true, text: 'Sesler yükleniyor…' };
+    const recorded = Object.keys(this.map).length;
+    if (this.arVoice) return { ok: true, text: `Arapça ses: ${this.arVoice.name} ✅` + (recorded ? ` · ${recorded} kayıtlı ses` : '') };
+    if (recorded) return { ok: true, text: `${recorded} kayıtlı ses dosyası kullanılıyor ✅` };
+    return {
+      ok: false,
+      text: 'Bu cihazda Arapça ses bulunamadı. Android: Ayarlar › Metin okuma çıktısı › Google Metin Okuma › Arapça ses verisini indirin. iPhone/iPad: Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler › Arapça. Windows: Ayarlar › Zaman ve dil › Konuşma › Ses ekle › Arapça.'
+    };
+  }
+};

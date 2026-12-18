@@ -1,0 +1,16 @@
+{
+  "name": "Elif – Arapça Okumayı Öğren",
+  "short_name": "Elif",
+  "description": "Çocuklar için oyunlarla Arapça alfabe ve okuma.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff7e6",
+  "theme_color": "#6c5ce7",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
