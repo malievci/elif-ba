@@ -45,6 +45,7 @@ Galata Kulesi, Kız Kulesi, Rumeli Hisarı, vapurlar, martılar, gün batımı v
 - Harfler alfabe sırasıyla **sesli** söylenir; o harfin halkasından geçmek **+10** (art arda doğrularda bonus),
   başka bir halkadan geçmek **+2** puan verir. İki kez kaçırılan harfin halkası parlayarak ipucu verir.
 - Yön: alttaki **sanal klavye** (▲ ◀ ▼ ▶, 🔥 HIZ, 🔊 Harf), klavyedeki ok/WASD tuşları ve Boşluk, ya da ekranı sürüklemek.
+- Seçili kahraman ejderhanın sırtında uçar; doğru halkada sevinçle zıplar. Başlangıç, üst bilgi ve bitiş ekranında da görünür.
 - Puanın dörtte biri altın olarak kazanılır.
 - Three.js (MIT lisanslı) `vendor/three/` klasöründe gelir; ayrıca internet gerekmez. WebGL ve güncel bir tarayıcı gerekir
   (iOS 16.4+, Chrome/Edge 89+).

@@ -452,7 +452,32 @@ function buildWorld(scene, renderer) {
 }
 
 /* ---------------- Oyun ---------------- */
+// Seçili kahraman ejderhanın sırtında (SVG çizimi → doku → sprite)
+function heroNow() { try { return heroOf(App.S.avatar); } catch (e) { return null; } }
+function buildRider(h) {
+  const cv = document.createElement('canvas'); cv.width = 420; cv.height = 524;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, toneMapped: false, fog: false, depthWrite: false });
+  const spr = new THREE.Sprite(mat);
+  spr.center.set(0.5, 0.12);
+  spr.scale.set(4.8, 6.0, 1);
+  spr.renderOrder = 2;
+  if (h && typeof heroSVG === 'function') {
+    const svg = heroSVG(h).replace('<svg ', '<svg width="420" height="524" ');
+    const img = new Image();
+    img.onload = () => { cv.getContext('2d').drawImage(img, 0, 0, 420, 524); tex.needsUpdate = true; URL.revokeObjectURL(img.src); };
+    img.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  }
+  spr.userData = { cheer: -9, base: 3.2 };
+  return spr;
+}
+function heroChip(h, cls = '') {
+  if (!h || typeof heroSVG !== 'function') return '';
+  return `<span class="dg-hero ${cls} r-${h.r}">${heroSVG(h, true)}</span>`;
+}
+
 export function start({ onExit }) {
+  const HERO = heroNow();
   const root = document.createElement('div');
   root.id = 'dg';
   root.innerHTML = `
@@ -460,7 +485,7 @@ export function start({ onExit }) {
     <div class="dg-hud">
       <button class="dg-x" aria-label="Çık">✕</button>
       <button class="dg-target"><span class="dg-spk">🔊</span><span class="dg-tname">…</span><small class="dg-tidx"></small></button>
-      <div class="dg-score"><span>⭐ <b class="dg-pts">0</b></span><span class="dg-combo"></span></div>
+      <div class="dg-score">${HERO ? `<span class="dg-me">${heroChip(HERO, 'sm')}<b>${HERO.n}</b></span>` : ''}<span>⭐ <b class="dg-pts">0</b></span><span class="dg-combo"></span></div>
     </div>
     <div class="dg-prog"></div>
     <div class="dg-pop"></div>
@@ -476,7 +501,7 @@ export function start({ onExit }) {
     </div>
     <div class="dg-screen">
       <div class="dg-panel">
-        <div class="dg-emoji">🐉</div>
+        ${HERO ? `<div class="dg-duo">${heroChip(HERO, 'big')}<span class="dg-emoji">🐉</span></div><div class="dg-rider"><b>${HERO.n}</b> ejderhasına bindi!</div>` : '<div class="dg-emoji">🐉</div>'}
         <h1>Boğaz'da Ejderha Uçuşu</h1>
         <p>İstanbul Boğazı'nın üzerinde uç! Sesli söylenen harfin halkasından geç: <b>+${PTS_TARGET}</b> puan. Başka halkadan geçersen <b>+${PTS_OTHER}</b> puan.</p>
         <p class="dg-help">⬅️ ➡️ ⬆️ ⬇️ ok tuşları / alttaki klavye / ekranı sürükle · 🔥 Boşluk: hızlan</p>
@@ -541,6 +566,9 @@ export function start({ onExit }) {
   dragon.scale.setScalar(1.3);
   scene.add(dragon);
   const D = dragon.userData;
+  const rider = buildRider(HERO);
+  rider.position.set(0, 1.35, -0.9);
+  D.body.add(rider);
 
   // Ateş ve kıvılcım parçacıkları
   const PN = 160;
@@ -623,7 +651,7 @@ export function start({ onExit }) {
     if (passed && passed.userData.letter.id === set.target.id) {
       S.combo++; const pts = PTS_TARGET + (S.combo - 1) * 2;
       S.score += pts; S.hits++; S.idx++; S.misses = 0;
-      Sound.play('ok'); burst(passed.position, '#ffd34d', 70, 40);
+      Sound.play('ok'); burst(passed.position, '#ffd34d', 70, 40); rider.userData.cheer = S.t;
       popText(`+${pts} ${['Harika!', 'Süper!', 'Aferin!', 'Muhteşem!'][Math.random() * 4 | 0]}`, 'good');
       if (S.idx >= L.length) { setTimeout(() => finish(true), 600); return; }
     } else if (passed) {
@@ -739,6 +767,12 @@ export function start({ onExit }) {
     const fa = Math.sin(S.t * flap * TAU / 2);
     D.wings.forEach(w => { w.rotation.z = 0.15 + fa * 0.62; w.rotation.x = fa * 0.12; });
     D.body.position.y = -fa * 0.35;
+    { // Binici: hafif sallanma, doğru halkada sevinç zıplaması
+      const c = S.t - rider.userData.cheer, j = c < 0.7 ? Math.sin(c / 0.7 * Math.PI) : 0;
+      rider.position.y = 1.35 + fa * 0.12 + j * 1.4;
+      rider.material.rotation = -vel.x * 0.006 + Math.sin(S.t * 2.1) * 0.04 + (c < 0.7 ? Math.sin(c * 18) * 0.15 : 0);
+      const sc = 1 + j * 0.15; rider.scale.set(4.8 * sc, 6.0 * sc, 1);
+    }
     D.tail.forEach((s, i) => { s.rotation.y = Math.sin(S.t * 2.2 - i * 0.55) * 0.12; s.rotation.x = Math.sin(S.t * 1.6 - i * 0.4) * 0.05 + 0.02; });
     D.neck.rotation.y = Math.sin(S.t * 0.9) * 0.08 - vel.x * 0.004;
     D.head.rotation.x = Math.sin(S.t * 1.3) * 0.06 - vel.y * 0.004;
@@ -823,7 +857,7 @@ export function start({ onExit }) {
     if (win) { burst(dragon.position, '#ffd34d', 120, 50); Voice.tr('Tebrikler! Bütün harfleri buldun!'); }
     const scr = $('.dg-screen');
     scr.innerHTML = `<div class="dg-panel">
-      <div class="dg-emoji">${win ? '🏆' : '🐉'}</div>
+      ${HERO ? `<div class="dg-duo">${heroChip(HERO, 'big win')}<span class="dg-emoji">${win ? '🏆' : '🐉'}</span></div><div class="dg-rider"><b>${HERO.n}</b>: ${win ? 'Bütün Boğaz bizim!' : 'Harika uçtuk!'}</div>` : `<div class="dg-emoji">${win ? '🏆' : '🐉'}</div>`}
       <h1>${win ? 'Bütün harfleri buldun!' : 'Uçuş bitti!'}</h1>
       <div class="dg-res"><span>⭐ ${S.score} puan</span><span>🎯 ${S.hits} doğru halka</span><span>🪙 +${coins} altın</span></div>
       <div class="dg-learned" dir="rtl">${L.slice(0, S.idx).map(l => `<span>${l.ch}</span>`).join('')}</div>
