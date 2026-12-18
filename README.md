@@ -55,7 +55,7 @@ Galata Kulesi, Kız Kulesi, Rumeli Hisarı, vapurlar, martılar, gün batımı v
 - 🌈 Her yeni derste bir çıkartma (40 çıkartmalık albüm)
 - 🏅 Rozetler (aşama bitirme, yıldız, günlük seri, yazma…)
 - 🔥 Günlük çalışma serisi
-- ⚔️ **Kahraman Arenası:** 15 savaşçı kahraman (Sıradan, Nadir, Epik, Efsanevi); kalkan çerçeveli, parlayan kartlar, güç/hız/zekâ değerleri; altınla kilit açma
+- ⚔️ **Kahraman Arenası:** 15 özgün çizgi film savaşçısı (SVG ile çizilir; Sıradan, Nadir, Epik, Efsanevi); kalın çerçeveli, ışınlı kartlar, GÜÇ puanı ve güç/hız/zekâ değerleri; altınla kilit açma
 
 İlerleme yalnızca cihazın tarayıcısında (`localStorage`) saklanır; hiçbir veri dışarı gönderilmez.
 
