@@ -5,7 +5,7 @@
 
 const STORE_KEY = 'elif-progress-v1';
 const DEF = () => ({
-  name: '', avatar: '🦁', coins: 0, coinsTotal: 0, stars: {}, stickers: [],
+  name: '', avatar: '🤺', coins: 0, coinsTotal: 0, stars: {}, stickers: [],
   avatars: AVATARS.filter(a => !a.p).map(a => a.e), badges: [],
   streak: { count: 0, last: '' }, traced: 0, unlockAll: false,
   settings: { sfx: true, voiceTr: true, rate: 0.8 }
@@ -18,6 +18,10 @@ const App = {
       const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
       this.S = Object.assign(DEF(), raw || {});
       this.S.settings = Object.assign(DEF().settings, (raw && raw.settings) || {});
+      // Eski karakterleri yeni kahramanlara taşı
+      const valid = new Set(HEROES.map(h => h.e));
+      this.S.avatars = [...new Set([...HEROES.filter(h => !h.p).map(h => h.e), ...this.S.avatars.filter(e => valid.has(e))])];
+      if (!this.S.avatars.includes(this.S.avatar)) this.S.avatar = this.S.avatars[0];
     } catch (e) { this.S = DEF(); }
   },
   save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(this.S)); } catch (e) { /* yok say */ } }
@@ -84,6 +88,29 @@ function checkBadges() {
   const out = [];
   BADGES.forEach(b => { if (!App.S.badges.includes(b.id) && b.test()) { App.S.badges.push(b.id); out.push(b); } });
   return out;
+}
+
+/* ---------- Kahraman kartları ---------- */
+function heroBadge(e, size = 'md', extra = '') {
+  const h = heroOf(e);
+  return `<span class="hb hb-${size} r-${h.r} ${extra}" style="--h1:${h.c[0]};--h2:${h.c[1]}">
+    <span class="hb-ring"></span><span class="hb-core"><span class="hb-e">${h.e}</span>${size === 'sm' ? '' : '<span class="hb-shine"></span>'}</span>
+    ${h.r === 'legend' && size !== 'sm' ? '<span class="hb-spark">✨</span><span class="hb-spark s2">✦</span>' : ''}
+  </span>`;
+}
+function heroStats(h) {
+  return `<span class="hstats" style="--h1:${h.c[0]};--h2:${h.c[1]}">${[['💪', 'Güç'], ['⚡', 'Hız'], ['🧠', 'Zekâ']].map(([i, n], k) =>
+    `<span class="hs" title="${n}"><em>${i}</em><span class="bar"><i style="width:${h.s[k] * 10}%"></i></span></span>`).join('')}</span>`;
+}
+function heroCard(h, state) {
+  const R = RARITY[h.r];
+  return `<button class="hcard r-${h.r} ${state}" data-av="${h.e}" style="--h1:${h.c[0]};--h2:${h.c[1]}">
+    <span class="rar">${R.icon} ${R.name}</span>
+    ${heroBadge(h.e, 'md')}
+    <b class="hn">${h.n}</b><small class="ht">${h.t}</small>
+    ${heroStats(h)}
+    <span class="hprice">${state.includes('cur') ? 'Seçili ✓' : state.includes('own') ? 'Seç' : '🪙 ' + h.p}</span>
+  </button>`;
 }
 
 /* ---------- Arayüz parçaları ---------- */
@@ -156,7 +183,7 @@ function parentGate(cb) {
 function topbar() {
   const S = App.S;
   return `<header class="topbar">
-    <button class="me" data-go="ayarlar"><span class="avatar">${S.avatar}</span><span class="nm">${esc(S.name)}</span></button>
+    <button class="me" data-go="oduller">${heroBadge(S.avatar, 'sm')}<span class="nm">${esc(S.name)}</span></button>
     <div class="chips"><span class="chip" title="Yıldız">⭐ ${totalStars()}</span><span class="chip" title="Altın">🪙 ${S.coins}</span><span class="chip" title="Gün serisi">🔥 ${streakNow()}</span></div>
   </header>`;
 }
@@ -190,7 +217,7 @@ function route() {
 /* ---------- Karşılama ---------- */
 function renderWelcome() {
   let av = App.S.avatar;
-  const free = AVATARS.filter(a => !a.p).map(a => a.e);
+  const free = HEROES.filter(a => !a.p);
   appEl().innerHTML = `<main class="welcome">
     <div class="logo">${arHtml('أ ب ت', 'xxl')}</div>
     <h1>Elif’e Hoş Geldin!</h1>
@@ -198,14 +225,14 @@ function renderWelcome() {
     <div class="panel">
       <label class="lbl" for="nm">Adın ne?</label>
       <input id="nm" class="inp" maxlength="20" placeholder="Adını yaz" autocomplete="off">
-      <label class="lbl">Bir karakter seç</label>
-      <div class="avs">${free.map(a => `<button class="av ${a === av ? 'cur' : ''}" data-av="${a}">${a}</button>`).join('')}</div>
+      <label class="lbl">⚔️ Kahramanını seç</label>
+      <div class="hgrid">${free.map(h => heroCard(h, 'own' + (h.e === av ? ' cur' : ''))).join('')}</div>
       <button class="btn ok big" id="start">Başlayalım! 🚀</button>
     </div>
   </main>`;
-  $$('.av').forEach(b => b.onclick = () => {
-    av = b.dataset.av; Sound.play('tap');
-    $$('.av').forEach(x => x.classList.toggle('cur', x === b));
+  $$('.hcard').forEach(b => b.onclick = () => {
+    av = b.dataset.av; Sound.play('coin');
+    $$('.hcard').forEach(x => { x.classList.toggle('cur', x === b); x.querySelector('.hprice').textContent = x === b ? 'Seçili ✓' : 'Seç'; });
   });
   $('#start').onclick = () => {
     const name = $('#nm').value.trim() || 'Minik Öğrenci';
@@ -238,7 +265,7 @@ function renderHome() {
   const greet = U.pick([`Merhaba ${S.name}! Bugün ne öğrenelim?`, `Hoş geldin ${S.name}! Hadi başlayalım!`, `Seni gördüğüme çok sevindim ${S.name}!`]);
   appEl().innerHTML = topbar() + `<main>
     <section class="hero">
-      <div class="mascot">🦉</div>
+      <button class="hero-me" data-go="oduller">${heroBadge(S.avatar, 'lg', 'float')}<span class="hero-tag">${heroOf(S.avatar).n}</span></button>
       <div class="hero-r"><div class="bubble">${esc(greet)}</div>
       <button class="btn yel" data-lesson="${next.id}">▶ ${cur ? 'Devam et' : 'Tekrar et'}: ${esc(next.name)}</button></div>
     </section>
@@ -384,7 +411,7 @@ const Runner = {
     const next = !res.park && ALL[r.lesson.idx + 1];
     const title = res.park ? 'Harika oynadın!' : U.pick(['Tebrikler!', 'Muhteşem!', 'Süpersin!', 'Aferin sana!']);
     appEl().innerHTML = `<main class="result">
-      <div class="mascot big">🦉</div>
+      <div class="victory"><span class="rays"></span>${heroBadge(App.S.avatar, 'xl', 'win')}</div>
       <h1>${title}</h1>
       <p class="lead">${esc(r.lesson.name)}</p>
       ${res.park ? '' : `<div class="stars">${[1, 2, 3].map(i => `<span class="${i <= res.stars ? 'on' : ''}" style="animation-delay:${i * 0.25}s">★</span>`).join('')}</div>`}
@@ -499,6 +526,13 @@ function renderRewards() {
   const S = App.S;
   appEl().innerHTML = subbar('Ödüllerim') + `<main class="pad">
     <div class="sumrow"><span class="chip big">⭐ ${totalStars()}</span><span class="chip big">🪙 ${S.coins}</span><span class="chip big">🔥 ${streakNow()}</span></div>
+    <div class="champ">${heroBadge(S.avatar, 'xl', 'float')}<div><small>Kahramanın</small><b>${heroOf(S.avatar).n}</b><span>${RARITY[heroOf(S.avatar).r].icon} ${heroOf(S.avatar).t}</span>${heroStats(heroOf(S.avatar))}</div></div>
+    <h2 class="sec">⚔️ Kahraman Arenası <small>${S.avatars.length}/${HEROES.length}</small></h2>
+    <p class="lead">Altınlarınla güçlü kahramanların kilidini aç!</p>
+    <div class="hgrid">${HEROES.map(h => {
+      const own = S.avatars.includes(h.e), cur = S.avatar === h.e;
+      return heroCard(h, (own ? 'own' : 'locked') + (cur ? ' cur' : ''));
+    }).join('')}</div>
     <h2 class="sec">🏅 Rozetler <small>${S.badges.length}/${BADGES.length}</small></h2>
     <div class="badges">${BADGES.map(b => {
       const has = S.badges.includes(b.id);
@@ -507,18 +541,12 @@ function renderRewards() {
     <h2 class="sec">🌈 Çıkartma Albümü <small>${S.stickers.length}/${STICKERS.length}</small></h2>
     <p class="lead">Her yeni dersi bitirdiğinde bir çıkartma kazanırsın!</p>
     <div class="album">${STICKERS.map(s => `<div class="stk ${S.stickers.includes(s) ? '' : 'off'}">${S.stickers.includes(s) ? s : '?'}</div>`).join('')}</div>
-    <h2 class="sec">🛍️ Karakter Dükkanı</h2>
-    <p class="lead">Altınlarınla yeni karakterler al!</p>
-    <div class="shop">${AVATARS.map(a => {
-      const own = S.avatars.includes(a.e), cur = S.avatar === a.e;
-      return `<button class="shop-i ${own ? 'own' : ''} ${cur ? 'cur' : ''}" data-av="${a.e}"><span>${a.e}</span><small>${own ? (cur ? 'Seçili ✓' : 'Seç') : '🪙 ' + a.p}</small></button>`;
-    }).join('')}</div>
   </main>`;
-  $$('.shop-i').forEach(b => b.onclick = () => {
-    const a = AVATARS.find(x => x.e === b.dataset.av);
+  $$('.hcard').forEach(b => b.onclick = () => {
+    const a = heroOf(b.dataset.av);
     if (S.avatars.includes(a.e)) { S.avatar = a.e; App.save(); Sound.play('tap'); renderRewards(); return; }
     if (S.coins < a.p) { Sound.play('no'); toast(`🪙 ${a.p - S.coins} altın daha lazım. Ders yaparak altın kazan!`); return; }
-    Modal.open(`<div class="shop-big">${a.e}</div><h2>Bu karakteri al?</h2><p>🪙 ${a.p} altın harcanacak.</p>
+    Modal.open(`<div class="victory sm"><span class="rays"></span>${heroBadge(a.e, 'xl')}</div><span class="rar r-${a.r}">${RARITY[a.r].icon} ${RARITY[a.r].name}</span><h2>${a.n}</h2><p class="ht">${a.t}</p>${heroStats(a)}<p>🪙 ${a.p} altın harcanacak.</p>
       <div class="row"><button class="btn ghost" data-close>Vazgeç</button><button class="btn ok" id="buy">Satın al</button></div>`, m => {
       $('#buy', m).onclick = () => {
         S.coins -= a.p; S.avatars.push(a.e); S.avatar = a.e; App.save();
@@ -535,8 +563,8 @@ function renderSettings() {
     <div class="panel">
       <label class="lbl" for="nm">Adın</label>
       <input id="nm" class="inp" maxlength="20" value="${esc(S.name)}" autocomplete="off">
-      <label class="lbl">Karakterin</label>
-      <div class="avs">${S.avatars.map(a => `<button class="av ${a === S.avatar ? 'cur' : ''}" data-av="${a}">${a}</button>`).join('')}</div>
+      <label class="lbl">⚔️ Kahramanın</label>
+      <div class="hgrid">${S.avatars.map(e => heroCard(heroOf(e), 'own' + (e === S.avatar ? ' cur' : ''))).join('')}</div>
     </div>
     <div class="panel">
       <label class="tog"><span>🔔 Efekt sesleri</span><input type="checkbox" id="sfx" ${st.sfx ? 'checked' : ''}></label>
@@ -553,7 +581,7 @@ function renderSettings() {
     </div>
   </main>`;
   $('#nm').addEventListener('change', e => { S.name = e.target.value.trim().slice(0, 20) || S.name; App.save(); });
-  $$('.av').forEach(b => b.onclick = () => { S.avatar = b.dataset.av; App.save(); Sound.play('tap'); renderSettings(); });
+  $$('.hcard').forEach(b => b.onclick = () => { S.avatar = b.dataset.av; App.save(); Sound.play('coin'); renderSettings(); });
   $('#sfx').onchange = e => { st.sfx = e.target.checked; App.save(); Sound.play('tap'); };
   $('#vtr').onchange = e => { st.voiceTr = e.target.checked; App.save(); if (st.voiceTr) Voice.tr('Sesli yönerge açık.'); };
   $('#rate').oninput = e => { st.rate = +e.target.value; App.save(); };

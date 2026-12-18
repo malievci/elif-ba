@@ -45,7 +45,7 @@ Benzetmeler ve tekerlemeler `js/memo.js` dosyasındaki `MEMO` listesinden düzen
 - 🌈 Her yeni derste bir çıkartma (40 çıkartmalık albüm)
 - 🏅 Rozetler (aşama bitirme, yıldız, günlük seri, yazma…)
 - 🔥 Günlük çalışma serisi
-- 🛍️ Altınla yeni karakter satın alma
+- ⚔️ **Kahraman Arenası:** 15 savaşçı kahraman (Sıradan, Nadir, Epik, Efsanevi); kalkan çerçeveli, parlayan kartlar, güç/hız/zekâ değerleri; altınla kilit açma
 
 İlerleme yalnızca cihazın tarayıcısında (`localStorage`) saklanır; hiçbir veri dışarı gönderilmez.
 

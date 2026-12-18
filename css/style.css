@@ -429,3 +429,97 @@ h1, h2, h3 { line-height: 1.15; }
 }
 @keyframes wiggle { 25% { rotate: -8deg; } 75% { rotate: 8deg; } }
 @keyframes breathe { 50% { transform: scale(1.05); } }
+
+/* =========================================================
+   Savaşçı kahramanlar
+   ========================================================= */
+.hb { --sz: 104px; position: relative; display: inline-grid; place-items: center; width: var(--sz); height: calc(var(--sz) * 1.12); flex: none; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, .18)); }
+.hb-sm { --sz: 52px; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .18)); }
+.hb-md { --sz: 104px; }
+.hb-lg { --sz: 132px; }
+.hb-xl { --sz: 190px; }
+.hb-ring, .hb-core {
+  position: absolute; clip-path: polygon(50% 0, 100% 14%, 100% 58%, 50% 100%, 0 58%, 0 14%);
+}
+.hb-ring { inset: 0; overflow: hidden; background: linear-gradient(160deg, #e8ecf5, #9aa5b8); }
+.hb-ring::before { content: ''; position: absolute; inset: -40%; }
+.hb-core {
+  inset: 7%; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, .45), transparent 55%), linear-gradient(160deg, var(--h1), var(--h2));
+}
+.hb-e { font-size: calc(var(--sz) * .56); line-height: 1; transform: translateY(-4%); filter: drop-shadow(0 4px 2px rgba(0, 0, 0, .35)); }
+.hb-shine { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%); transform: translateX(-120%); animation: shine 3.2s ease-in-out infinite; }
+/* Nadirliğe göre çerçeve */
+.r-rare .hb-ring { background: linear-gradient(160deg, #7ef9ff, #1e88e5); }
+.r-epic .hb-ring::before { background: conic-gradient(#ff8a00, #e52e71, #8e2de2, #ff8a00); animation: spin 3s linear infinite; }
+.r-legend .hb-ring::before { background: conic-gradient(#ffd700, #fff6a8, #ff9f1a, #ff4d6d, #ffd700); animation: spin 2s linear infinite; }
+.hb.r-legend { filter: drop-shadow(0 0 10px rgba(255, 200, 0, .75)) drop-shadow(0 6px 0 rgba(0, 0, 0, .18)); animation: glow 2s ease-in-out infinite; }
+.hb.r-epic:not(.hb-sm) { filter: drop-shadow(0 0 8px rgba(229, 46, 113, .55)) drop-shadow(0 6px 0 rgba(0, 0, 0, .18)); }
+.hb-spark { position: absolute; top: 4%; right: 0; font-size: calc(var(--sz) * .2); color: #ffd700; animation: twinkle 1.6s ease-in-out infinite; }
+.hb-spark.s2 { top: auto; bottom: 18%; left: 2%; right: auto; animation-delay: .8s; }
+.hb.float { animation: floaty 3s ease-in-out infinite; }
+.hb.r-legend.float { animation: floaty 3s ease-in-out infinite, glow 2s ease-in-out infinite; }
+.hb.win { animation: heroWin 1s cubic-bezier(.4, 1.6, .5, 1) both, floaty 3s ease-in-out 1s infinite; }
+
+/* Üst çubuk ve ana sayfa */
+.me .hb { margin: -4px 0; }
+.hero { min-height: 170px; overflow: hidden; position: relative; }
+.hero::before { content: ''; position: absolute; width: 260px; height: 260px; left: -60px; top: -50px; background: radial-gradient(circle, rgba(255, 255, 255, .35), transparent 65%); }
+.hero-me { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
+.hero-tag { background: rgba(0, 0, 0, .28); color: #fff; font-weight: 800; font-size: .85rem; border-radius: 999px; padding: 1px 10px; white-space: nowrap; }
+
+/* Kahraman kartları */
+.hgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.hcard {
+  position: relative; border-radius: 24px; padding: 30px 10px 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; overflow: hidden;
+  background: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--h1) 22%, #fff), #fff 60%);
+  box-shadow: 0 6px 0 #ddd6f3, 0 12px 24px rgba(45, 42, 74, .12);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--h2) 45%, #ddd), 0 12px 24px rgba(45, 42, 74, .12);
+  border: 3px solid transparent; transition: transform .12s;
+}
+.hcard:active { transform: scale(.96); }
+.hcard.cur { border-color: var(--ok); box-shadow: 0 0 0 4px rgba(46, 204, 113, .3), 0 6px 0 var(--ok-d); }
+.hcard.locked .hb { filter: saturate(.35) brightness(.85) drop-shadow(0 6px 0 rgba(0, 0, 0, .18)); }
+.hcard.locked .hb-e { opacity: .85; }
+.hcard .hn { font-size: 1.08rem; line-height: 1.15; margin-top: 6px; }
+.hcard .ht, p.ht { color: var(--muted); font-weight: 700; line-height: 1.15; margin: 0; }
+.rar { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font-size: .78rem; font-weight: 800; color: #fff; border-radius: 999px; padding: 1px 10px; white-space: nowrap; background: #8a94a8; }
+.modal .rar { position: static; transform: none; }
+.rar.r-rare, .r-rare > .rar { background: linear-gradient(90deg, #29b6f6, #1565c0); }
+.rar.r-epic, .r-epic > .rar { background: linear-gradient(90deg, #ff8a00, #e52e71, #8e2de2); }
+.rar.r-legend, .r-legend > .rar { background: linear-gradient(90deg, #ffb300, #ff4d6d); box-shadow: 0 0 10px rgba(255, 179, 0, .7); }
+.hcard.r-legend::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .5) 50%, transparent 60%); transform: translateX(-120%); animation: shine 4s ease-in-out infinite; pointer-events: none; }
+.hstats { display: flex; flex-direction: column; gap: 3px; width: 100%; max-width: 180px; margin: 6px 0 4px; }
+.hs { display: flex; align-items: center; gap: 6px; }
+.hs em { font-style: normal; font-size: .85rem; width: 18px; }
+.hs .bar { flex: 1; height: 8px; border-radius: 999px; background: rgba(0, 0, 0, .08); overflow: hidden; }
+.hs .bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--h1, #6c5ce7), var(--h2, #5040c8)); }
+.hprice { margin-top: 4px; font-weight: 800; background: var(--yel); color: #4a3300; border-radius: 999px; padding: 2px 14px; box-shadow: 0 3px 0 var(--yel-d); }
+.hcard.own .hprice { background: var(--soft); color: var(--pri); box-shadow: 0 3px 0 var(--line); }
+.hcard.cur .hprice { background: var(--ok); color: #fff; box-shadow: 0 3px 0 var(--ok-d); }
+
+/* Şampiyon paneli ve zafer */
+.champ { display: flex; align-items: center; gap: 18px; margin: 14px 0 4px; padding: 18px; border-radius: 28px; color: #fff; background: linear-gradient(135deg, #2b1055, #7597de); box-shadow: var(--shadow); --h1: #ffd36e; --h2: #ff8a00; }
+.champ > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.champ small { opacity: .8; font-weight: 700; }
+.champ b { font-size: 1.6rem; line-height: 1.1; }
+.champ .hs .bar { background: rgba(255, 255, 255, .2); }
+.victory { position: relative; display: grid; place-items: center; width: 260px; height: 260px; margin-bottom: -10px; }
+.victory.sm { width: 230px; height: 230px; }
+.victory .rays { position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 201, 60, .45) 0 12deg, transparent 12deg 30deg); animation: spin 12s linear infinite; mask: radial-gradient(circle, #000 30%, transparent 70%); -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+@keyframes glow { 50% { filter: drop-shadow(0 0 18px rgba(255, 200, 0, .95)) drop-shadow(0 6px 0 rgba(0, 0, 0, .18)); } }
+@keyframes twinkle { 50% { transform: scale(1.5) rotate(20deg); opacity: .4; } }
+@keyframes floaty { 50% { translate: 0 -8px; } }
+@keyframes heroWin { 0% { transform: scale(0) rotate(-20deg); } 100% { transform: scale(1) rotate(0); } }
+
+@media (max-width: 420px) {
+  .hgrid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .hb-lg { --sz: 110px; }
+  .hb-xl { --sz: 160px; }
+  .champ { flex-direction: column; text-align: center; }
+  .champ .hstats { margin: 6px auto 0; }
+}
