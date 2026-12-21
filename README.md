@@ -106,13 +106,20 @@ sentezleyicisiyle üretilmiştir:
 "a" (خَ ha, صَ sa, قَ ka), diğerlerinde "e" (بَ be, تَ te); esre kalın harflerde "ı", diğerlerinde "i"; ötre "u" okunur.
 Tenvin "bün/bin/ben" değil Türkiye usulüyle "bun, bin, ben" biçimindedir.
 
-Kısa heceler için birkaç farklı aday kayıt üretilir ve bir konuşma tanıma modeliyle
-(`facebook/wav2vec2-xlsr-53-espeak-cv-ft`) en net olanı seçilir. Kayıtları yeniden üretmek için:
+**Net ve uzun okunuş:** harf adları vurgulu ve uzatılmış ünlüyle okunur (Te → "Teee", Cim → "Ciiim");
+tek heceler yavaş okunur, medli heceler (بَا) medsiz hecelerden (بَ) belirgin uzun kalır. Bütün kayıtların
+ses seviyesi konuşmanın ortalama gücüne göre eşitlenir; kısa heceler de cümleler kadar yüksek duyulur.
+
+Kısa öğeler için her biri onlarca aday kayıt üretilir (farklı hız ve tonlama, tekrarlı okumalardan kesilmiş hâller).
+Adaylar bir fonem tanıyıcıyla (`facebook/wav2vec2-xlsr-53-espeak-cv-ft`) **telaffuz iyiliği** ölçülerek seçilir:
+hedef hecenin, bir sesi değiştirilmiş bütün rakip hecelerden (ör. عَ yerine هَ ya da خَ) daha olası olması aranır;
+süre, ünlü ve fazladan ses denetiminden geçemeyen adaylar elenir. Sonuçlar `tools/short-report.tsv` dosyasındadır.
+Kayıtları yeniden üretmek için:
 
 ```bash
 node tools/speech-texts.js                         # metin listesini çıkarır
-python tools/make_audio.py <piper-ses-klasörü>      # sesleri üretir (piper-tts, ffmpeg gerekir)
-python tools/make_audio.py <piper-ses-klasörü> --improve   # zayıf çıkan kısa kayıtları yeniden dener
+python tools/make_audio.py <piper-ses-klasörü>      # bütün sesleri üretir (piper-tts, torch, transformers, ffmpeg)
+python tools/fix_weak.py <piper-ses-klasörü> 0      # yalnızca payı 0'ın altında kalan kısa öğeleri yeniden dener
 ```
 
 Kaydı olmayan metinler için cihazın **metin okuma motoru** (Web Speech API) kullanılır.
