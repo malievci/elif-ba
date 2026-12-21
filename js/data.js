@@ -37,7 +37,7 @@ const LETTERS = [
   ['lam', 'ل', 'Lam', 'لَام', 'l', true, 'لَيْمُون', 'limon', '🍋', 'Türkçedeki "l" sesi gibi.'],
   ['mim', 'م', 'Mim', 'مِيم', 'm', true, 'مَوْز', 'muz', '🍌', 'Dudaklar kapanır: "m".'],
   ['nun', 'ن', 'Nun', 'نُون', 'n', true, 'نَحْلَة', 'arı', '🐝', 'Türkçedeki "n" sesi gibi.'],
-  ['waw', 'و', 'Vav', 'وَاو', 'w', false, 'وَرْدَة', 'gül', '🌹', 'Dudaklar yuvarlanır: "v / w".'],
+  ['waw', 'و', 'Vav', 'وَاو', 'v', false, 'وَرْدَة', 'gül', '🌹', 'Dudaklar yuvarlanır: "v / w".'],
   ['ha', 'ه', 'He', 'هَاء', 'h', true, 'هَدِيَّة', 'hediye', '🎁', 'Göğüsten gelen yumuşak "h".'],
   ['ya', 'ي', 'Ye', 'يَاء', 'y', true, 'يَد', 'el', '✋', 'Türkçedeki "y" sesi gibi.']
 ].map(([id, ch, name, arName, lat, joins, word, wordTr, emoji, hint], idx) =>
@@ -56,17 +56,25 @@ function letterForms(L) {
 
 /* ---------- Harekeler ---------- */
 const HAREKE = [
-  { id: 'fatha', mark: HR.fatha, name: 'Üstün', vowel: 'a', desc: 'Harfin üstüne konan küçük eğik çizgi. Harfe "a" sesi verir.' },
-  { id: 'kasra', mark: HR.kasra, name: 'Esre', vowel: 'i', desc: 'Harfin altına konan küçük eğik çizgi. Harfe "i" sesi verir.' },
+  { id: 'fatha', mark: HR.fatha, name: 'Üstün', vowel: 'e', desc: 'Harfin üstüne konan küçük eğik çizgi. Harfe "e" sesi verir; kalın harflerde "a" okunur.' },
+  { id: 'kasra', mark: HR.kasra, name: 'Esre', vowel: 'i', desc: 'Harfin altına konan küçük eğik çizgi. Harfe "i" sesi verir; kalın harflerde "ı" okunur.' },
   { id: 'damma', mark: HR.damma, name: 'Ötre', vowel: 'u', desc: 'Harfin üstüne konan küçük "vav" şekli. Harfe "u" sesi verir.' }
 ];
 const HAREKE_BY = Object.fromEntries(HAREKE.map(h => [h.id, h]));
 
+/* Türkiye'deki elif-ba usulü: kalın harflerde üstün "a", esre "ı" okunur. */
+const KALIN = new Set(['kha', 'sad', 'dad', 'tta', 'zza', 'ghayn', 'qaf']);
+const KALIN_A = new Set([...KALIN, 'hha', 'ayn', 'ra']);
+function vowelTr(L, hid) {
+  if (hid === 'fatha') return KALIN_A.has(L.id) ? 'a' : 'e';
+  if (hid === 'kasra') return KALIN.has(L.id) ? 'ı' : 'i';
+  return 'u';
+}
 function syl(L, h) {
   let base = L.ch;
   if (L.id === 'alif') base = h.id === 'kasra' ? 'إ' : 'أ';
   const ar = base + h.mark;
-  return { ar, lat: L.lat + h.vowel, say: ar };
+  return { ar, lat: L.lat + vowelTr(L, h.id), say: ar };
 }
 
 /* ---------- Okuma işaretleri ---------- */
@@ -74,20 +82,20 @@ const SIGN_LETTERS = ['ba', 'ta', 'dal', 'ra', 'nun', 'kaf', 'lam', 'mim'];
 const SIGNS = {
   sukun: {
     id: 'sukun', name: 'Cezm', sample: 'أَبْ',
-    desc: 'Harfin üstündeki küçük yuvarlak. Harf harekesiz okunur ve önündeki harfe bağlanır: "ab".',
-    items: [['أَبْ', 'ab'], ['أَمْ', 'am'], ['قُلْ', 'qul'], ['مِنْ', 'min'], ['لَمْ', 'lam'], ['هَلْ', 'hal'], ['عَنْ', 'ʿan'], ['قَدْ', 'qad']]
+    desc: 'Harfin üstündeki küçük yuvarlak. Harf harekesiz okunur ve önündeki harfe bağlanır: "eb".',
+    items: [['أَبْ', 'eb'], ['أَمْ', 'em'], ['قُلْ', 'qul'], ['مِنْ', 'min'], ['لَمْ', 'lem'], ['هَلْ', 'hel'], ['عَنْ', 'ʿan'], ['قَدْ', 'qad']]
   },
   shadda: {
     id: 'shadda', name: 'Şedde', sample: 'رَبَّ',
-    desc: 'Harfin üstündeki küçük "w" gibi işaret. Harf iki kere okunur, üstüne basılır: "rab-ba".',
-    items: [['إِنَّ', 'inna'], ['ثُمَّ', 'ŝumma'], ['رَبِّ', 'rabbi'], ['أُمِّ', 'ummi'], ['حَقَّ', 'ḥaqqa'], ['كُلُّ', 'kullu'], ['مَدَّ', 'madda'], ['شَدَّ', 'şadda']]
+    desc: 'Harfin üstündeki küçük "w" gibi işaret. Harf iki kere okunur, üstüne basılır: "rab-bi".',
+    items: [['إِنَّ', 'inne'], ['ثُمَّ', 'ŝumme'], ['رَبِّ', 'rabbi'], ['أُمِّ', 'ummi'], ['حَقَّ', 'ḥaqqa'], ['كُلُّ', 'kullu'], ['مَدَّ', 'medde'], ['شَدَّ', 'şedde']]
   },
   tanwin: {
     id: 'tanwin', name: 'Tenvin', sample: 'بٌ',
-    desc: 'Harekenin iki tane yazılmasıdır. Sonuna "n" sesi eklenir: "bun, bin, ban".',
+    desc: 'Harekenin iki tane yazılmasıdır. Sonuna "n" sesi eklenir: "bun, bin, ben".',
     items: SIGN_LETTERS.flatMap(id => {
       const L = LBY[id];
-      return [[L.ch + HR.un, L.lat + 'un'], [L.ch + HR.in, L.lat + 'in'], [L.ch + HR.an + 'ا', L.lat + 'an']];
+      return [[L.ch + HR.un, L.lat + 'un'], [L.ch + HR.in, L.lat + vowelTr(L, 'kasra') + 'n'], [L.ch + HR.an + 'ا', L.lat + vowelTr(L, 'fatha') + 'n']];
     })
   },
   madd: {
@@ -154,20 +162,39 @@ for (let i = 0; i < 28; i += 7) formGroups.push(LETTERS.slice(i, i + 7));
 
 const STAGES = [
   {
-    id: 's1', title: 'Harfleri Tanıyalım', icon: '🔤', color: '#ff7a59',
+    id: 's1', title: 'Harfleri Tanıyalım', icon: '🔤', color: '#ff7a59', badge: 'Harf Ustası',
     desc: '28 harfi dinle, gör, oyna ve yaz!',
     lessons: [
-      ...letterGroups.map((g, i) => ({
-        id: 's1l' + (i + 1), type: 'letters', letters: g.map(l => l.id), upto: (i + 1) * 4,
-        label: ar(g.map(l => l.ch).join(' ')),
-        short: g[0].name + '–' + g[g.length - 1].name,
-        name: 'Harfler: ' + g.map(l => l.name).join(', ')
-      })),
-      { id: 's1r', type: 'letterReview', label: '🏆', short: 'Büyük Tekrar', name: 'Büyük Harf Tekrarı' }
+      ...letterGroups.flatMap((g, i) => {
+        const les = {
+          id: 's1l' + (i + 1), type: 'letters', letters: g.map(l => l.id), upto: (i + 1) * 4,
+          label: ar(g.map(l => l.ch).join(' ')),
+          short: g[0].name + '–' + g[g.length - 1].name,
+          name: 'Harfler: ' + g.map(l => l.name).join(', ')
+        };
+        // Her iki harf grubundan sonra bir kontrol sınavı
+        if (i % 2 === 1 && i < 6) return [les, {
+          id: 's1x' + ((i + 1) / 2), type: 'exam', exam: true, upto: (i + 1) * 4, label: '📝',
+          short: 'Sınav ' + ((i + 1) / 2), name: `Harf Sınavı ${(i + 1) / 2}: Elif–${LETTERS[i * 4 + 3].name}`
+        }];
+        return [les];
+      }),
+      { id: 's1r', type: 'letterReview', exam: true, label: '🏆', short: 'Büyük Sınav', name: 'Büyük Harf Sınavı' }
     ]
   },
   {
-    id: 's2', title: 'Harflerin Şekilleri', icon: '🧩', color: '#00b894',
+    id: 'sk', title: 'Karışık Kardeşler', icon: '👯', color: '#e17055', badge: 'Kardeş Avcısı',
+    desc: 'Birbirine benzeyen harfleri noktalarından tanı!',
+    lessons: [
+      ['ba', 'ta', 'tha', 'nun', 'ya'], ['jim', 'hha', 'kha'], ['dal', 'dhal', 'ra', 'zay'],
+      ['sin', 'shin', 'sad', 'dad'], ['tta', 'zza', 'ayn', 'ghayn'], ['fa', 'qaf', 'kaf', 'lam']
+    ].map((ids, i) => ({
+      id: 'skl' + (i + 1), type: 'family', letters: ids, label: ar(ids.map(id => LBY[id].ch).join(' ')),
+      short: ids.map(id => LBY[id].name).join('-'), name: 'Kardeşler: ' + ids.map(id => LBY[id].name).join(', ')
+    }))
+  },
+  {
+    id: 's2', title: 'Harflerin Şekilleri', icon: '🧩', color: '#00b894', badge: 'Şekil Uzmanı',
     desc: 'Harfler kelimenin başında, ortasında ve sonunda nasıl yazılır?',
     lessons: formGroups.map((g, i) => ({
       id: 's2l' + (i + 1), type: 'forms', letters: g.map(l => l.id),
@@ -177,18 +204,20 @@ const STAGES = [
     }))
   },
   {
-    id: 's3', title: 'Harekeler', icon: '🎵', color: '#0984e3',
+    id: 's3', title: 'Harekeler', icon: '🎵', color: '#0984e3', badge: 'Hareke Kahramanı',
     desc: 'Üstün, esre ve ötre ile harfleri seslendir.',
     lessons: [
-      { id: 's3l1', type: 'hareke', h: 'fatha', label: ar('بَ'), short: 'Üstün', name: 'Üstün (a sesi)' },
-      { id: 's3l2', type: 'hareke', h: 'kasra', label: ar('بِ'), short: 'Esre', name: 'Esre (i sesi)' },
+      { id: 's3l1', type: 'hareke', h: 'fatha', label: ar('بَ'), short: 'Üstün', name: 'Üstün (e / a sesi)' },
+      { id: 's3l2', type: 'hareke', h: 'kasra', label: ar('بِ'), short: 'Esre', name: 'Esre (i / ı sesi)' },
       { id: 's3l3', type: 'hareke', h: 'damma', label: ar('بُ'), short: 'Ötre', name: 'Ötre (u sesi)' },
+      { id: 's3d1', type: 'sylDrill', range: [0, 14], label: ar('بَ بِ بُ'), short: 'Hece Ustası 1', name: 'Hece Ustası 1 (Elif–Şın)' },
+      { id: 's3d2', type: 'sylDrill', range: [14, 28], label: ar('قَ قِ قُ'), short: 'Hece Ustası 2', name: 'Hece Ustası 2 (Sad–Ye)' },
       { id: 's3l4', type: 'harekeMix', range: [0, 14], label: '🎵', short: 'Karışık 1', name: 'Karışık Harekeler 1' },
       { id: 's3l5', type: 'harekeMix', range: [14, 28], label: '🎶', short: 'Karışık 2', name: 'Karışık Harekeler 2' }
     ]
   },
   {
-    id: 's4', title: 'Okuma İşaretleri', icon: '✨', color: '#e84393',
+    id: 's4', title: 'Okuma İşaretleri', icon: '✨', color: '#e84393', badge: 'İşaret Dedektifi',
     desc: 'Cezm, şedde, tenvin ve uzatma harfleri.',
     lessons: [
       { id: 's4l1', type: 'sign', sign: 'sukun', label: ar('أَبْ'), short: 'Cezm', name: 'Cezm' },
@@ -199,7 +228,7 @@ const STAGES = [
     ]
   },
   {
-    id: 's5', title: 'Kelime Okuyalım', icon: '📚', color: '#f39c12',
+    id: 's5', title: 'Kelime Okuyalım', icon: '📚', color: '#f39c12', badge: 'Kelime Avcısı',
     desc: 'Heceleri birleştir, kelimeleri oku!',
     lessons: [
       { id: 's5l1', type: 'words', words: [0, 1, 2, 3, 4, 5], label: '📗', short: 'Kelimeler 1', name: 'İlk Kelimeler' },
@@ -208,7 +237,7 @@ const STAGES = [
     ]
   },
   {
-    id: 's6', title: 'Cümle Okuyalım', icon: '🌟', color: '#6c5ce7',
+    id: 's6', title: 'Cümle Okuyalım', icon: '🌟', color: '#6c5ce7', badge: 'Okuma Yıldızı',
     desc: 'Kısa cümleleri oku ve anlamını öğren.',
     lessons: [
       { id: 's6l1', type: 'sentences', items: [0, 1, 2, 3, 4, 5], label: '💬', short: 'Cümleler 1', name: 'İlk Cümleler' },
@@ -221,9 +250,20 @@ const ALL = [];
 STAGES.forEach(st => st.lessons.forEach(l => { l.stage = st; l.idx = ALL.length; ALL.push(l); }));
 
 /* ---------- Ödüller ---------- */
-const STICKERS = ['🐱', '🐶', '🐼', '🐨', '🦊', '🐯', '🐸', '🐵', '🦄', '🐙', '🦋', '🐢', '🐬', '🦜', '🐞', '🌈',
-  '⭐', '🚀', '🎈', '🍩', '🍓', '🍉', '🌻', '🌸', '⚽', '🎨', '🎵', '🚂', '🏰', '🧸', '🪁', '🦕',
-  '🐳', '🌙', '🍭', '🎁', '🏆', '🐧', '🦔', '🐝'];
+const STICKER_PAGES = [
+  { t: 'Hayvanlar', i: '🐾', s: ['🐱', '🐶', '🐼', '🐨', '🦊', '🐯', '🐸', '🐵', '🐢', '🦔'] },
+  { t: 'Deniz', i: '🌊', s: ['🐙', '🐬', '🐳', '🦈', '🐠', '🐡', '🦀', '🐚', '🐧', '🐋'] },
+  { t: 'Kuşlar ve Böcekler', i: '🦋', s: ['🦋', '🐞', '🐝', '🦜', '🦉', '🦅', '🐥', '🦚', '🐌', '🐛'] },
+  { t: 'Masal Diyarı', i: '🏰', s: ['🦄', '🦕', '🦖', '🐉', '🧚', '🧞', '🏰', '👑', '🪄', '🧜'] },
+  { t: 'Uzay', i: '🚀', s: ['🚀', '🌙', '⭐', '🪐', '☄️', '🛸', '👽', '🌍', '🔭', '🌌'] },
+  { t: 'Lezzetler', i: '🍓', s: ['🍩', '🍓', '🍉', '🍭', '🍎', '🍌', '🍇', '🍒', '🧁', '🍪'] },
+  { t: 'Doğa', i: '🌻', s: ['🌈', '🌻', '🌸', '🌵', '🌳', '🍄', '🌷', '🍁', '❄️', '🌊'] },
+  { t: 'Oyun Zamanı', i: '🎈', s: ['⚽', '🎨', '🎵', '🪁', '🧸', '🎈', '🎁', '🏆', '🎲', '🧩'] },
+  { t: 'Taşıtlar', i: '🚂', s: ['🚂', '🚗', '🚌', '🚲', '🚁', '⛵', '🚜', '🚒', '🛶', '🏎️'] },
+  { t: 'İstanbul', i: '🕌', s: ['🕌', '🌉', '🗼', '⛴️', '🐈', '🍵', '🥯', '🎏', '🧿', '🏛️'] }
+];
+const STICKERS = STICKER_PAGES.flatMap(p => p.s);
+const PAGE_BONUS = 25;
 
 /* Savaşçı kahramanlar – e: simge, n: ad, t: unvan, r: nadirlik, p: fiyat,
    c: renkler, s: [güç, hız, zekâ] */
@@ -248,10 +288,32 @@ const HEROES = [
   { e: '🦈', n: 'Dalga Deniz', t: 'Üç Dişli Avcı', r: 'epic', p: 100, c: ['#00c6ff', '#003d73'], s: [9, 9, 6] },
   { e: '🐉', n: 'Ejder Efe', t: 'Ateş Kılıcı', r: 'legend', p: 180, c: ['#ff416c', '#5c0018'], s: [10, 9, 9] },
   { e: '🦖', n: 'Dino Doruk', t: 'Sopa Ustası', r: 'legend', p: 180, c: ['#a8e063', '#1f5c10'], s: [10, 8, 8] },
-  { e: '🦄', n: 'Gökkuşağı Ece', t: 'Yıldız Kalkanı', r: 'legend', p: 250, c: ['#ff9a9e', '#7f00ff'], s: [9, 10, 10] }
+  { e: '🦄', n: 'Gökkuşağı Ece', t: 'Yıldız Kalkanı', r: 'legend', p: 250, c: ['#ff9a9e', '#7f00ff'], s: [9, 10, 10] },
+  // Element Ninjaları
+  { e: 'nj-fire', g: 'ninja', n: 'Kor', t: 'Ateş Ninjası', r: 'common', p: 0, c: ['#ff922b', '#a61e1e'], s: [8, 8, 6] },
+  { e: 'nj-ice', g: 'ninja', n: 'Ayaz', t: 'Buz Ninjası', r: 'rare', p: 45, c: ['#a5d8ff', '#1971c2'], s: [6, 8, 9] },
+  { e: 'nj-bolt', g: 'ninja', n: 'Yıldırım', t: 'Şimşek Ninjası', r: 'rare', p: 45, c: ['#b197fc', '#4c1d95'], s: [7, 10, 7] },
+  { e: 'nj-earth', g: 'ninja', n: 'Kaya', t: 'Toprak Ninjası', r: 'epic', p: 90, c: ['#d4a373', '#5c3310'], s: [10, 6, 7] },
+  { e: 'nj-water', g: 'ninja', n: 'Derya', t: 'Su Ninjası', r: 'epic', p: 90, c: ['#66d9e8', '#0b3d91'], s: [7, 9, 9] },
+  { e: 'nj-wind', g: 'ninja', n: 'Poyraz', t: 'Rüzgâr Ustası', r: 'legend', p: 200, c: ['#c0eb75', '#2b8a3e'], s: [9, 10, 10] },
+  // Kanatlı Savaşçılar
+  { e: 'bd-pigeon', g: 'bird', n: 'Güvercin Galip', t: 'Meydan Muhafızı', r: 'common', p: 0, c: ['#ced4da', '#495057'], s: [6, 7, 6] },
+  { e: 'bd-sparrow', g: 'bird', n: 'Serçe Sinan', t: 'Minik Kılıç', r: 'common', p: 0, c: ['#e9a46a', '#7a3b12'], s: [5, 9, 6] },
+  { e: 'bd-parrot', g: 'bird', n: 'Papağan Paşa', t: 'Pala Kanat', r: 'rare', p: 40, c: ['#69db7c', '#1b5e20'], s: [7, 8, 8] },
+  { e: 'bd-hen', g: 'bird', n: 'Tavuk Tülin', t: 'Topuz Kraliçesi', r: 'rare', p: 40, c: ['#fff3bf', '#e67700'], s: [9, 5, 7] },
+  { e: 'bd-owl', g: 'bird', n: 'Baykuş Bilge', t: 'Gece Büyücüsü', r: 'epic', p: 90, c: ['#b197fc', '#3b1d8f'], s: [6, 6, 10] },
+  { e: 'bd-flamingo', g: 'bird', n: 'Flamingo Feride', t: 'Pembe Eskrimci', r: 'epic', p: 90, c: ['#fcc2d7', '#a61e4d'], s: [7, 9, 8] },
+  { e: 'bd-gull', g: 'bird', n: 'Martı Kaptan', t: 'Boğaz Bekçisi', r: 'epic', p: 100, c: ['#e7f5ff', '#1864ab'], s: [8, 9, 7] },
+  { e: 'bd-rooster', g: 'bird', n: 'Horoz Han', t: 'Şafak Komutanı', r: 'legend', p: 200, c: ['#ffd43b', '#c92a2a'], s: [10, 8, 9] }
 ];
+const HERO_GROUPS = [
+  { id: 'war', name: 'Savaşçılar', icon: '⚔️' },
+  { id: 'ninja', name: 'Element Ninjaları', icon: '🥷' },
+  { id: 'bird', name: 'Kanatlı Savaşçılar', icon: '🪶' }
+];
+HEROES.forEach(h => { h.g = h.g || 'war'; });
 const AVATARS = HEROES;
-const heroOf = e => HEROES.find(h => h.e === e) || HEROES[0];
+const heroOf = e => (e === 'custom' && typeof customHero === 'function' ? customHero() : null) || HEROES.find(h => h.e === e) || HEROES[0];
 
 
 const PRAISE = ['Aferin! 🎉', 'Harika! ⭐', 'Süpersin! 🚀', 'Çok güzel! 🌈', 'Bravo! 👏', 'Muhteşem! 🌟', 'Doğru! ✅'];

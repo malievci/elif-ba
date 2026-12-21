@@ -13,9 +13,20 @@ const K = TAU / P;
 const SPEED = 52, BOOST = 92; // İleri hız
 const SET_GAP = 320;          // Halka setleri arası mesafe
 const RING_R = 16;             // Halka yarıçapı
-const PTS_TARGET = 10, PTS_OTHER = 2;
+const PTS_TARGET = 10, PTS_OTHER = -5; // yanlış halka puan götürür
 const IS_MOBILE = matchMedia('(pointer: coarse)').matches;
 const NO_RENDER = /[?&]dgnorender/.test(location.search); // yalnızca otomatik test için
+
+/* Ejderha ahırı – st: hız, çeviklik, ateş, zırh (çarpma hakkı), mıknatıs (halka yakalama) */
+export const DRAGONS = [
+  { id: 'ember', n: 'Kızıl Alev', p: 0, d: 'Dengeli ve cesur.', col: { back: '#7a0c1c', side: '#c0392b', belly: '#f0b44a', mem: '#6d1022', horn: '#efe2c4' }, st: { spd: 5, agi: 5, fire: 5, shield: 0, mag: 0 } },
+  { id: 'frost', n: 'Buz Kanat', p: 60, d: 'Çok çevik: keskin dönüşler. 1 zırh.', col: { back: '#0b3d91', side: '#4dabf7', belly: '#e7f5ff', mem: '#1c7ed6', horn: '#ffffff' }, st: { spd: 5, agi: 9, fire: 4, shield: 1, mag: 0 } },
+  { id: 'jade', n: 'Zümrüt Pençe', p: 90, d: 'Mıknatıslı: halkaları kolay yakalar.', col: { back: '#0b5d1e', side: '#2f9e44', belly: '#d8f5a2', mem: '#2b8a3e', horn: '#fff3bf' }, st: { spd: 6, agi: 6, fire: 5, shield: 0, mag: 3 } },
+  { id: 'storm', n: 'Fırtına', p: 130, d: 'En hızlı ejderha. Ateşi de çabuk.', col: { back: '#3b1d8f', side: '#7048e8', belly: '#ffe066', mem: '#5f3dc4', horn: '#ffe066' }, st: { spd: 10, agi: 6, fire: 7, shield: 0, mag: 0 } },
+  { id: 'stone', n: 'Kaya Zırh', p: 150, d: 'Zırhlı: 3 çarpmaya dayanır.', col: { back: '#343a40', side: '#868e96', belly: '#e9ecef', mem: '#495057', horn: '#ffd43b' }, st: { spd: 4, agi: 4, fire: 6, shield: 3, mag: 1 } },
+  { id: 'gold', n: 'Altın Güneş', p: 250, d: 'Efsanevi: hızlı, çevik, zırhlı.', col: { back: '#b35c00', side: '#fab005', belly: '#fff3bf', mem: '#e67700', horn: '#ffffff' }, st: { spd: 8, agi: 8, fire: 9, shield: 2, mag: 2 } }
+];
+const dragonById = id => DRAGONS.find(d => d.id === id) || DRAGONS[0];
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -98,10 +109,10 @@ function letterTexture(ch) {
 }
 
 /* ---------------- Ejderha (prosedürel model) ---------------- */
-function buildDragon(envTex) {
+function buildDragon(envTex, C = DRAGONS[0].col) {
   const dragon = new THREE.Group();
   const scales = scaleTexture();
-  const back = new THREE.Color('#7a0c1c'), side = new THREE.Color('#c0392b'), belly = new THREE.Color('#f0b44a');
+  const back = new THREE.Color(C.back), side = new THREE.Color(C.side), belly = new THREE.Color(C.belly);
 
   const skinGeo = new THREE.SphereGeometry(1, 28, 20);
   const col = [], p = skinGeo.attributes.position, tmp = new THREE.Color();
@@ -113,9 +124,9 @@ function buildDragon(envTex) {
   }
   skinGeo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   const skin = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.35, bumpMap: scales, bumpScale: 3, envMap: envTex, envMapIntensity: 1.1 });
-  const dark = new THREE.MeshStandardMaterial({ color: '#2b0a10', roughness: 0.35, metalness: 0.5 });
-  const horn = new THREE.MeshStandardMaterial({ color: '#efe2c4', roughness: 0.35, metalness: 0.1 });
-  const membrane = new THREE.MeshStandardMaterial({ color: '#6d1022', emissive: '#2a0308', roughness: 0.65, metalness: 0.1, side: THREE.DoubleSide, transparent: true, opacity: 0.94 });
+  const dark = new THREE.MeshStandardMaterial({ color: new THREE.Color(C.back).multiplyScalar(0.35), roughness: 0.35, metalness: 0.5 });
+  const horn = new THREE.MeshStandardMaterial({ color: C.horn, roughness: 0.35, metalness: 0.1 });
+  const membrane = new THREE.MeshStandardMaterial({ color: C.mem, emissive: new THREE.Color(C.mem).multiplyScalar(0.3), roughness: 0.65, metalness: 0.1, side: THREE.DoubleSide, transparent: true, opacity: 0.94 });
 
   const blob = (parent, pos, s, mat = skin) => {
     const m = new THREE.Mesh(skinGeo, mat); m.position.set(...pos); m.scale.set(...s); parent.add(m); return m;
@@ -219,6 +230,7 @@ function buildDragon(envTex) {
 /* ---------------- İstanbul Boğazı ---------------- */
 function buildWorld(scene, renderer) {
   const world = new THREE.Group(); scene.add(world);
+  const bridgeCols = []; // Köprü çarpışma bilgisi (dünya z'si [-P, 0))
   const avoid = [];  // Önemli yapıların çevresine bina koyma
 
   // Malzemeler
@@ -332,6 +344,7 @@ function buildWorld(scene, renderer) {
   function bridge(z, deckY = 64, towerH = 165) {
     const g = new THREE.Group(); g.position.z = z; world.add(g);
     const xl = -(shoreX(-1, z) - 30), xr = shoreX(1, z) - 30;
+    bridgeCols.push({ z, xl, xr, deckY, towerH });
     const deckMat = new THREE.MeshStandardMaterial({ color: '#8d949b', roughness: 0.6, metalness: 0.4 });
     const towerMat = new THREE.MeshStandardMaterial({ color: '#b9bdc0', roughness: 0.7, metalness: 0.2 });
     const span = xr - xl;
@@ -448,7 +461,23 @@ function buildWorld(scene, renderer) {
     scene.add(m); gulls.push(m);
   }
 
-  return { world, copy, ferries, gulls, BRIDGES };
+  // Yelkenliler (yüksek direkler: çarpılabilir)
+  const sailboats = [];
+  const sailMat = new THREE.MeshStandardMaterial({ color: '#fbfaf5', side: THREE.DoubleSide, roughness: 0.8 });
+  const hullMat = new THREE.MeshStandardMaterial({ color: '#7a4a24', roughness: 0.7 });
+  for (let i = 0; i < 6; i++) {
+    const b = new THREE.Group();
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 20), hullMat); hull.position.y = 1.5; b.add(hull);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.6, 44, 8), steel); mast.position.y = 23; b.add(mast);
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.Float32BufferAttribute([0, 6, -8, 0, 44, 0, 0, 6, 7], 3)); sg.computeVertexNormals();
+    b.add(new THREE.Mesh(sg, sailMat));
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.6), new THREE.MeshStandardMaterial({ color: '#e30a17', side: THREE.DoubleSide })); flag.position.set(0, 44, 2.2); flag.rotation.y = Math.PI / 2; b.add(flag);
+    b.userData = { z: rnd(-P, 0), x: rnd(-190, 190), v: rnd(-4, 4) };
+    scene.add(b); sailboats.push(b);
+  }
+
+  return { world, copy, ferries, gulls, sailboats, BRIDGES, bridgeCols };
 }
 
 /* ---------------- Oyun ---------------- */
@@ -485,7 +514,7 @@ export function start({ onExit }) {
     <div class="dg-hud">
       <button class="dg-x" aria-label="Çık">✕</button>
       <button class="dg-target"><span class="dg-spk">🔊</span><span class="dg-tname">…</span><small class="dg-tidx"></small></button>
-      <div class="dg-score">${HERO ? `<span class="dg-me">${heroChip(HERO, 'sm')}<b>${HERO.n}</b></span>` : ''}<span>⭐ <b class="dg-pts">0</b></span><span class="dg-combo"></span></div>
+      <div class="dg-score">${HERO ? `<span class="dg-me">${heroChip(HERO, 'sm')}<b>${HERO.n}</b></span>` : ''}<span>⭐ <b class="dg-pts">0</b></span><span class="dg-lives"></span><span class="dg-duelsc"></span><span class="dg-combo"></span></div>
     </div>
     <div class="dg-prog"></div>
     <div class="dg-pop"></div>
@@ -496,17 +525,20 @@ export function start({ onExit }) {
       </div>
       <div class="dg-act">
         <button class="dg-k wide" data-k="say">🔊 Harf</button>
-        <button class="dg-k wide fire" data-k="boost">🔥 HIZ</button>
+        <button class="dg-k wide" data-k="boost">💨 HIZ</button>
+        <button class="dg-k wide fire dg-shoot" data-k="shoot">🔥 ATEŞ</button>
       </div>
     </div>
     <div class="dg-screen">
       <div class="dg-panel">
         ${HERO ? `<div class="dg-duo">${heroChip(HERO, 'big')}<span class="dg-emoji">🐉</span></div><div class="dg-rider"><b>${HERO.n}</b> ejderhasına bindi!</div>` : '<div class="dg-emoji">🐉</div>'}
         <h1>Boğaz'da Ejderha Uçuşu</h1>
-        <p>İstanbul Boğazı'nın üzerinde uç! Sesli söylenen harfin halkasından geç: <b>+${PTS_TARGET}</b> puan. Başka halkadan geçersen <b>+${PTS_OTHER}</b> puan.</p>
-        <p class="dg-help">⬅️ ➡️ ⬆️ ⬇️ ok tuşları / alttaki klavye / ekranı sürükle · 🔥 Boşluk: hızlan</p>
+        <p>İstanbul Boğazı'nın üzerinde uç! Sesli söylenen harfin halkasından geç: <b>+${PTS_TARGET}</b> puan. Yanlış halkadan geçersen <b>${PTS_OTHER}</b> puan ve serin bozulur.</p>
+        <p class="dg-help">⬅️ ➡️ ⬆️ ⬇️ ok tuşları / alttaki klavye / ekranı sürükle · 💨 Boşluk: hızlan · 🔥 F: ateş (düello)</p>
+        <div class="dg-stable"></div>
         <div class="dg-load">Boğaz hazırlanıyor…</div>
-        <button class="btn ok big dg-go" disabled>Uç! 🐉</button>
+        <div class="dg-modes"><button class="btn ok big dg-go" disabled>🐉 Serbest Uçuş</button><button class="btn yel big dg-duel" disabled>⚔️ Düello</button></div>
+        <p class="dg-help">Köprülerin <b>altından</b> ya da <b>üstünden</b> geç, askı halatlarına ve gemilere çarpma! 3 canın var.</p>
         <button class="btn ghost dg-quit">Geri dön</button>
       </div>
     </div>`;
@@ -561,14 +593,31 @@ export function start({ onExit }) {
   const W = buildWorld(scene, renderer);
 
   // Ejderha
-  const dragon = buildDragon(envRT.texture);
+  const AS = App.S;
+  if (!AS.dragons || !AS.dragons.includes('ember')) AS.dragons = ['ember', ...(AS.dragons || [])];
+  let DEF = dragonById(AS.dragon);
+  let dragon = buildDragon(envRT.texture, DEF.col);
   dragon.position.set(0, 55, -60);
   dragon.scale.setScalar(1.3);
   scene.add(dragon);
-  const D = dragon.userData;
+  let D = dragon.userData;
   const rider = buildRider(HERO);
   rider.position.set(0, 1.35, -0.9);
   D.body.add(rider);
+  function setDragon(def) {
+    const pos = dragon.position.clone();
+    scene.remove(dragon);
+    dragon.traverse(o => { if (o !== rider) o.geometry?.dispose?.(); });
+    DEF = def;
+    dragon = buildDragon(envRT.texture, def.col);
+    dragon.position.copy(pos); dragon.scale.setScalar(1.3); scene.add(dragon);
+    D = dragon.userData; D.body.add(rider);
+  }
+  // Ejderhanın gücü oyuna yansır
+  const pw = () => ({
+    speed: 0.85 + DEF.st.spd * 0.03, agi: 0.75 + DEF.st.agi * 0.06, shield: DEF.st.shield,
+    catchR: RING_R * 1.15 * (1 + DEF.st.mag * 0.12), fireCd: Math.max(0.5, 1.7 - DEF.st.fire * 0.12)
+  });
 
   // Ateş ve kıvılcım parçacıkları
   const PN = 160;
@@ -588,8 +637,10 @@ export function start({ onExit }) {
   for (let i = 0; i < PN; i++) pPos[i * 3 + 1] = -9999;
 
   // ---- Oyun durumu ----
-  const L = LETTERS;
-  const S = { idx: 0, score: 0, combo: 0, misses: 0, running: false, paused: false, over: false, z: -60, t: 0, hits: 0, others: 0 };
+  // Yalnızca tanışılmış harfler sorulur (sırayla)
+  const L = (typeof learnedLetters === 'function' ? learnedLetters() : LETTERS).slice();
+  const S = { idx: 0, score: 0, combo: 0, misses: 0, running: false, paused: false, over: false, z: -60, t: 0, hits: 0, others: 0,
+    lives: 3, shield: 0, inv: 0, slow: 0, shake: 0, stun: 0, duel: false, rivalScore: 0, fireT: 0, crashes: 0 };
   const vel = new THREE.Vector2(), input = { x: 0, y: 0, boost: false };
   const keys = new Set();
   let set = null; // Aktif halka seti
@@ -647,7 +698,8 @@ export function start({ onExit }) {
     if (!set || !(prevZ > set.z && z <= set.z)) return;
     const p = dragon.position;
     let passed = null;
-    for (const r of set.rings) if (Math.hypot(p.x - r.position.x, p.y - r.position.y) < RING_R * 1.15) passed = r;
+    const cr = pw().catchR;
+    for (const r of set.rings) if (Math.hypot(p.x - r.position.x, p.y - r.position.y) < cr) passed = r;
     if (passed && passed.userData.letter.id === set.target.id) {
       S.combo++; const pts = PTS_TARGET + (S.combo - 1) * 2;
       S.score += pts; S.hits++; S.idx++; S.misses = 0;
@@ -655,9 +707,9 @@ export function start({ onExit }) {
       popText(`+${pts} ${['Harika!', 'Süper!', 'Aferin!', 'Muhteşem!'][Math.random() * 4 | 0]}`, 'good');
       if (S.idx >= L.length) { setTimeout(() => finish(true), 600); return; }
     } else if (passed) {
-      S.combo = 0; S.score += PTS_OTHER; S.others++; S.misses++;
+      S.combo = 0; S.score = Math.max(0, S.score + PTS_OTHER); S.others++; S.misses++;
       Sound.play('coin'); burst(passed.position, '#9fd8ff', 25, 20);
-      popText(`+${PTS_OTHER} · Bu ${passed.userData.letter.name}! Aradığın: ${set.target.name}`, 'meh');
+      popText(`${PTS_OTHER} · Bu ${passed.userData.letter.name}! Aradığın: ${set.target.name}`, 'meh');
     } else {
       S.combo = 0; S.misses++;
       popText(`Kaçtı! Aradığın: ${set.target.name}`, 'meh');
@@ -666,17 +718,142 @@ export function start({ onExit }) {
     spawnSet();
   }
 
+  // ---- Çarpışma ----
+  function hit(kind) {
+    if (S.inv > 0 || S.over) return;
+    S.inv = 2; S.shake = 0.6; S.slow = 1; S.combo = 0; S.crashes++;
+    vel.multiplyScalar(-0.5);
+    burst(dragon.position, kind === 'gull' ? '#ffffff' : '#ffb02e', 40, 25);
+    if (kind === 'gull') { Sound.play('pop'); popText('🪶 Martıya çarptın! Yavaşladın', 'meh'); S.inv = 1; updateHud(); return; }
+    Sound.play('no');
+    if (S.shield > 0) { S.shield--; popText('🛡️ Zırhın seni korudu!', 'meh'); }
+    else { S.lives--; popText(S.lives > 0 ? `💥 Dikkat! Çarptın! ${S.lives} canın kaldı` : '💥 Canın bitti!', 'bad'); }
+    updateHud();
+    if (S.lives <= 0) setTimeout(() => finish(false, 'crash'), 700);
+  }
+  function collide(prevZ, dt) {
+    const p = dragon.position, wz = wrap(p.z), R = 4.5;
+    // Köprüler: güverte ve askı halatları (güvertenin altı ve ana kablonun üstü serbest)
+    for (const b of W.bridgeCols) {
+      if (Math.abs(wz - b.z) > 16 + R) continue;
+      const t = clamp((p.x - b.xl) / (b.xr - b.xl), 0, 1);
+      const cableY = b.deckY + 6 + (b.towerH - b.deckY - 6) * Math.pow(2 * t - 1, 2);
+      if (p.y > b.deckY - 4 - R && p.y < cableY + R) {
+        hit('bridge');
+        p.y = p.y < b.deckY + 3 ? b.deckY - 10 : cableY + 10; // en yakın serbest yere it
+        return;
+      }
+    }
+    for (const f of W.ferries) {
+      const fp = f.position;
+      if (Math.abs(p.x - fp.x) < 5 + R && Math.abs(p.z - fp.z) < 17 + R && p.y < 17 + R) { hit('ship'); p.y = 30; return; }
+    }
+    for (const b of W.sailboats) {
+      const bp = b.position;
+      if (Math.hypot(p.x - bp.x, p.z - bp.z) < 3 + R && p.y < 46) { hit('ship'); return; }
+    }
+    for (const g of W.gulls) if (g.position.distanceTo(p) < 3.5 + R) { hit('gull'); return; }
+  }
+
+  // ---- Düello: rakip ejderha ----
+  let rival = null;
+  const fireballs = [];
+  const fbGeo = new THREE.SphereGeometry(1.6, 12, 10);
+  function makeRival() {
+    const others = DRAGONS.filter(d => d.id !== DEF.id);
+    const rd = others[Math.random() * others.length | 0];
+    rival = buildDragon(envRT.texture, rd.col);
+    rival.scale.setScalar(1.25);
+    rival.position.set(rnd(-60, 60), 60, S.z - 60);
+    rival.userData.def = rd; rival.userData.vx = 0; rival.userData.stun = 0; rival.userData.fireT = 0; rival.userData.ahead = -60;
+    scene.add(rival);
+  }
+  function rivalStep(dt, sp) {
+    if (!rival) return;
+    const u = rival.userData, rp = rival.position;
+    u.stun = Math.max(0, u.stun - dt);
+    // Hedef halkaya yönel (biraz gecikmeli, insan gibi hatalı)
+    let tx = 0, ty = 60;
+    if (set) { const tr = set.rings.find(r => r.userData.letter.id === set.target.id); if (tr) { tx = tr.position.x + Math.sin(S.t * 0.7) * 6; ty = tr.position.y; } }
+    // Köprü yakınında güvertenin altına in
+    for (const b of W.bridgeCols) if (Math.abs(wrap(rp.z) - b.z) < 120) ty = Math.min(ty, b.deckY - 16);
+    const k = u.stun > 0 ? 0.2 : 1;
+    u.vx += ((tx - rp.x) * 0.9 - u.vx) * Math.min(1, dt * 1.6) * k;
+    const vy = (ty - rp.y) * 0.9 * k;
+    rp.x = clamp(rp.x + u.vx * dt, -230, 230); rp.y = clamp(rp.y + vy * dt, 12, 150);
+    // Oyuncunun önünde/arkasında dalgalanarak uçar
+    if (Math.random() < dt * 0.15) u.ahead = rnd(-80, 35);
+    const want = S.z + (u.stun > 0 ? 60 : u.ahead);
+    const prevZ = rp.z;
+    rp.z += (want - rp.z) * Math.min(1, dt * 0.8) - (u.stun > 0 ? sp * 0.3 * dt : 0);
+    rival.rotation.z = THREE.MathUtils.lerp(rival.rotation.z, -u.vx * 0.014 + (u.stun > 0 ? Math.sin(S.t * 20) * 0.6 : 0), Math.min(1, dt * 4));
+    // Rakip hedef halkadan önce geçerse turu kazanır
+    if (set && prevZ > set.z && rp.z <= set.z && S.z > set.z) {
+      const tr = set.rings.find(r => r.userData.letter.id === set.target.id);
+      if (tr && Math.hypot(rp.x - tr.position.x, rp.y - tr.position.y) < RING_R * 1.15) {
+        S.rivalScore++; S.combo = 0; Sound.play('no');
+        burst(tr.position, '#c0c0ff', 40, 30);
+        popText(`⚔️ Rakip önce geçti! Harf: ${set.target.name}`, 'bad');
+        updateHud(); spawnSet();
+      }
+    }
+    // Arkadaysa oyuncuya ateş eder
+    if (rp.z > S.z + 10 && S.t - u.fireT > 3.2 && u.stun <= 0) { u.fireT = S.t; shoot(rival, rival.userData, dragon, true); }
+  }
+  function shoot(from, FD, target, enemy) {
+    const pos = new THREE.Vector3();
+    FD.mouth.getWorldPosition(pos);
+    const m = new THREE.Mesh(fbGeo, new THREE.MeshBasicMaterial({ color: enemy ? '#b197fc' : '#ffb02e' }));
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(enemy ? 'rgba(200,170,255,1)' : 'rgba(255,200,90,1)', 'rgba(255,120,0,0)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+    glow.scale.set(9, 9, 1); m.add(glow);
+    m.position.copy(pos); scene.add(m);
+    const v = new THREE.Vector3(0, 0, -1);
+    if (target) { const tp = target.position.clone(); v.copy(tp).sub(pos); if (!enemy) v.z = Math.min(v.z, -20); v.normalize(); }
+    v.multiplyScalar(enemy ? 120 : 190);
+    if (!enemy) v.z -= SPEED * pw().speed;
+    fireballs.push({ m, v, life: 2.2, enemy });
+    Sound.play(enemy ? 'tap' : 'pop');
+  }
+  function stepFireballs(dt) {
+    for (let i = fireballs.length - 1; i >= 0; i--) {
+      const f = fireballs[i];
+      f.life -= dt; f.m.position.addScaledVector(f.v, dt);
+      if (Math.random() < 0.6) emit(f.m.position, new THREE.Vector3(rnd(-3, 3), rnd(-3, 3), rnd(-3, 3)), f.enemy ? '#9775fa' : '#ff6b1f', 0.3);
+      let gone = f.life <= 0;
+      if (!gone && f.enemy && f.m.position.distanceTo(dragon.position) < 6 && S.inv <= 0) {
+        gone = true; burst(dragon.position, '#b197fc', 30, 20);
+        if (S.shield > 0) { S.shield--; popText('🛡️ Zırh ateş topunu durdurdu!', 'meh'); }
+        else { S.stun = 1.3; S.combo = 0; S.shake = 0.4; popText('😵 Rakibin ateşi seni sersemletti!', 'meh'); }
+        updateHud();
+      }
+      if (!gone && !f.enemy && rival && f.m.position.distanceTo(rival.position) < 8) {
+        gone = true; rival.userData.stun = 2.2; burst(rival.position, '#ffd34d', 50, 30); Sound.play('ok');
+        popText('🔥 Rakibi vurdun! Sersemledi!', 'good');
+      }
+      if (gone) { scene.remove(f.m); f.m.material.dispose(); f.m.children[0].material.dispose(); fireballs.splice(i, 1); }
+    }
+  }
+  function animDragon(dg, U, t, vx, vy, boost) {
+    const fa = Math.sin(t * 2.3 * TAU / 2);
+    U.wings.forEach(w => { w.rotation.z = 0.15 + fa * 0.62; w.rotation.x = fa * 0.12; });
+    U.body.position.y = -fa * 0.35;
+    U.tail.forEach((s2, i) => { s2.rotation.y = Math.sin(t * 2.2 - i * 0.55) * 0.12; });
+    U.jaw.rotation.x = 0.06 + Math.sin(t * 2) * 0.04;
+  }
+
   function updateHud() {
     const t = L[Math.min(S.idx, L.length - 1)];
     $('.dg-tname').textContent = t.name;
     $('.dg-tidx').textContent = `${Math.min(S.idx + 1, L.length)}/${L.length}`;
     $('.dg-combo').textContent = S.combo > 1 ? `🔥 x${S.combo}` : '';
+    $('.dg-lives').innerHTML = '❤️'.repeat(Math.max(0, S.lives)) + '<i>🖤</i>'.repeat(Math.max(0, 3 - S.lives)) + (S.shield ? ' ' + '🛡️'.repeat(S.shield) : '');
+    $('.dg-duelsc').textContent = S.duel ? `⚔️ Sen ${S.hits} – ${S.rivalScore} Rakip` : '';
     $('.dg-prog').innerHTML = L.map((l, i) => `<i class="${i < S.idx ? 'ok' : i === S.idx ? 'cur' : ''}">${i < S.idx ? l.ch : ''}</i>`).join('');
   }
 
   // ---- Kontroller ----
   const onKey = (e, down) => {
-    const map = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'boost', ShiftLeft: 'boost' };
+    const map = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'boost', ShiftLeft: 'boost', KeyF: 'shoot', Enter: 'shoot' };
     const k = map[e.code];
     if (!k) return;
     e.preventDefault();
@@ -735,15 +912,21 @@ export function start({ onExit }) {
 
     const p = dragon.position;
     if (S.running && !S.over) {
-      const sp = input.boost ? BOOST : SPEED;
-      vel.x += (input.x * 48 - vel.x) * Math.min(1, dt * 3);
-      vel.y += (input.y * 34 - vel.y) * Math.min(1, dt * 3);
+      const PW = pw();
+      S.inv = Math.max(0, S.inv - dt); S.slow = Math.max(0, S.slow - dt); S.stun = Math.max(0, S.stun - dt); S.shake = Math.max(0, S.shake - dt);
+      const sp = (input.boost ? BOOST : SPEED) * PW.speed * (S.slow > 0 ? 0.45 : 1);
+      const ctl = S.stun > 0 ? 0.25 : 1;
+      vel.x += (input.x * 48 * PW.agi * ctl - vel.x) * Math.min(1, dt * 3 * PW.agi);
+      vel.y += (input.y * 34 * PW.agi * ctl - vel.y) * Math.min(1, dt * 3 * PW.agi);
       p.x = clamp(p.x + vel.x * dt, -230, 230);
       p.y = clamp(p.y + vel.y * dt, 12, 150);
       const prevZ = S.z;
       S.z -= sp * dt;
       p.z = S.z;
       checkSet(prevZ, S.z);
+      collide(prevZ, dt);
+      if (S.duel) { rivalStep(dt, sp); }
+      if (keys.has('shoot') && S.duel && S.t - S.fireT > PW.fireCd) { S.fireT = S.t; shoot(dragon, D, rival, false); }
       // Hedef yaklaşınca harfi bir kez daha söyle
       if (set && !set.spoke2 && S.z - set.z < 170) { set.spoke2 = true; sayTarget(); }
       if (input.boost) {
@@ -758,6 +941,8 @@ export function start({ onExit }) {
     if (S.z < -P) {
       const sh = P;
       S.z += sh; p.z += sh; camPos.z += sh;
+      if (rival) rival.position.z += sh;
+      fireballs.forEach(f => { f.m.position.z += sh; });
       if (set) { set.z += sh; set.rings.forEach(r => { r.position.z += sh; }); }
       for (let i = 0; i < PN; i++) pPos[i * 3 + 2] += sh;
     }
@@ -806,6 +991,13 @@ export function start({ onExit }) {
       const u = f.userData; u.z += u.v * dt;
       f.position.set(u.x, Math.sin(S.t + u.x) * 0.3, S.z + 600 + wrap(u.z - S.z - 600));
     }
+    for (const b of W.sailboats) {
+      const u = b.userData; u.z += u.v * dt;
+      b.position.set(u.x, Math.sin(S.t * 1.3 + u.x) * 0.4, S.z + 600 + wrap(u.z - S.z - 600));
+      b.rotation.z = Math.sin(S.t * 0.9 + u.x) * 0.05;
+    }
+    stepFireballs(dt);
+    if (rival) animDragon(rival, rival.userData, S.t * 1.1 + 1, rival.userData.vx || 0, 0, false);
     for (const g of W.gulls) {
       const u = g.userData, a = S.t * 0.5 + u.ph;
       g.position.set(u.ox + Math.cos(a) * u.r, u.oy + Math.sin(a * 2) * 4, S.z + 300 + wrap(u.oz - S.z - 300) + Math.sin(a) * u.r);
@@ -824,6 +1016,8 @@ export function start({ onExit }) {
     look.set(p.x, p.y + 3.5, p.z - 45);
     camera.lookAt(look);
     camera.rotation.z += -vel.x * 0.0018;
+    if (S.shake > 0) { camera.position.x += rnd(-1, 1) * S.shake * 2; camera.position.y += rnd(-1, 1) * S.shake * 2; }
+    dragon.visible = !(S.inv > 0 && Math.floor(S.t * 12) % 2 === 0);
 
     if (!NO_RENDER) renderer.render(scene, camera);
   }
@@ -832,34 +1026,66 @@ export function start({ onExit }) {
   (async () => {
     try { await document.fonts.load('700 100px "Noto Naskh Arabic"', 'ابت'); } catch (e) { /* yok */ }
     $('.dg-load').textContent = 'Hazır!';
+    renderStable();
     const go = $('.dg-go'); go.disabled = false;
+    const duel = $('.dg-duel'); duel.disabled = false;
+    duel.onclick = () => { S.duel = true; go.onclick(); };
     go.onclick = () => {
       Sound.ensure(); Voice.unlock();
+      S.shield = pw().shield; S.lives = 3;
+      root.classList.toggle('duel', S.duel);
+      if (S.duel) makeRival();
+      updateHud();
       try { (root.requestFullscreen || root.webkitRequestFullscreen)?.call(root)?.catch?.(() => {}); } catch (e) { /* yok */ }
       try { screen.orientation?.lock?.('landscape')?.catch?.(() => {}); } catch (e) { /* yok */ }
       $('.dg-screen').classList.add('hide');
       S.running = true; S.z = dragon.position.z; last = performance.now();
-      Voice.instruct('Ejderhayı uçur! Söylediğim harfin halkasından geç!');
+      Voice.instruct(S.duel ? 'Düello başlıyor! Rakibinden önce doğru halkadan geç!' : 'Ejderhayı uçur! Söylediğim harfin halkasından geç!');
       setTimeout(() => { if (!S.over) spawnSet(); }, 400);
     };
   })();
+  // Ejderha ahırı: seç, satın al
+  function renderStable() {
+    const box = $('.dg-stable');
+    if (!box) return;
+    const bar = (v, mx = 10) => `<i style="width:${Math.round(v / mx * 100)}%"></i>`;
+    box.innerHTML = `<h3>🐲 Ejderha Ahırı <small>🪙 ${App.S.coins}</small></h3><div class="dg-drs">${DRAGONS.map(d => {
+      const own = App.S.dragons.includes(d.id), cur = DEF.id === d.id;
+      return `<button class="dg-dr ${cur ? 'cur' : ''} ${own ? '' : 'lock'}" data-d="${d.id}" style="--a:${d.col.side};--b:${d.col.back};--c:${d.col.belly}">
+        <span class="dg-sw"></span><b>${d.n}</b><small>${d.d}</small>
+        <span class="dg-st"><em>Hız</em>${bar(d.st.spd)}<em>Çeviklik</em>${bar(d.st.agi)}<em>Ateş</em>${bar(d.st.fire)}<em>Zırh</em>${bar(d.st.shield, 3)}<em>Mıknatıs</em>${bar(d.st.mag, 3)}</span>
+        <span class="dg-pr">${cur ? 'Seçili ✓' : own ? 'Seç' : '🪙 ' + d.p}</span></button>`;
+    }).join('')}</div>`;
+    box.querySelectorAll('.dg-dr').forEach(b => b.onclick = () => {
+      const d = dragonById(b.dataset.d);
+      if (!App.S.dragons.includes(d.id)) {
+        if (App.S.coins < d.p) { Sound.play('no'); popText(`🪙 ${d.p - App.S.coins} altın daha lazım`, 'meh'); return; }
+        App.S.coins -= d.p; App.S.dragons.push(d.id); Sound.play('coin');
+      } else Sound.play('tap');
+      App.S.dragon = d.id; App.save();
+      setDragon(d); renderStable();
+    });
+  }
+
   updateHud();
   raf = requestAnimationFrame(frame);
-  if (/[?&]dgdebug/.test(location.search)) window.__dg = { S, dragon, get set() { return set; } };
+  if (/[?&]dgdebug/.test(location.search)) window.__dg = { S, W, keys, hit, get dragon() { return dragon; }, get rival() { return rival; }, get set() { return set; }, get fb() { return fireballs.length; }, get def() { return DEF; } };
 
-  function finish(win) {
+  function finish(win, why) {
     if (S.over) return;
     S.over = true; S.running = false;
     if (set) set.rings.forEach(r => scene.remove(r));
     set = null;
-    const coins = Math.floor(S.score / 4);
+    const duelWin = S.duel && S.hits > S.rivalScore;
+    const coins = Math.floor(S.score / 4) + (duelWin ? 10 : 0);
     Sound.play('win');
     if (win) { burst(dragon.position, '#ffd34d', 120, 50); Voice.tr('Tebrikler! Bütün harfleri buldun!'); }
     const scr = $('.dg-screen');
     scr.innerHTML = `<div class="dg-panel">
       ${HERO ? `<div class="dg-duo">${heroChip(HERO, 'big win')}<span class="dg-emoji">${win ? '🏆' : '🐉'}</span></div><div class="dg-rider"><b>${HERO.n}</b>: ${win ? 'Bütün Boğaz bizim!' : 'Harika uçtuk!'}</div>` : `<div class="dg-emoji">${win ? '🏆' : '🐉'}</div>`}
-      <h1>${win ? 'Bütün harfleri buldun!' : 'Uçuş bitti!'}</h1>
-      <div class="dg-res"><span>⭐ ${S.score} puan</span><span>🎯 ${S.hits} doğru halka</span><span>🪙 +${coins} altın</span></div>
+      <h1>${win ? 'Bütün harfleri buldun!' : why === 'crash' ? 'Ejderhan yoruldu!' : 'Uçuş bitti!'}</h1>
+      ${S.duel ? `<p class="dg-duelres">${duelWin ? '🏆 Düelloyu kazandın! +10 altın' : S.hits === S.rivalScore ? '🤝 Berabere!' : '⚔️ Rakip kazandı, tekrar dene!'} (Sen ${S.hits} – ${S.rivalScore} Rakip)</p>` : ''}
+      <div class="dg-res"><span>⭐ ${S.score} puan</span><span>🎯 ${S.hits} doğru halka</span><span>💥 ${S.crashes} çarpma</span><span>🪙 +${coins} altın</span></div>
       <div class="dg-learned" dir="rtl">${L.slice(0, S.idx).map(l => `<span>${l.ch}</span>`).join('')}</div>
       <button class="btn ok big dg-again">Tekrar uç 🔁</button>
       <button class="btn ghost dg-out">Oyun Parkına dön</button>

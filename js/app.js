@@ -3,28 +3,77 @@
    Elif – Uygulama: durum, ekranlar, ders akışı ve ödüller
    ========================================================= */
 
-const STORE_KEY = 'elif-progress-v1';
+const STORE_KEY = 'elif-progress-v1';     // anahtar hiç değişmez: yeni sürümler eski kaydı okur
+const BACKUP_KEY = 'elif-progress-prev';   // son sağlam kaydın kopyası
+const SAVE_VER = 2;
 const DEF = () => ({
+  ver: SAVE_VER,
   name: '', avatar: '🤺', coins: 0, coinsTotal: 0, stars: {}, stickers: [],
   avatars: AVATARS.filter(a => !a.p).map(a => a.e), badges: [],
   streak: { count: 0, last: '' }, traced: 0, unlockAll: false,
+  mastery: {}, opened: [], pages: [], acc: [], custom: null, dragons: ['ember'], dragon: 'ember',
   settings: { sfx: true, voiceTr: true, rate: 0.8 }
 });
+
+/* v1 kayıtlarındaki ders sırası (yeni dersler araya girmeden önceki hali) */
+const V1_ORDER = ['s1l1', 's1l2', 's1l3', 's1l4', 's1l5', 's1l6', 's1l7', 's1r', 's2l1', 's2l2', 's2l3', 's2l4',
+  's3l1', 's3l2', 's3l3', 's3l4', 's3l5', 's4l1', 's4l2', 's4l3', 's4l4', 's4l5', 's5l1', 's5l2', 's5l3', 's6l1', 's6l2'];
+
+function migrate(S) {
+  if ((S.ver || 1) < 2) {
+    // Eskiden açık olan dersler açık kalır
+    const open = new Set();
+    V1_ORDER.forEach((id, i) => { if (i === 0 || S.stars[id] || S.stars[V1_ORDER[i - 1]]) open.add(id); });
+    S.opened = [...new Set([...(S.opened || []), ...open])];
+    // Bitirilmiş harf derslerinin harfleri "tekrar edilecek" olarak başlar (silinmez)
+    STAGES[0].lessons.filter(l => l.type === 'letters' && S.stars[l.id]).forEach(l => l.letters.forEach(id => {
+      if (!S.mastery[id]) S.mastery[id] = { p: 60, d: [], t: Date.now() };
+    }));
+    S.ver = 2;
+  }
+  return S;
+}
 
 const App = {
   S: null,
   load() {
+    let txt = null;
+    try { txt = localStorage.getItem(STORE_KEY); } catch (e) { /* yok say */ }
+    let raw = null;
+    try { raw = JSON.parse(txt || 'null'); } catch (e) {
+      // Bozuk kayıt silinmez: ayrı bir anahtara saklanır, son sağlam kopyaya dönülür
+      try { localStorage.setItem('elif-progress-broken-' + Date.now(), txt); } catch (er) { /* yok say */ }
+      try { raw = JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null'); } catch (er) { raw = null; }
+    }
+    if (!raw) { try { raw = JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null'); } catch (e) { raw = null; } }
     try {
-      const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-      this.S = Object.assign(DEF(), raw || {});
+      const d = DEF();
+      this.S = Object.assign(d, raw || {});
       this.S.settings = Object.assign(DEF().settings, (raw && raw.settings) || {});
+      ['stars', 'mastery'].forEach(k => { if (!this.S[k] || typeof this.S[k] !== 'object') this.S[k] = {}; });
+      ['stickers', 'avatars', 'badges', 'opened', 'pages', 'acc', 'dragons'].forEach(k => { if (!Array.isArray(this.S[k])) this.S[k] = []; });
+      if (raw) { this.S.ver = raw.ver || 1; migrate(this.S); } else this.S.ver = SAVE_VER;
       // Eski karakterleri yeni kahramanlara taşı
-      const valid = new Set(HEROES.map(h => h.e));
+      const valid = new Set([...HEROES.map(h => h.e), ...(this.S.custom ? ['custom'] : [])]);
       this.S.avatars = [...new Set([...HEROES.filter(h => !h.p).map(h => h.e), ...this.S.avatars.filter(e => valid.has(e))])];
       if (!this.S.avatars.includes(this.S.avatar)) this.S.avatar = this.S.avatars[0];
+      if (raw && raw.name) { try { localStorage.setItem(BACKUP_KEY, JSON.stringify(raw)); } catch (e) { /* yok say */ } }
     } catch (e) { this.S = DEF(); }
   },
   save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(this.S)); } catch (e) { /* yok say */ } }
+};
+
+/* Yedek kodu: kaydı kopyalanabilir bir metne çevirir (cihaz değişirse geri yüklemek için) */
+const Backup = {
+  code() { return 'ELIF2:' + btoa(unescape(encodeURIComponent(JSON.stringify(App.S)))); },
+  read(code) {
+    const m = String(code || '').trim().match(/^ELIF\d:([A-Za-z0-9+/=\s]+)$/);
+    if (!m) return null;
+    try {
+      const o = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/\s/g, '')))));
+      return o && typeof o === 'object' && o.stars && typeof o.coins === 'number' ? o : null;
+    } catch (e) { return null; }
+  }
 };
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -35,14 +84,67 @@ const esc = U.esc;
 /* ---------- Yardımcılar ---------- */
 const starsOf = id => App.S.stars[id] || 0;
 const totalStars = () => Object.values(App.S.stars).reduce((a, b) => a + b, 0);
-const isUnlocked = l => l.idx === 0 || App.S.unlockAll || starsOf(ALL[l.idx - 1].id) > 0;
+/* ---------- Ustalık: bir harf, iki farklı günde ve %80 ile öğrenilmiş sayılır ---------- */
+const MASTER_P = 80, MASTER_DAYS = 2, GAIN = 12, LOSS = 20;
+const Mastery = {
+  get(id) { return App.S.mastery[id] || null; },
+  // Unutma eğrisi: 2 günden uzun ara verilirse her gün 4 puan düşer
+  eff(id) {
+    const m = this.get(id); if (!m) return 0;
+    const days = Math.floor((Date.now() - (m.t || 0)) / 864e5);
+    return Math.max(0, Math.round(m.p - Math.max(0, days - 2) * 4));
+  },
+  hit(id) {
+    const m = App.S.mastery[id] || (App.S.mastery[id] = { p: 0, d: [], t: 0 });
+    m.p = Math.min(100, this.eff(id) + GAIN);
+    const t = dayStr(new Date());
+    if (!m.d.includes(t)) m.d = m.d.concat(t).slice(-4);
+    m.t = Date.now();
+  },
+  miss(id) {
+    const m = App.S.mastery[id] || (App.S.mastery[id] = { p: 0, d: [], t: 0 });
+    m.p = Math.max(0, this.eff(id) - LOSS);
+    m.t = Date.now();
+  },
+  ok(id) { const m = this.get(id); return !!m && this.eff(id) >= MASTER_P && m.d.length >= MASTER_DAYS; },
+  // Tanışılmış ama henüz öğrenilmemiş ya da unutulmaya başlanmış harfler
+  weak() { return LETTERS.filter(L => this.get(L.id) && !this.ok(L.id)); },
+  known() { return LETTERS.filter(L => this.get(L.id)); }
+};
+
+/* Bu dersten önce öğrenilmiş olması gereken harfler */
+function lettersBefore(l) {
+  if (l.stage !== STAGES[0]) return [];
+  const out = [];
+  for (const x of STAGES[0].lessons) { if (x === l) break; if (x.type === 'letters') out.push(...x.letters); }
+  return out;
+}
+function lockReason(l) {
+  if (App.S.unlockAll || App.S.opened.includes(l.id) || l.idx === 0) return null;
+  const prev = ALL[l.idx - 1];
+  if (!starsOf(prev.id)) return { kind: 'prev', prev };
+  const weak = lettersBefore(l).filter(id => !Mastery.ok(id)).map(id => LBY[id]);
+  if (weak.length) return { kind: 'mastery', weak };
+  return null;
+}
+const isUnlocked = l => !lockReason(l);
 const stageDone = st => st.lessons.every(l => starsOf(l.id) > 0);
 const lessonById = id => ALL.find(l => l.id === id);
 
 function learnedLetters() {
   if (App.S.unlockAll) return LETTERS.slice();
+  const known = Mastery.known();
   const ups = STAGES[0].lessons.filter(l => l.type === 'letters' && starsOf(l.id) > 0).map(l => l.upto);
-  return LETTERS.slice(0, Math.max(4, ...ups));
+  const byStars = LETTERS.slice(0, Math.max(0, ...ups));
+  const set = new Set([...known, ...byStars].map(L => L.id));
+  const out = LETTERS.filter(L => set.has(L.id));
+  return out.length >= 4 ? out : LETTERS.slice(0, 4);
+}
+
+/* Günlük tekrar dersi: zayıf harfler önce */
+function reviewLesson(only) {
+  const weak = (only || Mastery.weak()).slice().sort((a, b) => Mastery.eff(a.id) - Mastery.eff(b.id)).slice(0, 5);
+  return { id: 'review', type: 'review', name: 'Günlük Tekrar', letters: weak.map(L => L.id), pool: learnedLetters(), review: true };
 }
 
 const dayStr = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -65,23 +167,29 @@ function grantSticker() {
   if (!avail.length) return null;
   const s = U.pick(avail);
   App.S.stickers.push(s);
+  // Tamamlanan albüm sayfası ödülü
+  STICKER_PAGES.forEach((p, i) => {
+    if (!App.S.pages.includes(i) && p.s.every(x => App.S.stickers.includes(x))) { App.S.pages.push(i); addCoins(PAGE_BONUS); toast(`📒 "${p.t}" sayfası tamam! +${PAGE_BONUS} altın`); }
+  });
   return s;
 }
 
 const BADGES = [
   { id: 'first', icon: '🎉', name: 'İlk Adım', desc: 'İlk dersini bitir', test: () => Object.keys(App.S.stars).length >= 1 },
-  ...STAGES.map((st, i) => ({
-    id: 'stage-' + st.id, icon: st.icon,
-    name: ['Harf Ustası', 'Şekil Uzmanı', 'Hareke Kahramanı', 'İşaret Dedektifi', 'Kelime Avcısı', 'Okuma Yıldızı'][i],
-    desc: `${i + 1}. aşamayı bitir`, test: () => stageDone(st)
+  ...STAGES.map(st => ({
+    id: 'stage-' + st.id, icon: st.icon, name: st.badge,
+    desc: `"${st.title}" aşamasını bitir`, test: () => stageDone(st)
   })),
+  { id: 'master8', icon: '🧠', name: 'Sağlam Hafıza', desc: '8 harfi tam öğren', test: () => LETTERS.filter(L => Mastery.ok(L.id)).length >= 8 },
+  { id: 'master28', icon: '👑', name: 'Alfabe Ustası', desc: '28 harfin hepsini tam öğren', test: () => LETTERS.every(L => Mastery.ok(L.id)) },
   { id: 'star30', icon: '⭐', name: 'Yıldız Toplayıcı', desc: '30 yıldız topla', test: () => totalStars() >= 30 },
   { id: 'star75', icon: '🌟', name: 'Süper Yıldız', desc: '75 yıldız topla', test: () => totalStars() >= 75 },
   { id: 'streak3', icon: '🔥', name: 'Ateşli Öğrenci', desc: '3 gün üst üste çalış', test: () => App.S.streak.count >= 3 },
   { id: 'streak7', icon: '🏅', name: 'Haftanın Yıldızı', desc: '7 gün üst üste çalış', test: () => App.S.streak.count >= 7 },
   { id: 'coins', icon: '💰', name: 'Hazine Avcısı', desc: 'Toplam 300 altın kazan', test: () => App.S.coinsTotal >= 300 },
   { id: 'writer', icon: '✍️', name: 'Küçük Hattat', desc: '10 harf yaz', test: () => App.S.traced >= 10 },
-  { id: 'sticker', icon: '📒', name: 'Koleksiyoncu', desc: '20 çıkartma topla', test: () => App.S.stickers.length >= 20 }
+  { id: 'sticker', icon: '📒', name: 'Koleksiyoncu', desc: '20 çıkartma topla', test: () => App.S.stickers.length >= 20 },
+  { id: 'sticker100', icon: '📚', name: 'Albüm Şampiyonu', desc: '100 çıkartmanın hepsini topla', test: () => App.S.stickers.length >= STICKERS.length }
 ];
 
 function checkBadges() {
@@ -209,6 +317,7 @@ function route() {
     case 'park': renderPark(); break;
     case 'oduller': renderRewards(); break;
     case 'ayarlar': renderSettings(); break;
+    case 'karakter': renderCreator(); break;
     case 'ders': Runner.mount(); break;
     default: renderHome();
   }
@@ -259,6 +368,40 @@ function stageHtml(st, cur) {
   </section>`;
 }
 
+function masteryBar() {
+  const known = Mastery.known();
+  if (!known.length) return '';
+  const done = LETTERS.filter(L => Mastery.ok(L.id)).length;
+  return `<section class="mbar"><h3>🧠 Harf ustalığı <small>${done}/28 harf tam öğrenildi</small></h3>
+    <div class="mgrid2" dir="rtl">${LETTERS.map(L => {
+      const m = Mastery.get(L.id), e = Mastery.eff(L.id), ok = Mastery.ok(L.id);
+      return `<span class="ml ${m ? (ok ? 'ok' : 'w') : 'off'}" title="${L.name}: %${e}">${arHtml(L.ch)}<i style="--p:${m ? e : 0}%"></i></span>`;
+    }).join('')}</div></section>`;
+}
+function reviewCard() {
+  const weak = Mastery.weak();
+  if (!weak.length) return '';
+  return `<section class="review-card"><div><b>🔁 Günlük Tekrar</b><small>Öğrenmen gereken harfler: ${weak.slice(0, 6).map(L => L.name).join(', ')}${weak.length > 6 ? '…' : ''}</small></div>
+    <button class="btn ok" id="rev">Tekrar et ▶</button></section>`;
+}
+function startLesson(l) {
+  const why = lockReason(l);
+  if (why) {
+    Sound.play('no');
+    if (why.kind === 'prev') { toast('🔒 Önce "' + why.prev.name + '" dersini bitir!'); return; }
+    Modal.open(`<div class="mascot">🦉</div><h2>Önce bu harfleri öğrenelim!</h2>
+      <p>Yeni harflere geçmek için önceki harfleri <b>iki farklı günde</b> ve <b>%${MASTER_P}</b> doğrulukla bilmelisin.</p>
+      <div class="wk" dir="rtl">${why.weak.map(L => `<span>${arHtml(L.ch, 'lg')}<small>${L.name} · %${Mastery.eff(L.id)}${Mastery.get(L.id) && Mastery.get(L.id).d.length < MASTER_DAYS && Mastery.eff(L.id) >= MASTER_P ? ' · yarın tekrar' : ''}</small></span>`).join('')}</div>
+      <div class="row"><button class="btn ghost" data-close>Kapat</button><button class="btn ok" id="rv">🔁 Tekrar et</button></div>`, m => {
+      $('#rv', m).onclick = () => { Modal.close(); Runner.start(reviewLesson(why.weak)); };
+    });
+    return;
+  }
+  if (!App.S.opened.includes(l.id)) { App.S.opened.push(l.id); App.save(); }
+  Sound.play('tap');
+  Runner.start(l);
+}
+
 function renderHome() {
   const S = App.S;
   const cur = ALL.find(l => isUnlocked(l) && !starsOf(l.id));
@@ -276,15 +419,13 @@ function renderHome() {
       <button class="qbtn" data-go="oduller"><span>🏆</span>Ödüllerim</button>
       <button class="qbtn" data-go="ayarlar"><span>⚙️</span>Ayarlar</button>
     </nav>
+    ${reviewCard()}
+    ${masteryBar()}
     ${STAGES.map(st => stageHtml(st, cur)).join('')}
     <footer class="foot">🦉 Elif · Çocuklar için Arapça okuma · İlerlemen bu cihazda saklanır</footer>
   </main>`;
-  $$('[data-lesson]').forEach(b => b.onclick = () => {
-    const l = lessonById(b.dataset.lesson);
-    if (!isUnlocked(l)) { Sound.play('no'); toast('🔒 Önce önceki dersi bitir!'); return; }
-    Sound.play('tap');
-    Runner.start(l);
-  });
+  $$('[data-lesson]').forEach(b => b.onclick = () => startLesson(lessonById(b.dataset.lesson)));
+  const rv = $('#rev'); if (rv) rv.onclick = () => { Sound.play('tap'); Runner.start(reviewLesson()); };
   const c = $('.node.current');
   if (c && c.getBoundingClientRect().top > window.innerHeight) setTimeout(() => c.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
 }
@@ -299,7 +440,9 @@ const Runner = {
     this.r = {
       lesson, opts, intro: plan.intro || [], ex: plan.ex || [],
       phase: (plan.intro && plan.intro.length) ? 'intro' : 'ex',
-      i: 0, mistakes: 0, coins: 0, park: !!opts.park, finished: false, result: null
+      i: 0, mistakes: 0, coins: 0, park: !!opts.park, finished: false, result: null,
+      hearts: opts.hearts || (lesson.exam ? 2 : 3), maxHearts: opts.hearts || (lesson.exam ? 2 : 3),
+      exMiss: 0, requeued: 0, failed: false
     };
     go('ders');
   },
@@ -314,10 +457,15 @@ const Runner = {
     if (!this.r) { go(''); return; }
     if (this.r.finished) { this.showResult(); return; }
     appEl().innerHTML = `<div class="lesson">
-      <div class="lbar"><button class="x" id="lx" aria-label="Çık">✕</button><div class="progress"><i id="lp"></i></div><span class="chip" id="lc">🪙 ${this.r.coins}</span></div>
+      <div class="lbar"><button class="x" id="lx" aria-label="Çık">✕</button><div class="progress"><i id="lp"></i></div><span class="hearts" id="lh">${this.heartsHtml()}</span><span class="chip" id="lc">🪙 ${this.r.coins}</span></div>
       <div class="area" id="la"></div></div>`;
     $('#lx').onclick = () => this.askQuit();
     this.step();
+  },
+
+  heartsHtml() {
+    const r = this.r;
+    return Array.from({ length: r.maxHearts }, (_, i) => `<i class="${i < r.hearts ? '' : 'off'}">❤️</i>`).join('');
   },
 
   progress() {
@@ -349,30 +497,73 @@ const Runner = {
       return;
     }
     if (r.i >= r.ex.length) { this.finish(); return; }
-    const myI = r.i;
+    const myI = r.i, ex = r.ex[r.i];
+    r.exMiss = 0;
     const ctx = {
       correct: quiet => this.correct(quiet),
-      wrong: () => this.wrong(),
+      wrong: opt => this.wrong(opt || ex),
       praise,
-      done: () => { if (this.r !== r || r.i !== myI || r.finished) return; r.i++; this.step(); }
+      done: () => {
+        if (this.r !== r || r.i !== myI || r.finished) return;
+        // İlk denemede, hatasız çözülen alıştırma harfin ustalığını artırır
+        if (!r.exMiss && ex.letters) ex.letters.forEach(id => Mastery.hit(id));
+        r.i++; this.step();
+      }
     };
     this.cleanup = Games.render(r.ex[r.i], area, ctx) || null;
   },
 
   correct(quiet) {
     const r = this.r; if (!r) return;
-    r.coins++;
+    // Altın yalnızca hatasız (ilk denemede) doğruya verilir
+    if (!r.exMiss) r.coins++;
     const c = $('#lc');
     if (c) { c.textContent = '🪙 ' + r.coins; c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
     Sound.play('ok');
     if (!quiet) praise();
   },
 
-  wrong() {
-    if (!this.r) return;
-    this.r.mistakes++;
+  wrong(ex) {
+    const r = this.r;
+    if (!r || r.failed) return;
+    r.mistakes++;
     Sound.play('no');
     oops();
+    const cur = r.ex[r.i];
+    if (cur && cur.letters) cur.letters.forEach(id => Mastery.miss(id));
+    // Yanlış bilinen soru dersin sonuna tekrar eklenir (doğru bilinmeden ders bitmez)
+    if (!r.exMiss && cur && cur.kind === 'choice' && r.requeued < 8) {
+      r.requeued++;
+      r.ex.push({ ...cur, options: U.shuffle(cur.options), retry: true });
+    }
+    r.exMiss++;
+    if (ex && ex.noHeart) return;
+    r.hearts--;
+    const h = $('#lh'); if (h) { h.innerHTML = this.heartsHtml(); h.classList.remove('hit'); void h.offsetWidth; h.classList.add('hit'); }
+    if (r.hearts <= 0) setTimeout(() => this.fail(), 900);
+  },
+
+  fail() {
+    const r = this.r;
+    if (!r || r.failed || r.finished) return;
+    r.failed = true;
+    this.stop();
+    App.save();
+    Sound.play('no');
+    const gs = r.lesson.letters ? r.lesson.letters.map(id => LBY[id]).filter(Boolean) : [];
+    appEl().innerHTML = `<main class="result fail">
+      <div class="broken">💔</div>
+      <h1>Kalplerin bitti!</h1>
+      <p class="lead">${esc(r.lesson.name)}</p>
+      <p>Tahmin etmek yerine dikkatlice dinle ve bak. ${gs.length ? 'Bu harflere bir daha göz atalım:' : 'Bu dersi baştan deneyelim.'}</p>
+      ${gs.length ? `<div class="wk" dir="rtl">${gs.map(L => `<button class="say-l" data-say="${L.arName}">${arHtml(L.ch, 'lg')}<small>${L.name}</small></button>`).join('')}</div>` : ''}
+      <div class="row wrap">
+        <button class="btn ghost" data-go="${r.park ? 'park' : ''}">${r.park ? '🎮 Park' : '🗺️ Harita'}</button>
+        <button class="btn ok" id="again">🔁 Baştan dene</button>
+      </div></main>`;
+    bindSay(appEl());
+    setTimeout(() => Voice.tr('Kalplerin bitti. Dikkatlice dinleyip baştan deneyelim.'), 400);
+    $('#again').onclick = () => this.start(r.lesson, r.opts);
   },
 
   askQuit() {
@@ -385,18 +576,22 @@ const Runner = {
   finish() {
     const r = this.r, S = App.S;
     this.stop();
-    const stars = r.mistakes <= 2 ? 3 : r.mistakes <= 6 ? 2 : 1;
-    const res = { stars, coins: r.coins, bonus: 0, sticker: null, badges: [], first: false, park: r.park, improved: false };
-    if (!r.park) {
+    // Yıldızlar doğruluğa göre: hatasız 3, bir hata 2, daha fazlası 1
+    const stars = r.mistakes === 0 ? 3 : r.mistakes === 1 ? 2 : 1;
+    const res = { stars, coins: r.coins, bonus: 0, sticker: null, badges: [], first: false, park: r.park, improved: false, review: !!r.lesson.review };
+    if (r.lesson.review) {
+      res.bonus = r.mistakes ? 0 : 5;
+      if (!r.mistakes && Math.random() < 0.5) res.sticker = grantSticker();
+    } else if (!r.park) {
       const prev = starsOf(r.lesson.id);
       res.first = !prev;
       res.improved = stars > prev;
-      res.bonus = stars * 5 + (res.first ? 10 : 0);
+      res.bonus = res.improved ? stars * 3 + (res.first ? 10 : 0) : 0;
       if (stars > prev) S.stars[r.lesson.id] = stars;
-      if (res.first) res.sticker = grantSticker();
+      if (res.first || (stars === 3 && res.improved)) res.sticker = grantSticker();
     } else {
-      res.bonus = 5;
-      if (Math.random() < 0.35) res.sticker = grantSticker();
+      res.bonus = r.mistakes ? 0 : 3;
+      if (!r.mistakes && Math.random() < 0.35) res.sticker = grantSticker();
     }
     addCoins(r.coins + res.bonus);
     bumpStreak();
@@ -409,27 +604,29 @@ const Runner = {
 
   showResult() {
     const r = this.r, res = r.result;
-    const next = !res.park && ALL[r.lesson.idx + 1];
+    const next = !res.park && !res.review && ALL[r.lesson.idx + 1];
     const title = res.park ? 'Harika oynadın!' : U.pick(['Tebrikler!', 'Muhteşem!', 'Süpersin!', 'Aferin sana!']);
     appEl().innerHTML = `<main class="result">
       <div class="victory"><span class="rays"></span>${heroBadge(App.S.avatar, 'xl', 'win')}</div>
       <h1>${title}</h1>
       <p class="lead">${esc(r.lesson.name)}</p>
-      ${res.park ? '' : `<div class="stars">${[1, 2, 3].map(i => `<span class="${i <= res.stars ? 'on' : ''}" style="animation-delay:${i * 0.25}s">★</span>`).join('')}</div>`}
+      ${res.park || res.review ? '' : `<div class="stars">${[1, 2, 3].map(i => `<span class="${i <= res.stars ? 'on' : ''}" style="animation-delay:${i * 0.25}s">★</span>`).join('')}</div>`}
       <div class="earn"><span class="chip big">🪙 +${res.coins + res.bonus}</span>${streakNow() ? `<span class="chip big">🔥 ${streakNow()} gün</span>` : ''}</div>
       ${res.sticker ? `<div class="newsticker"><p>Yeni çıkartma kazandın!</p><div class="stk">${res.sticker}</div></div>` : ''}
+      ${r.lesson.letters && !res.park ? `<div class="mrow" dir="rtl">${r.lesson.letters.map(id => LBY[id]).filter(Boolean).map(L => `<span class="${Mastery.ok(L.id) ? 'ok' : ''}">${arHtml(L.ch, 'md')}<i style="--p:${Mastery.eff(L.id)}%"></i><small>%${Mastery.eff(L.id)}</small></span>`).join('')}</div>
+      <p class="note">${r.lesson.letters.every(id => Mastery.ok(id)) ? '🧠 Bu harfleri tam öğrendin!' : `🧠 Harfi tam öğrenmek için iki farklı günde %${MASTER_P} olmalı. Yarın tekrar et!`}</p>` : ''}
       ${res.badges.map(b => `<div class="newbadge"><span>${b.icon}</span><div><b>Yeni rozet: ${b.name}</b><small>${b.desc}</small></div></div>`).join('')}
       <div class="row wrap">
         <button class="btn ghost" data-go="${res.park ? 'park' : ''}">${res.park ? '🎮 Park' : '🗺️ Harita'}</button>
         <button class="btn yel" id="again">🔁 Tekrar</button>
-        ${next && isUnlocked(next) ? '<button class="btn ok" id="nextL">Sonraki ▶</button>' : ''}
+        ${next ? `<button class="btn ok" id="nextL">${isUnlocked(next) ? 'Sonraki ▶' : '🔒 Sonraki'}</button>` : ''}
       </div>
     </main>`;
     confetti();
     Sound.play('win');
     setTimeout(() => Voice.tr(res.park ? 'Harika oynadın!' : 'Tebrikler! Çok güzel çalıştın.'), 500);
     $('#again').onclick = () => this.start(r.lesson, r.opts);
-    const n = $('#nextL'); if (n) n.onclick = () => this.start(next);
+    const n = $('#nextL'); if (n) n.onclick = () => startLesson(next);
   }
 };
 
@@ -460,6 +657,7 @@ function letterModal(L) {
 /* ---------- Oyun parkı ---------- */
 const PARK_GAMES = [
   { id: 'dragon', icon: '🐉', name: 'Boğaz’da Ejderha', desc: 'İstanbul’un üstünde uç, söylenen harfin halkasından geç!', big: true },
+  { id: 'sniper', icon: '🎯', name: 'Keskin Nişancı', desc: 'Dürbünle nişan al, söylenen harfin hedefini vur!', big: true },
   { id: 'pop', icon: '🎈', name: 'Balon Patlat', desc: 'Doğru harfin balonlarını patlat!' },
   { id: 'memory', icon: '🃏', name: 'Hafıza Kartları', desc: 'Kartları çevir, harfi ve resmini bul.' },
   { id: 'listen', icon: '👂', name: 'Dinle ve Bul', desc: 'Duyduğun harfi seç.' },
@@ -508,8 +706,23 @@ async function startDragon() {
   });
 }
 
+function startSniper() {
+  Sound.ensure(); Voice.unlock();
+  Sniper.start({
+    onExit: res => {
+      if (res.coins) {
+        addCoins(res.coins); bumpStreak();
+        const b = checkBadges(); App.save();
+        toast(`🪙 +${res.coins} altın kazandın!` + (b.length ? ` 🏅 ${b[0].name}` : ''));
+      }
+      if (res.again) startSniper(); else { go('park'); if (location.hash === '#/park') renderPark(); }
+    }
+  });
+}
+
 function startPark(id, L) {
   if (id === 'dragon') { startDragon(); return; }
+  if (id === 'sniper') { startSniper(); return; }
   const pool = learnedLetters();
   const g = PARK_GAMES.find(x => x.id === id);
   let make;
@@ -546,14 +759,18 @@ function startPark(id, L) {
 }
 
 /* ---------- Ödüller ---------- */
+let heroTab = 'war';
 function renderRewards() {
   const S = App.S;
+  const list = HEROES.filter(h => h.g === heroTab);
   appEl().innerHTML = subbar('Ödüllerim') + `<main class="pad">
     <div class="sumrow"><span class="chip big">⭐ ${totalStars()}</span><span class="chip big">🪙 ${S.coins}</span><span class="chip big">🔥 ${streakNow()}</span></div>
     <div class="champ">${heroBadge(S.avatar, 'xl', 'float')}<div><small>Kahramanın</small><b>${heroOf(S.avatar).n}</b><span>${RARITY[heroOf(S.avatar).r].icon} ${heroOf(S.avatar).t}</span>${heroStats(heroOf(S.avatar))}</div></div>
-    <h2 class="sec">⚔️ Kahraman Arenası <small>${S.avatars.length}/${HEROES.length}</small></h2>
+    <h2 class="sec">⚔️ Kahraman Arenası <small>${S.avatars.filter(e => e !== 'custom').length}/${HEROES.length}</small></h2>
+    <button class="maker" data-go="karakter"><span>🎨</span><div><b>Kendi kahramanını yap!</b><small>Başlık, silah, pelerin… aksesuar satın al ve kuşan</small></div>${heroBadge('custom', 'md')}</button>
+    <nav class="tabs">${HERO_GROUPS.map(g => `<button class="tab ${g.id === heroTab ? 'on' : ''}" data-ht="${g.id}">${g.icon} ${g.name}</button>`).join('')}</nav>
     <p class="lead">Altınlarınla güçlü kahramanların kilidini aç!</p>
-    <div class="hgrid">${HEROES.map(h => {
+    <div class="hgrid">${list.map(h => {
       const own = S.avatars.includes(h.e), cur = S.avatar === h.e;
       return heroCard(h, (own ? 'own' : 'locked') + (cur ? ' cur' : ''));
     }).join('')}</div>
@@ -563,9 +780,14 @@ function renderRewards() {
       return `<div class="badge ${has ? '' : 'off'}"><span>${has ? b.icon : '🔒'}</span><b>${b.name}</b><small>${b.desc}</small></div>`;
     }).join('')}</div>
     <h2 class="sec">🌈 Çıkartma Albümü <small>${S.stickers.length}/${STICKERS.length}</small></h2>
-    <p class="lead">Her yeni dersi bitirdiğinde bir çıkartma kazanırsın!</p>
-    <div class="album">${STICKERS.map(s => `<div class="stk ${S.stickers.includes(s) ? '' : 'off'}">${S.stickers.includes(s) ? s : '?'}</div>`).join('')}</div>
+    <p class="lead">Yeni dersleri bitir, hatasız oyna, çıkartma kazan! Bir sayfayı tamamlarsan +${PAGE_BONUS} altın.</p>
+    ${STICKER_PAGES.map((p, i) => {
+      const got = p.s.filter(x => S.stickers.includes(x)).length;
+      return `<div class="apage ${S.pages.includes(i) ? 'full' : ''}"><h4>${p.i} ${p.t} <small>${got}/${p.s.length}${S.pages.includes(i) ? ' ✓' : ''}</small></h4>
+        <div class="album">${p.s.map(s => `<div class="stk ${S.stickers.includes(s) ? '' : 'off'}">${S.stickers.includes(s) ? s : '?'}</div>`).join('')}</div></div>`;
+    }).join('')}
   </main>`;
+  $$('[data-ht]').forEach(b => b.onclick = () => { heroTab = b.dataset.ht; Sound.play('tap'); renderRewards(); });
   $$('.hcard').forEach(b => b.onclick = () => {
     const a = heroOf(b.dataset.av);
     if (S.avatars.includes(a.e)) { S.avatar = a.e; App.save(); Sound.play('tap'); renderRewards(); return; }
@@ -600,8 +822,9 @@ function renderSettings() {
     <div class="panel parent">
       <h3>👨‍👩‍👧 Ebeveyn Alanı</h3>
       <label class="tog"><span>🔓 Tüm dersleri aç</span><input type="checkbox" id="ua" ${S.unlockAll ? 'checked' : ''}></label>
+      <button class="btn ghost" id="bk">💾 Yedek kodu al / yedekten yükle</button>
       <button class="btn ghost" id="reset">🗑️ İlerlemeyi sıfırla</button>
-      <p class="note">Elif; harfleri, harekeleri, okuma işaretlerini, kelimeleri ve kısa cümleleri aşama aşama öğretir. Sesler cihazın metin okuma motoruyla üretilir. İlerleme yalnızca bu cihazda (tarayıcıda) saklanır; hiçbir veri dışarı gönderilmez.</p>
+      <p class="note">Elif; harfleri, harekeleri, okuma işaretlerini, kelimeleri ve kısa cümleleri aşama aşama öğretir. Sesler, açık kaynak Piper ile önceden üretilmiş erkek seslerdir (Arapça: ClArTTS, CC BY 4.0 · Türkçe: DFKI, CC BY-NC-SA 4.0). Kaydı olmayan metinler cihazın metin okuma motoruyla okunur. İlerleme yalnızca bu cihazda (tarayıcıda) saklanır; hiçbir veri dışarı gönderilmez. Yeni sürümler ilerlemeyi silmez; cihaz değişikliği için yedek kodunu kullanın.</p>
     </div>
   </main>`;
   $('#nm').addEventListener('change', e => { S.name = e.target.value.trim().slice(0, 20) || S.name; App.save(); });
@@ -616,10 +839,35 @@ function renderSettings() {
       parentGate(() => { S.unlockAll = true; App.save(); toast('🔓 Tüm dersler açıldı'); renderSettings(); });
     } else { S.unlockAll = false; App.save(); }
   };
+  $('#bk').onclick = () => parentGate(() => {
+    Modal.open(`<h2>💾 Yedek</h2>
+      <p>Bu kodu bir yere kaydedin. Cihaz değişirse ya da tarayıcı verisi silinirse buraya yapıştırıp ilerlemeyi geri yükleyebilirsiniz.</p>
+      <textarea class="inp code" id="bkc" readonly rows="4">${Backup.code()}</textarea>
+      <div class="row"><button class="btn yel" id="bcp">📋 Kopyala</button></div>
+      <label class="lbl" for="bki">Yedekten yükle</label>
+      <textarea class="inp code" id="bki" rows="3" placeholder="ELIF2:..."></textarea>
+      <div class="row"><button class="btn ghost" data-close>Kapat</button><button class="btn ok" id="bld">Yükle</button></div>`, m => {
+      $('#bcp', m).onclick = () => {
+        const t = $('#bkc', m); t.select();
+        (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => toast('📋 Kopyalandı'), () => { document.execCommand('copy'); toast('📋 Kopyalandı'); });
+      };
+      $('#bld', m).onclick = () => {
+        const o = Backup.read($('#bki', m).value);
+        if (!o) { Sound.play('no'); toast('⚠️ Kod geçersiz'); return; }
+        try { localStorage.setItem(BACKUP_KEY, JSON.stringify(App.S)); } catch (e) { /* yok say */ }
+        localStorage.setItem(STORE_KEY, JSON.stringify(o));
+        App.load(); App.save(); Modal.close(); toast('✅ İlerleme geri yüklendi'); go('');
+      };
+    });
+  });
   $('#reset').onclick = () => parentGate(() => {
     Modal.open(`<h2>Emin misiniz?</h2><p>Tüm yıldızlar, altınlar ve çıkartmalar silinecek.</p>
       <div class="row"><button class="btn ghost" data-close>Vazgeç</button><button class="btn" id="rs">Sıfırla</button></div>`, m => {
-      $('#rs', m).onclick = () => { localStorage.removeItem(STORE_KEY); App.load(); Modal.close(); go(''); };
+      $('#rs', m).onclick = () => {
+        // Sıfırlamadan önce son durum yedeklenir
+        try { localStorage.setItem('elif-progress-reset-' + Date.now(), JSON.stringify(App.S)); } catch (e) { /* yok say */ }
+        localStorage.removeItem(STORE_KEY); localStorage.removeItem(BACKUP_KEY); App.load(); Modal.close(); go('');
+      };
     });
   });
   if (!Voice.checked) setTimeout(() => { if (location.hash === '#/ayarlar') { const n = $('.panel .note'); const v = Voice.status(); if (n) { n.textContent = v.text; n.classList.toggle('warn', !v.ok); } } }, 2200);

@@ -39,22 +39,22 @@ function others(pool, target, n, key = x => x) {
 const Ex = {
   letterListen(t, pool) {
     const opts = U.shuffle([t, ...others(pool, t, 3, l => l.id)]);
-    return { kind: 'choice', prompt: 'Dinle! Hangi harf?', say: t.arName, answer: t.id,
+    return { kind: 'choice', prompt: 'Dinle! Hangi harf?', say: t.arName, answer: t.id, letters: [t.id],
       options: opts.map(l => ({ v: l.id, html: arHtml(l.ch, 'xl') })) };
   },
   letterLook(t, pool) {
     const opts = U.shuffle([t, ...others(pool, t, 2, l => l.id)]);
     return { kind: 'choice', prompt: 'Bu harfle başlayan resim hangisi?', show: arHtml(t.ch, 'xxl'), say: t.arName,
-      answer: t.id, after: t.word,
+      answer: t.id, after: t.word, letters: [t.id],
       options: opts.map(l => ({ v: l.id, html: `<span class="emo">${l.emoji}</span><small>${l.wordTr}</small>` })) };
   },
   letterName(t, pool) {
     const opts = U.shuffle([t, ...others(pool, t, 3, l => l.id)]);
-    return { kind: 'choice', prompt: 'Bu harfin adı ne?', show: arHtml(t.ch, 'xxl'), answer: t.id, after: t.arName,
+    return { kind: 'choice', prompt: 'Bu harfin adı ne?', show: arHtml(t.ch, 'xxl'), answer: t.id, after: t.arName, letters: [t.id],
       options: opts.map(l => ({ v: l.id, html: `<span class="nm">${l.name}</span>` })) };
   },
   letterMatch(ls) {
-    return { kind: 'match', prompt: 'Harfi resmiyle eşleştir!',
+    return { kind: 'match', prompt: 'Harfi resmiyle eşleştir!', letters: ls.map(l => l.id),
       pairs: ls.map(l => ({ k: l.id, a: { html: arHtml(l.ch, 'lg'), say: l.arName }, b: { html: `<span class="emo">${l.emoji}</span>`, say: l.word } })) };
   },
   popText(target, say, pool, need = 5) {
@@ -63,12 +63,12 @@ const Ex = {
   /* Hafıza: nokta sayma, kardeş harfi ayırt etme, aralıklı tekrar */
   dotCount(t) {
     const n = MEMO[t.id].dots;
-    return { kind: 'choice', prompt: 'Bu harfin kaç noktası var?', show: layeredGlyph(t, 'q'), answer: n, after: t.arName,
+    return { kind: 'choice', prompt: 'Bu harfin kaç noktası var?', show: layeredGlyph(t, 'q'), answer: n, after: t.arName, letters: [t.id],
       options: [0, 1, 2, 3].map(k => ({ v: k, html: `<span class="dotsv">${k ? '<i></i>'.repeat(k) : '∅'}</span><small>${k ? k + ' nokta' : 'Noktasız'}</small>` })) };
   },
   familyPick(t) {
     const fam = familyOf(t.id).map(id => LBY[id]);
-    return { kind: 'choice', prompt: `Kardeşler karıştı! Hangisi ${t.name}?`, say: t.arName, answer: t.id, hintText: MEMO[t.id].look,
+    return { kind: 'choice', prompt: `Kardeşler karıştı! Hangisi ${t.name}?`, say: t.arName, answer: t.id, hintText: MEMO[t.id].look, letters: [t.id],
       options: U.shuffle(fam).map(l => ({ v: l.id, html: layeredGlyph(l) })) };
   },
   recall(t, pool) {
@@ -77,8 +77,15 @@ const Ex = {
     e.recall = true;
     return e;
   },
-  pop(t, pool, need = 5) { return Ex.popText(t.ch, t.arName, pool.map(l => l.ch), need); },
-  trace(t) { return { kind: 'trace', ch: t.ch, say: t.arName, name: t.name }; },
+  pop(t, pool, need = 5) { return { ...Ex.popText(t.ch, t.arName, pool.map(l => l.ch), need), letters: [t.id] }; },
+  trace(t) { return { kind: 'trace', ch: t.ch, say: t.arName, name: t.name, noHeart: true }; },
+  /* Aile içi dinleme: yalnızca birbirine benzeyen harfler arasından seç */
+  famListen(t, fam) {
+    const e = Ex.letterListen(t, fam);
+    e.options = U.shuffle(fam.filter(l => l.id !== t.id)).slice(0, 3).concat(t).map(l => ({ v: l.id, html: arHtml(l.ch, 'xl') }));
+    e.options = U.shuffle(e.options);
+    return e;
+  },
 
   /* Şekiller */
   formPick(L, pos, pool) {
@@ -191,6 +198,7 @@ const Lessons = {
           ex: [
             ...U.shuffle(g).map(L => Ex.letterListen(L, pool)),
             Ex.letterMatch(g),
+            ...U.shuffle(g).map(L => Ex.letterName(L, pool)),
             Ex.dotCount(U.pick(g)),
             ...U.sample(g, 2).map(L => Ex.letterLook(L, pool)),
             ...U.sample(withFam, 2).map(L => Ex.familyPick(L)),
@@ -198,6 +206,57 @@ const Lessons = {
             ...U.sample(old, 2).map(L => Ex.recall(L, pool)),        // aralıklı tekrar
             Ex.trace(U.pick(g))
           ]
+        };
+      }
+      case 'exam': {
+        // Kontrol sınavı: tanıtım yok, son öğrenilen harflere ağırlık
+        const pool = LETTERS.slice(0, l.upto), fresh = pool.slice(-8);
+        const qs = [...U.shuffle(fresh), ...U.sample(pool.slice(0, -8), Math.min(4, pool.length - 8))];
+        return {
+          intro: [],
+          ex: U.shuffle([
+            ...qs.slice(0, 6).map(L => Ex.letterListen(L, pool)),
+            ...qs.slice(6, 9).map(L => Ex.letterName(L, pool)),
+            ...qs.slice(9, 12).map(L => familyOf(L.id) ? Ex.familyPick(L) : Ex.letterLook(L, pool))
+          ])
+        };
+      }
+      case 'family': {
+        const fam = l.letters.map(id => LBY[id]);
+        return {
+          intro: [{ kind: 'chart', title: 'Bu harfler kardeş: noktalarına dikkat!', items: fam.map(L => ({ ar: L.ch, lat: L.name + ' · ' + dotText(L).replace(/\.$/, ''), say: L.arName })) }],
+          ex: [
+            ...U.shuffle(fam).map(L => Ex.famListen(L, fam)),
+            ...U.shuffle(fam).map(L => Ex.dotCount(L)),
+            ...U.shuffle(fam).filter(L => familyOf(L.id)).map(L => Ex.familyPick(L)),
+            ...U.sample(fam, 3).map(L => Ex.letterName(L, fam)),
+            ...U.sample(fam, 2).map(L => Ex.famListen(L, fam))
+          ]
+        };
+      }
+      case 'sylDrill': {
+        const ls = LETTERS.slice(l.range[0], l.range[1]);
+        return {
+          intro: [{ kind: 'chart', title: 'Önce dinle: üstün · esre · ötre', items: U.sample(ls, 5).flatMap(L => HAREKE.map(h => syl(L, h))), cols3: true }],
+          ex: [
+            ...U.sample(ls, 6).map(L => Ex.sylListenMix(L)),
+            ...U.sample(ls, 4).map(L => Ex.sylListen(L, U.pick(HAREKE), ls)),
+            ...U.sample(ls, 3).map(L => Ex.sylLook(L, U.pick(HAREKE), ls)),
+            ...U.sample(ls, 2).map(L => Ex.harekeName(L))
+          ]
+        };
+      }
+      case 'review': {
+        // Günlük tekrar: ustalığı düşen harfler (l.letters), ayırt etmek için öğrenilmiş harflerle karışık
+        const g = l.letters.map(id => LBY[id]), pool = l.pool && l.pool.length >= 4 ? l.pool : LETTERS.slice(0, 8);
+        return {
+          intro: [],
+          ex: U.shuffle([
+            ...g.map(L => Ex.letterListen(L, pool)),
+            ...g.map(L => Ex.letterName(L, pool)),
+            ...g.map(L => familyOf(L.id) ? Ex.familyPick(L) : Ex.letterLook(L, pool)),
+            ...U.sample(g, Math.min(3, g.length)).map(L => Ex.recall(L, pool))
+          ])
         };
       }
       case 'letterReview': {
@@ -423,25 +482,35 @@ const Games = {
     const n = ex.options.length;
     root.innerHTML = head(ex.prompt, !!ex.say) +
       (ex.show ? `<div class="q-show">${ex.show}</div>` : '') +
-      `<div class="opts n${n} ${ex.wide ? 'wide' : ''}">${ex.options.map((o, i) => `<button class="opt" data-i="${i}">${o.html}</button>`).join('')}</div>`;
-    Voice.instruct(ex.prompt, ex.say);
+      `<div class="opts n${n} ${ex.wide ? 'wide' : ''} wait">${ex.options.map((o, i) => `<button class="opt" data-i="${i}">${o.html}</button>`).join('')}</div>`;
+    // Tahmini önlemek için: soru sesi bitmeden şıklar açılmaz
+    const box = root.querySelector('.opts');
+    let ready = false;
+    const open = () => { if (ready) return; ready = true; box.classList.remove('wait'); };
+    Promise.race([Voice.instruct(ex.prompt, ex.say), new Promise(r => setTimeout(r, 6000))]).then(() => setTimeout(open, 150));
     const spk = root.querySelector('[data-spk]');
     if (spk) spk.onclick = () => Voice.ar(ex.say);
     let locked = false;
     root.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
       if (locked) return;
+      if (!ready) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }
       const o = ex.options[+b.dataset.i];
+      locked = true;
+      root.querySelectorAll('.opt').forEach(x => { if (x !== b) x.classList.add('fade'); });
       if (o.v === ex.answer) {
-        locked = true;
         b.classList.add('ok');
-        root.querySelectorAll('.opt').forEach(x => { if (x !== b) x.classList.add('fade'); });
         ctx.correct();
         Voice.ar(ex.after || ex.say || '');
         setTimeout(ctx.done, 1300);
       } else {
-        b.classList.add('bad'); b.disabled = true;
-        ctx.wrong();
+        // Yanlış: doğru cevap gösterilir, soru dersin sonunda tekrar sorulur
+        b.classList.add('bad');
+        const right = [...root.querySelectorAll('.opt')].find(x => ex.options[+x.dataset.i].v === ex.answer);
+        if (right) { right.classList.remove('fade'); right.classList.add('ok', 'reveal'); }
+        ctx.wrong(ex);
         if (ex.hintText) toast('💡 ' + ex.hintText);
+        setTimeout(() => Voice.ar(ex.after || ex.say || ''), 500);
+        setTimeout(ctx.done, 2600);
       }
     }));
   },
@@ -471,7 +540,7 @@ const Games = {
         b.classList.add('sel');
         setTimeout(() => {
           [a.b, b].forEach(x => x.classList.add('bad'));
-          ctx.wrong();
+          ctx.wrong(flip ? { noHeart: true } : null);
           setTimeout(() => {
             [a.b, b].forEach(x => { x.classList.remove('bad', 'sel'); if (flip) x.classList.add('hidden'); });
             busy = false;
