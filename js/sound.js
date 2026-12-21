@@ -44,6 +44,9 @@ const Sound = {
   }
 };
 
+/* Arapça harf adı yazımı → Türkiye'deki okunuşu (ör. بَاء → Be) */
+const NAME_OF = Object.fromEntries(LETTERS.map(L => [L.arName, L.name]));
+
 const Voice = {
   hasSynth: 'speechSynthesis' in window,
   arVoice: null, trVoice: null, map: {}, token: 0, cur: null, lastCancel: 0, unlocked: false, checked: false,
@@ -72,8 +75,11 @@ const Voice = {
   pick(vs, lang) {
     const c = vs.filter(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith(lang));
     if (!c.length) return null;
-    const score = v => (/google|natural|neural|premium|enhanced|siri/i.test(v.name) ? 2 : 0) +
-      (/sa|eg/i.test(v.lang.slice(3)) ? 1 : 0);
+    // Erkek sesler önce (bilinen ses adları), sonra kaliteli sesler
+    const MALE = /\b(male|erkek|tolga|maged|tarik|naayf|hamed|shakir|fahed|hamdan|omar|zayd|majed|ahmet|cem|emre)\b/i;
+    const FEMALE = /\b(female|kadın|yelda|seda|emel|zeynep|laila|hoda|salma|zariyah|mariam|amira|layla)\b/i;
+    const score = v => (MALE.test(v.name) ? 4 : 0) - (FEMALE.test(v.name) ? 2 : 0) +
+      (/google|natural|neural|premium|enhanced|siri/i.test(v.name) ? 2 : 0) + (/sa|eg/i.test(v.lang.slice(3)) ? 1 : 0);
     return c.sort((a, b) => score(b) - score(a))[0];
   },
 
@@ -97,7 +103,7 @@ const Voice = {
       u.lang = v ? v.lang : (lang === 'ar' ? 'ar-SA' : 'tr-TR');
       if (v) u.voice = v;
       u.rate = lang === 'ar' ? App.S.settings.rate : 1;
-      u.pitch = lang === 'tr' ? 1.1 : 1;
+      u.pitch = 0.9;
       let done = false;
       const fin = () => { if (done) return; done = true; clearTimeout(tm); res(); };
       u.onend = fin; u.onerror = fin;
@@ -107,29 +113,44 @@ const Voice = {
     });
   },
 
-  file(f) {
+  file(f, rate = 1) {
     return new Promise(res => {
       const a = new Audio('audio/' + f);
+      a.playbackRate = rate; a.preservesPitch = true;
       this.cur = a;
       a.onended = res; a.onerror = res;
       a.play().catch(res);
     });
   },
 
-  _ar(t) { return this.map[t] ? this.file(this.map[t]) : this.speak(t, 'ar'); },
+  // Arapça okuma hızı ayarı kayıtlı seslere de uygulanır (0.8 = kaydın kendi hızı)
+  arRate() { return Math.min(1.35, Math.max(0.7, (App.S.settings.rate || 0.8) / 0.8)); },
+  _ar(t) {
+    if (!t) return Promise.resolve();
+    if (this.map[t]) return this.file(this.map[t], NAME_OF[t] ? 1 : this.arRate());
+    // Kayıt yoksa harf adı Türkiye'deki okunuşuyla (Be, Te, Şın…) Türkçe sesle söylenir
+    if (NAME_OF[t] && this.trVoice) return this.speak(NAME_OF[t], 'tr');
+    return this.speak(t, 'ar');
+  },
   ar(t) { this.stop(); return this._ar(t); },
-  canTr() { return App.S.settings.voiceTr && !!this.trVoice; },
-  tr(t) { this.stop(); return this.canTr() ? this.speak(t, 'tr') : Promise.resolve(); },
+  _tr(t) {
+    const k = String(t || '');
+    return this.map[k] ? this.file(this.map[k]) : this.speak(k, 'tr');
+  },
+  canTr(t) { return App.S.settings.voiceTr && (!!this.trVoice || (t !== undefined && !!this.map[t])); },
+  tr(t) { this.stop(); return this.canTr(t) ? this._tr(t) : Promise.resolve(); },
 
   async instruct(trText, arText) {
     this.stop();
     const my = this.token;
-    if (trText && this.canTr()) await this.speak(trText, 'tr');
+    if (trText && this.canTr(trText)) await this._tr(trText);
     if (my !== this.token) return;
     if (arText) await this._ar(arText);
   },
 
   status() {
+    const rec = Object.keys(this.map).length;
+    if (rec > 100) return { ok: true, text: `🎙️ ${rec} kayıtlı erkek sesi kullanılıyor ✅` };
     if (!this.hasSynth) return { ok: false, text: 'Bu tarayıcı sesli okumayı desteklemiyor.' };
     if (!this.checked) return { ok: true, text: 'Sesler yükleniyor…' };
     const recorded = Object.keys(this.map).length;
