@@ -75,12 +75,18 @@ Galata Kulesi, Kız Kulesi, Rumeli Hisarı, vapurlar, martılar, gün batımı v
 - 🌈 **100 çıkartma**, 10 temalı albüm sayfası; bir sayfayı tamamlamak +25 altın
 - 🏅 Rozetler (aşama bitirme, 8 ve 28 harf ustası, 100 çıkartma, yıldız, günlük seri, yazma…)
 - 🔥 Günlük çalışma serisi
-- ⚔️ **Kahraman Arenası:** üç seri, hepsi özgün SVG çizimler (Sıradan, Nadir, Epik, Efsanevi; GÜÇ puanı ve güç/hız/zekâ değerleri):
-  - **Savaşçılar** – 15 çizgi film savaşçısı
-  - **Element Ninjaları** – Kor (ateş), Ayaz (buz), Yıldırım, Kaya (toprak), Derya (su), Poyraz (rüzgâr)
-  - **Savaşçı Kuşlar** – Güvercin Galip, Serçe Sinan, Papağan Paşa, Tavuk Tülin, Baykuş Bilge, Flamingo Feride, Martı Kaptan, Horoz Han
-- 🎨 **Kahramanını Yap:** ten, saç ve kıyafet rengi seç; başlık, silah, pelerin ve arma gibi **aksesuarları altınla satın al** ve kuşan.
-  Aksesuar arttıkça kahramanın nadirliği yükselir; ejderhada binici olarak da görünür.
+- ⚔️ **Kahraman Arenası:** dört seri, 45 kahraman, hepsi kodla çizilen özgün SVG'ler (Sıradan, Nadir, Epik, Efsanevi; GÜÇ puanı ve güç/hız/zekâ değerleri):
+  - **Savaşçılar** – 18 çizgi film savaşçısı (Korsan Kerem, Viking Vural, Samuray Sena, Uzay Umut dahil)
+  - **Element Ninjaları** – Kor (ateş), Ayaz (buz), Yıldırım, Kaya (toprak), Derya (su), Poyraz (rüzgâr), Nur (ışık), Gece (gölge)
+  - **Savaşçı Kuşlar** – Güvercin Galip, Serçe Sinan, Papağan Paşa, Tavuk Tülin, Baykuş Bilge, Flamingo Feride, Martı Kaptan, Penguen Polat, Tukan Tayfun, Horoz Han
+  - **Robot Savaşçılar** – Çelik Bot, Vida, Pilot Pelin, Matkap, Lazer Leyla, Mıknatıs Mert, Tank Tolga, Kaptan Mekanik, Titan.
+    Robotlar parçalardan kurulur: kafa (kutu, yuvarlak, kubbe, ekran, çocuk pilotlu cam kokpit), göz, anten, bacak/palet/jet ve kol silahı (kıskaç, top, matkap, testere, çekiç, mıknatıs, roketatar).
+- 🎨 **Kahramanını Yap:** önce **kahraman mı robot mu** seç.
+  - Kahraman: ten, saç rengi ve modeli (kısa, diken diken, uzun, kıvırcık, topuz, kel), göz rengi, yüz ifadesi, 17 başlık, yüz aksesuarları (gözlük, güneş gözlüğü, göz bandı, bıyık, sakal, savaş boyası), kıyafet/süs/ayakkabı rengi, 21 silah, pelerin.
+  - Robot: gövde ve ışık rengi, kafa, göz, anten, taç, bacak tipi, kol silahı.
+  - İkisinde de göğüs amblemi (ateş, buz, yıldız… ya da **seçilen Arapça harf**) ve kart arka planı.
+  - Her seçenek, karakterin onu kuşanmış küçük çizimiyle gösterilir; 🎲 Rastgele düğmesi sahip olunan parçalarla yeni bir karakter yapar.
+  - Ücretli parçalar altınla satın alınır. Aksesuar arttıkça nadirlik yükselir; karakter ejderhada binici olarak da görünür.
 
 İlerleme yalnızca cihazın tarayıcısında (`localStorage`) saklanır; hiçbir veri dışarı gönderilmez.
 

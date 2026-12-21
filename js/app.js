@@ -52,6 +52,8 @@ const App = {
       this.S.settings = Object.assign(DEF().settings, (raw && raw.settings) || {});
       ['stars', 'mastery'].forEach(k => { if (!this.S[k] || typeof this.S[k] !== 'object') this.S[k] = {}; });
       ['stickers', 'avatars', 'badges', 'opened', 'pages', 'acc', 'dragons'].forEach(k => { if (!Array.isArray(this.S[k])) this.S[k] = []; });
+      // Yeni sürümle gelen ücretsiz kahramanlar herkese açık
+      AVATARS.filter(h => !h.p).forEach(h => { if (!this.S.avatars.includes(h.e)) this.S.avatars.push(h.e); });
       if (raw) { this.S.ver = raw.ver || 1; migrate(this.S); } else this.S.ver = SAVE_VER;
       // Eski karakterleri yeni kahramanlara taşı
       const valid = new Set([...HEROES.map(h => h.e), ...(this.S.custom ? ['custom'] : [])]);

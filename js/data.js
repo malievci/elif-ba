@@ -281,7 +281,7 @@ const HEROES = [
   { e: '🧝', n: 'Okçu Arda', t: 'Keskin Göz', r: 'rare', p: 30, c: ['#56ab2f', '#134e1a'], s: [6, 8, 8] },
   { e: '🧝‍♀️', n: 'Orman Nil', t: 'Yaprak Koruyucu', r: 'rare', p: 30, c: ['#43e97b', '#0f6b4b'], s: [6, 8, 9] },
   { e: '🧙', n: 'Bilge Zeki', t: 'Harf Sihirbazı', r: 'rare', p: 45, c: ['#8e2de2', '#2b0a5c'], s: [5, 5, 10] },
-  { e: '🤖', n: 'Çelik Bot', t: 'Çekiç Kafa', r: 'rare', p: 45, c: ['#bdc3c7', '#2c3e50'], s: [9, 6, 7] },
+  { e: '🤖', g: 'robot', n: 'Çelik Bot', t: 'Çekiç Kafa', r: 'rare', p: 45, c: ['#bdc3c7', '#2c3e50'], s: [9, 6, 7] },
   { e: '🦁', n: 'Aslan Ali', t: 'Kalkan Kralı', r: 'epic', p: 80, c: ['#f7971e', '#a83d00'], s: [10, 7, 7] },
   { e: '🐺', n: 'Kurt Bora', t: 'Ay Pençesi', r: 'epic', p: 80, c: ['#5c6bc0', '#1a1446'], s: [8, 9, 7] },
   { e: '🦅', n: 'Kartal Kaya', t: 'Gökyüzü Mızrağı', r: 'epic', p: 100, c: ['#ffd200', '#8a5a00'], s: [7, 10, 8] },
@@ -289,12 +289,18 @@ const HEROES = [
   { e: '🐉', n: 'Ejder Efe', t: 'Ateş Kılıcı', r: 'legend', p: 180, c: ['#ff416c', '#5c0018'], s: [10, 9, 9] },
   { e: '🦖', n: 'Dino Doruk', t: 'Sopa Ustası', r: 'legend', p: 180, c: ['#a8e063', '#1f5c10'], s: [10, 8, 8] },
   { e: '🦄', n: 'Gökkuşağı Ece', t: 'Yıldız Kalkanı', r: 'legend', p: 250, c: ['#ff9a9e', '#7f00ff'], s: [9, 10, 10] },
+  { e: 'w-pirate', n: 'Korsan Kerem', t: 'Pala Ustası', r: 'rare', p: 35, c: ['#ff6b6b', '#7a1010'], s: [8, 7, 6] },
+  { e: 'w-viking', n: 'Viking Vural', t: 'Balta Fırtınası', r: 'epic', p: 85, c: ['#94d82d', '#2b5d0e'], s: [10, 6, 7] },
+  { e: 'w-samurai', n: 'Samuray Sena', t: 'Sessiz Kılıç', r: 'epic', p: 95, c: ['#748ffc', '#1c2a6b'], s: [8, 10, 8] },
+  { e: 'w-astro', n: 'Uzay Umut', t: 'Yıldız Gezgini', r: 'legend', p: 200, c: ['#91a7ff', '#0b1446'], s: [8, 9, 10] },
   // Element Ninjaları
   { e: 'nj-fire', g: 'ninja', n: 'Kor', t: 'Ateş Ninjası', r: 'common', p: 0, c: ['#ff922b', '#a61e1e'], s: [8, 8, 6] },
   { e: 'nj-ice', g: 'ninja', n: 'Ayaz', t: 'Buz Ninjası', r: 'rare', p: 45, c: ['#a5d8ff', '#1971c2'], s: [6, 8, 9] },
   { e: 'nj-bolt', g: 'ninja', n: 'Yıldırım', t: 'Şimşek Ninjası', r: 'rare', p: 45, c: ['#b197fc', '#4c1d95'], s: [7, 10, 7] },
   { e: 'nj-earth', g: 'ninja', n: 'Kaya', t: 'Toprak Ninjası', r: 'epic', p: 90, c: ['#d4a373', '#5c3310'], s: [10, 6, 7] },
   { e: 'nj-water', g: 'ninja', n: 'Derya', t: 'Su Ninjası', r: 'epic', p: 90, c: ['#66d9e8', '#0b3d91'], s: [7, 9, 9] },
+  { e: 'nj-light', g: 'ninja', n: 'Nur', t: 'Işık Ninjası', r: 'rare', p: 50, c: ['#ffe066', '#b35c00'], s: [7, 8, 9] },
+  { e: 'nj-shadow', g: 'ninja', n: 'Gece', t: 'Gölge Ninjası', r: 'epic', p: 95, c: ['#9775fa', '#1a1033'], s: [8, 10, 8] },
   { e: 'nj-wind', g: 'ninja', n: 'Poyraz', t: 'Rüzgâr Ustası', r: 'legend', p: 200, c: ['#c0eb75', '#2b8a3e'], s: [9, 10, 10] },
   // Kanatlı Savaşçılar
   { e: 'bd-pigeon', g: 'bird', n: 'Güvercin Galip', t: 'Meydan Muhafızı', r: 'common', p: 0, c: ['#ced4da', '#495057'], s: [6, 7, 6] },
@@ -304,12 +310,24 @@ const HEROES = [
   { e: 'bd-owl', g: 'bird', n: 'Baykuş Bilge', t: 'Gece Büyücüsü', r: 'epic', p: 90, c: ['#b197fc', '#3b1d8f'], s: [6, 6, 10] },
   { e: 'bd-flamingo', g: 'bird', n: 'Flamingo Feride', t: 'Pembe Eskrimci', r: 'epic', p: 90, c: ['#fcc2d7', '#a61e4d'], s: [7, 9, 8] },
   { e: 'bd-gull', g: 'bird', n: 'Martı Kaptan', t: 'Boğaz Bekçisi', r: 'epic', p: 100, c: ['#e7f5ff', '#1864ab'], s: [8, 9, 7] },
-  { e: 'bd-rooster', g: 'bird', n: 'Horoz Han', t: 'Şafak Komutanı', r: 'legend', p: 200, c: ['#ffd43b', '#c92a2a'], s: [10, 8, 9] }
+  { e: 'bd-penguin', g: 'bird', n: 'Penguen Polat', t: 'Buz Baltacısı', r: 'rare', p: 40, c: ['#a5d8ff', '#1c2a4a'], s: [8, 6, 7] },
+  { e: 'bd-toucan', g: 'bird', n: 'Tukan Tayfun', t: 'Orman Mızrağı', r: 'epic', p: 90, c: ['#ffd43b', '#e8590c'], s: [7, 9, 8] },
+  { e: 'bd-rooster', g: 'bird', n: 'Horoz Han', t: 'Şafak Komutanı', r: 'legend', p: 200, c: ['#ffd43b', '#c92a2a'], s: [10, 8, 9] },
+  // Robot Savaşçılar
+  { e: 'rb-vida', g: 'robot', n: 'Vida', t: 'Tamirci Robot', r: 'common', p: 0, c: ['#dee2e6', '#495057'], s: [7, 6, 7] },
+  { e: 'rb-pilot', g: 'robot', n: 'Pilot Pelin', t: 'Robot Sürücüsü', r: 'common', p: 0, c: ['#63e6be', '#087f5b'], s: [7, 7, 8] },
+  { e: 'rb-drill', g: 'robot', n: 'Matkap', t: 'Tünel Kazıcı', r: 'rare', p: 45, c: ['#ffe066', '#e67700'], s: [9, 5, 6] },
+  { e: 'rb-laser', g: 'robot', n: 'Lazer Leyla', t: 'Işın Atıcı', r: 'rare', p: 50, c: ['#faa2c1', '#a61e4d'], s: [6, 9, 8] },
+  { e: 'rb-magnet', g: 'robot', n: 'Mıknatıs Mert', t: 'Çekim Ustası', r: 'epic', p: 90, c: ['#91a7ff', '#364fc7'], s: [8, 7, 9] },
+  { e: 'rb-tank', g: 'robot', n: 'Tank Tolga', t: 'Paletli Dev', r: 'epic', p: 100, c: ['#a9e34b', '#2b5d0e'], s: [10, 5, 8] },
+  { e: 'rb-mech', g: 'robot', n: 'Kaptan Mekanik', t: 'Testere Pilotu', r: 'epic', p: 110, c: ['#74c0fc', '#0b3d91'], s: [9, 8, 8] },
+  { e: 'rb-titan', g: 'robot', n: 'Titan', t: 'Altın Dev', r: 'legend', p: 240, c: ['#ffd43b', '#b35c00'], s: [10, 9, 10] }
 ];
 const HERO_GROUPS = [
   { id: 'war', name: 'Savaşçılar', icon: '⚔️' },
   { id: 'ninja', name: 'Element Ninjaları', icon: '🥷' },
-  { id: 'bird', name: 'Kanatlı Savaşçılar', icon: '🪶' }
+  { id: 'bird', name: 'Kanatlı Savaşçılar', icon: '🪶' },
+  { id: 'robot', name: 'Robot Savaşçılar', icon: '🤖' }
 ];
 HEROES.forEach(h => { h.g = h.g || 'war'; });
 const AVATARS = HEROES;
