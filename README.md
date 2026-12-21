@@ -8,15 +8,32 @@ bir kez açıldıktan sonra çevrimdışı da çalışır. Kurulum, sunucu ya da
 
 | Aşama | İçerik | Dersler |
 |---|---|---|
-| 1. Harfleri Tanıyalım 🔤 | 28 harf, 4'erli gruplar, örnek kelime ve resim | 7 ders + Büyük Tekrar |
+| 1. Harfleri Tanıyalım 🔤 | 28 harf, 4'erli gruplar, örnek kelime ve resim | 7 ders + 3 ara sınav + Büyük Harf Sınavı |
+| Karışık Kardeşler 👯 | Birbirine benzeyen harfler (ب ت ث ن ي, ج ح خ, د ذ ر ز…) | 6 ders |
 | 2. Harflerin Şekilleri 🧩 | Tek / başta / ortada / sonda yazılış, bağlanmayan harfler | 4 ders |
-| 3. Harekeler 🎵 | Üstün, esre, ötre; karışık hece okuma | 5 ders |
+| 3. Harekeler 🎵 | Üstün, esre, ötre; karışık hece okuma | 5 ders + 2 hece tekrarı |
 | 4. Okuma İşaretleri ✨ | Cezm, şedde, tenvin, med (uzatma) | 5 ders |
 | 5. Kelime Okuyalım 📚 | Heceleri birleştirerek kelime okuma | 3 ders |
 | 6. Cümle Okuyalım 🌟 | Kısa cümleler ve anlamları | 2 ders |
 
 Her ders önce **tanıtım kartlarıyla** (dokun-dinle) başlar, ardından oyunlara geçer.
-Bir ders bitince sıradaki ders açılır.
+
+### Ustalık sistemi – harfi öğrenmeden geçilmez
+- Her harfin bir **ustalık puanı** (0–100) vardır. İlk denemede doğru cevap **+12**, yanlış cevap **−20** puan.
+  Çalışılmayan harfin puanı 2 günden sonra her gün biraz düşer (unutma eğrisi).
+- Bir harf **en az 80 puan** ve **en az 2 farklı günde** doğru bilinince "öğrenildi" sayılır.
+- Yeni harf dersi, önceki derslerin bütün harfleri öğrenilmeden **açılmaz**. Kilitli derse dokununca hangi harflerin
+  eksik olduğu gösterilir ve **🔁 Tekrar et** ile o harflere özel tekrar dersi başlar. Ana sayfadaki tekrar kartı zayıf harfleri çalıştırır.
+- **Canlar:** her derste 3 (sınavlarda 2) can vardır. Yanlış cevap can götürür, doğru cevap gösterilir ve soru sona yeniden eklenir.
+  Canlar biterse ders başarısız olur, **hiç ödül verilmez**.
+- **Rastgele seçim kazandırmaz:** seçenekler soru sesi bitmeden açılmaz; altın yalnızca **ilk denemede** doğru cevaba verilir.
+  Yıldızlar hatasızlığa göre verilir (0 hata = 3 yıldız, 1 hata = 2 yıldız).
+- Oyun Parkı oyunları ve ejderha oyunu yalnızca **öğrenilmiş harfleri** kullanır.
+
+### Kazanımlar korunur
+İlerleme her açılışta yedeklenir (`elif-progress-prev`). Yeni sürümler eski kayıtları otomatik olarak yeni biçime taşır:
+açılmış dersler açık kalır, yıldızlar, altınlar, kahramanlar ve çıkartmalar korunur. Kayıt bozulursa yedekten geri yüklenir.
+*Ayarlar › Yedek kodu* ile ilerleme bir kod olarak kopyalanıp başka bir cihaza taşınabilir.
 
 ### Hafıza teknikleri (harf öğretimi)
 Her yeni harf, adım adım oynayan animasyonlu bir **hafıza kartıyla** tanıtılır (🔁 ile tekrar izlenebilir):
@@ -36,33 +53,69 @@ Benzetmeler ve tekerlemeler `js/memo.js` dosyasındaki `MEMO` listesinden düzen
 - 🖼️ **Resmi Bul** – harfle başlayan resmi ya da kelimenin resmini bul
 - 🃏 **Eşleştir / Hafıza Kartları** – harf ↔ resim, hece ↔ okunuş
 - 🎈 **Balon Patlat** – doğru harfi taşıyan balonları patlat
+- 🎯 **Keskin Nişancı** – söylenen harfin hedefini dürbünle vur. Hareketli raylarda, birbirine benzeyen harflerden
+  oluşan hedefler. 14 mermi, 3 can: yanlış harf can ve ustalık puanı götürür, boşa atış mermi götürür;
+  altın yalnızca ilk atışta doğru vuruşa verilir (+1 mermi). Fare, dokunmatik (dürbünü kaydır + ATEŞ) ya da klavye ile oynanır.
 - 🧩 **Kelime Kur** – heceleri / kelimeleri doğru sırayla diz
 - ✍️ **Harf Yazma** – parmakla harfin üzerinden geç (kapsama kontrolü yapılır)
 
 ### 🐉 Boğaz'da Ejderha (3D oyun)
 Oyun Parkı'ndaki tam ekran 3D oyun. Çocuk, İstanbul Boğazı'nın üzerinde (iki yaka, köprüler, camiler,
 Galata Kulesi, Kız Kulesi, Rumeli Hisarı, vapurlar, martılar, gün batımı ve yansımalı deniz) büyük bir ejderha uçurur.
-- Harfler alfabe sırasıyla **sesli** söylenir; o harfin halkasından geçmek **+10** (art arda doğrularda bonus),
-  başka bir halkadan geçmek **+2** puan verir. İki kez kaçırılan harfin halkası parlayarak ipucu verir.
-- Yön: alttaki **sanal klavye** (▲ ◀ ▼ ▶, 🔥 HIZ, 🔊 Harf), klavyedeki ok/WASD tuşları ve Boşluk, ya da ekranı sürüklemek.
+- Öğrenilmiş harfler **sesli** söylenir; o harfin halkasından geçmek **+10** (art arda doğrularda bonus),
+  başka bir halkadan geçmek **−5** puan. İki kez kaçırılan harfin halkası parlayarak ipucu verir.
+- **Çarpışmalar:** köprü güverteleri ve askı halatları, vapurlar ve yelkenli direkleri can götürür (3 can);
+  martıya çarpmak yavaşlatır. Köprülerin altından ya da ana kablonun üstünden geçilebilir.
+- **Ejderha Ahırı:** 6 ejderha (Kızıl Alev, Buz Kanat, Zümrüt Pençe, Fırtına, Kaya Zırh, Altın Güneş).
+  Hız, çeviklik, ateş, zırh (çarpmaya dayanma) ve mıknatıs (halkayı kolay yakalama) güçleri farklıdır; altınla satın alınır.
+- **⚔️ Düello:** başka renkte bir rakip ejderha da harfi arar. Rakipten önce doğru halkadan geçen turu alır.
+  🔥 ATEŞ (F tuşu) ile rakibi sersemletebilirsin; rakip de sana ateş eder. Düelloyu kazanmak +10 altın.
+- Yön: alttaki **sanal klavye** (▲ ◀ ▼ ▶, 💨 HIZ, 🔥 ATEŞ, 🔊 Harf), klavyedeki ok/WASD tuşları ve Boşluk, ya da ekranı sürüklemek.
 - Seçili kahraman ejderhanın sırtında uçar; doğru halkada sevinçle zıplar. Başlangıç, üst bilgi ve bitiş ekranında da görünür.
 - Puanın dörtte biri altın olarak kazanılır.
 - Three.js (MIT lisanslı) `vendor/three/` klasöründe gelir; ayrıca internet gerekmez. WebGL ve güncel bir tarayıcı gerekir
   (iOS 16.4+, Chrome/Edge 89+).
 
 ### Ödül sistemi
-- ⭐ Her derste 1–3 yıldız (az hata = çok yıldız)
-- 🪙 Her doğru cevapta altın, ders sonunda bonus altın
-- 🌈 Her yeni derste bir çıkartma (40 çıkartmalık albüm)
-- 🏅 Rozetler (aşama bitirme, yıldız, günlük seri, yazma…)
+- ⭐ Her derste 1–3 yıldız (hatasızlığa göre)
+- 🪙 İlk denemede doğru cevaplarda altın, ders sonunda bonus altın
+- 🌈 **100 çıkartma**, 10 temalı albüm sayfası; bir sayfayı tamamlamak +25 altın
+- 🏅 Rozetler (aşama bitirme, 8 ve 28 harf ustası, 100 çıkartma, yıldız, günlük seri, yazma…)
 - 🔥 Günlük çalışma serisi
-- ⚔️ **Kahraman Arenası:** 15 özgün çizgi film savaşçısı (SVG ile çizilir; Sıradan, Nadir, Epik, Efsanevi); kalın çerçeveli, ışınlı kartlar, GÜÇ puanı ve güç/hız/zekâ değerleri; altınla kilit açma
+- ⚔️ **Kahraman Arenası:** üç seri, hepsi özgün SVG çizimler (Sıradan, Nadir, Epik, Efsanevi; GÜÇ puanı ve güç/hız/zekâ değerleri):
+  - **Savaşçılar** – 15 çizgi film savaşçısı
+  - **Element Ninjaları** – Kor (ateş), Ayaz (buz), Yıldırım, Kaya (toprak), Derya (su), Poyraz (rüzgâr)
+  - **Savaşçı Kuşlar** – Güvercin Galip, Serçe Sinan, Papağan Paşa, Tavuk Tülin, Baykuş Bilge, Flamingo Feride, Martı Kaptan, Horoz Han
+- 🎨 **Kahramanını Yap:** ten, saç ve kıyafet rengi seç; başlık, silah, pelerin ve arma gibi **aksesuarları altınla satın al** ve kuşan.
+  Aksesuar arttıkça kahramanın nadirliği yükselir; ejderhada binici olarak da görünür.
 
 İlerleme yalnızca cihazın tarayıcısında (`localStorage`) saklanır; hiçbir veri dışarı gönderilmez.
 
 ## Sesler
 
-Arapça ve Türkçe sesler cihazın **metin okuma motoruyla** (Web Speech API) üretilir.
+Harf adları, heceler, kelimeler, cümleler ve Türkçe yönergeler `audio/v/` klasöründeki **hazır erkek sesi kayıtlarıyla**
+(587 dosya, ~7 MB) çalınır. Kayıtlar açık kaynak, çevrimdışı çalışan [Piper](https://github.com/rhasspy/piper) ses
+sentezleyicisiyle üretilmiştir:
+
+| Dil | Ses modeli | Lisans |
+|---|---|---|
+| Arapça | `ar_JO-clartts-medium` (ClArTTS veri seti, erkek) | CC BY 4.0 |
+| Türkçe | `tr_TR-dfki-medium` (DFKI, erkek) | CC BY-NC-SA 4.0 (ticari olmayan kullanım) |
+
+**Türkiye'deki elif-ba okunuşu:** harf adları Türkçe söylenir (Elif, Be, Te, Se, Cim…). Hecelerde üstün kalın harflerde
+"a" (خَ ha, صَ sa, قَ ka), diğerlerinde "e" (بَ be, تَ te); esre kalın harflerde "ı", diğerlerinde "i"; ötre "u" okunur.
+Tenvin "bün/bin/ben" değil Türkiye usulüyle "bun, bin, ben" biçimindedir.
+
+Kısa heceler için birkaç farklı aday kayıt üretilir ve bir konuşma tanıma modeliyle
+(`facebook/wav2vec2-xlsr-53-espeak-cv-ft`) en net olanı seçilir. Kayıtları yeniden üretmek için:
+
+```bash
+node tools/speech-texts.js                         # metin listesini çıkarır
+python tools/make_audio.py <piper-ses-klasörü>      # sesleri üretir (piper-tts, ffmpeg gerekir)
+python tools/make_audio.py <piper-ses-klasörü> --improve   # zayıf çıkan kısa kayıtları yeniden dener
+```
+
+Kaydı olmayan metinler için cihazın **metin okuma motoru** (Web Speech API) kullanılır.
 Cihazda Arapça ses yoksa *Ayarlar* sayfası nasıl ekleneceğini anlatır:
 
 - **Android:** Ayarlar › Metin okuma çıktısı › Google Metin Okuma › Arapça ses verisini indirin
@@ -98,12 +151,16 @@ elif/
 │   ├── sound.js             # Efekt sesleri ve seslendirme
 │   ├── memo.js              # Hafıza teknikleri ve harf animasyonları
 │   ├── games.js             # Alıştırmalar, kartlar, oyunlar
-│   └── app.js               # Ekranlar, ders akışı, ödüller
-├── js/heroart.js            # Özgün çizgi film kahraman çizimleri (SVG)
-├── js/dragon.js             # 3D ejderha oyunu (ES modülü)
+│   ├── app.js               # Ekranlar, ders akışı, ustalık, ödüller, kayıt taşıma
+│   ├── heroart.js           # Özgün kahraman çizimleri (savaşçı, ninja, kuş – SVG)
+│   ├── creator.js           # Kahramanını Yap + aksesuar mağazası
+│   ├── sniper.js            # Keskin Nişancı (2D canvas)
+│   └── dragon.js            # 3D ejderha oyunu, ahır ve düello (ES modülü)
 ├── vendor/three/            # Three.js r160 (MIT)
 ├── icons/icon.svg
-├── audio/manifest.json      # İsteğe bağlı ses kayıtları
+├── audio/manifest.json      # Metin → ses dosyası eşlemesi
+├── audio/v/                 # Üretilmiş erkek sesi kayıtları (mp3)
+├── tools/                   # Ses üretim betikleri
 └── .github/workflows/deploy.yml
 ```
 
