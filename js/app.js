@@ -643,11 +643,10 @@ function letterModal(L) {
   const f = letterForms(L);
   Modal.open(`<button class="mclose" data-close aria-label="Kapat">✕</button>
     ${Memo.html(L)}
-    <p class="hint">${L.hint}</p>
     <div class="forms">${['iso', 'ini', 'med', 'fin'].map(p => `<div class="form"><small>${POS_NAMES[p]}</small>${arHtml(f[p], 'lg')}</div>`).join('')}</div>
     <div class="chips-ar">${HAREKE.map(h => { const s = syl(L, h); return `<button data-say="${s.say}">${arHtml(s.ar, 'lg')}<small>${s.lat}</small></button>`; }).join('')}</div>
     <button class="example" data-say="${L.word}"><span class="emo">${L.emoji}</span>${arHtml(L.word, 'lg')}<span class="tr">${L.wordTr}</span></button>
-    <div class="row"><button class="btn yel" data-say="${L.arName}">🔊 Dinle</button><button class="btn" id="wr">✍️ Yaz</button></div>`, m => {
+    <div class="row"><button class="btn" id="wr">✍️ Yaz</button></div>`, m => {
     bindSay(m);
     Memo.mount(m, L);
     $('#wr', m).onclick = () => { Modal.close(); startPark('trace', L); };

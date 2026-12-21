@@ -35,18 +35,11 @@ Her ders önce **tanıtım kartlarıyla** (dokun-dinle) başlar, ardından oyunl
 açılmış dersler açık kalır, yıldızlar, altınlar, kahramanlar ve çıkartmalar korunur. Kayıt bozulursa yedekten geri yüklenir.
 *Ayarlar › Yedek kodu* ile ilerleme bir kod olarak kopyalanıp başka bir cihaza taşınabilir.
 
-### Hafıza teknikleri (harf öğretimi)
-Her yeni harf, adım adım oynayan animasyonlu bir **hafıza kartıyla** tanıtılır (🔁 ile tekrar izlenebilir):
-1. **Şekil benzetmesi** – harf tanıdık bir nesneyle eşleşir (Be = kayık 🛶, Mim = balon 🎈, Ayn = göz 👁️…); resim zıplayarak gelir ve köşeye küçülür.
-2. **Yazılış animasyonu** – harf kalemle **sağdan sola** yazılır.
-3. **Nokta vurgusu** – noktalar turuncu renkte parlar ve tek tek sayılır ("2 nokta üstünde!").
-4. **Kardeş harfler** – gövdesi aynı harfler (ب ت ث, ج ح خ, س ش…) yan yana, farkları renkli noktalarla gösterilir.
-5. **Tekerleme** – her harfin kısa, ritimli bir tekerlemesi sesli okunur.
-
-Derslerde bunları pekiştiren alıştırmalar vardır: **Noktaları say**, **Kardeşler karıştı! Hangisi?** (yanlışta benzetme ipucu çıkar)
-ve önceki derslerin harflerini yeniden soran **🔁 Hatırla!** soruları (aralıklı tekrar).
-Alfabe sayfasında her harfin hafıza animasyonu izlenebilir; Oyun Parkı'nda **Nokta Dedektifi** oyunu vardır.
-Benzetmeler ve tekerlemeler `js/memo.js` dosyasındaki `MEMO` listesinden düzenlenebilir.
+### Harf tanıtımı
+Her yeni harf büyük yazılışı ve adıyla tanıtılır; kart açılınca harfin adı seslendirilir, harfe ya da 🔊 Dinle'ye
+dokununca tekrar okunur. Derslerde **Noktaları say**, **Kardeşler karıştı! Hangisi?** ve önceki derslerin harflerini
+yeniden soran **🔁 Hatırla!** soruları (aralıklı tekrar) vardır. Alfabe sayfasında her harfin adı, şekilleri,
+harekeli okunuşları ve örnek kelimesi bulunur; Oyun Parkı'nda **Nokta Dedektifi** oyunu vardır.
 
 ### Oyun türleri
 - 👂 **Dinle ve Bul** – duyduğun harfi / heceyi / kelimeyi seç
@@ -94,7 +87,7 @@ Galata Kulesi, Kız Kulesi, Rumeli Hisarı, vapurlar, martılar, gün batımı v
 ## Sesler
 
 Harf adları, heceler, kelimeler, cümleler ve Türkçe yönergeler `audio/v/` klasöründeki **hazır erkek sesi kayıtlarıyla**
-(587 dosya, ~7 MB) çalınır. Kayıtlar açık kaynak, çevrimdışı çalışan [Piper](https://github.com/rhasspy/piper) ses
+(503 dosya, ~7 MB) çalınır. Kayıtlar açık kaynak, çevrimdışı çalışan [Piper](https://github.com/rhasspy/piper) ses
 sentezleyicisiyle üretilmiştir:
 
 | Dil | Ses modeli | Lisans |
@@ -156,7 +149,7 @@ elif/
 ├── js/
 │   ├── data.js              # Harfler, harekeler, kelimeler, cümleler, aşamalar
 │   ├── sound.js             # Efekt sesleri ve seslendirme
-│   ├── memo.js              # Hafıza teknikleri ve harf animasyonları
+│   ├── memo.js              # Harf tanıtımı ve nokta bilgileri
 │   ├── games.js             # Alıştırmalar, kartlar, oyunlar
 │   ├── app.js               # Ekranlar, ders akışı, ustalık, ödüller, kayıt taşıma
 │   ├── heroart.js           # Özgün kahraman çizimleri (savaşçı, ninja, kuş – SVG)

@@ -28,7 +28,6 @@ LETTERS.forEach(L => {
   tr.add(`${L.name} harfinin şekilleri.`);
   tr.add(`${L.name} harfini parmağınla yaz!`);
   tr.add(`Kardeşler karıştı! Hangisi ${L.name}?`);
-  tr.add(MEMO[L.id].look); tr.add(MEMO[L.id].rhyme); tr.add(dotText(L));
 });
 HAREKE.forEach(h => tr.add(`Bu işaretin adı ${h.name}. Harfe ${h.vowel} sesi verir.`));
 Object.values(SIGNS).forEach(s => tr.add(`Bu işaretin adı ${s.name}.`));

@@ -60,7 +60,7 @@ const Ex = {
   popText(target, say, pool, need = 5) {
     return { kind: 'pop', target, say, pool: [...new Set(pool)], need };
   },
-  /* Hafıza: nokta sayma, kardeş harfi ayırt etme, aralıklı tekrar */
+  /* Nokta sayma, kardeş harfi ayırt etme, aralıklı tekrar */
   dotCount(t) {
     const n = MEMO[t.id].dots;
     return { kind: 'choice', prompt: 'Bu harfin kaç noktası var?', show: layeredGlyph(t, 'q'), answer: n, after: t.arName, letters: [t.id],
@@ -68,7 +68,7 @@ const Ex = {
   },
   familyPick(t) {
     const fam = familyOf(t.id).map(id => LBY[id]);
-    return { kind: 'choice', prompt: `Kardeşler karıştı! Hangisi ${t.name}?`, say: t.arName, answer: t.id, hintText: MEMO[t.id].look, letters: [t.id],
+    return { kind: 'choice', prompt: `Kardeşler karıştı! Hangisi ${t.name}?`, say: t.arName, answer: t.id, letters: [t.id],
       options: U.shuffle(fam).map(l => ({ v: l.id, html: layeredGlyph(l) })) };
   },
   recall(t, pool) {
@@ -374,8 +374,6 @@ const Cards = {
         html = `<div class="card">
           <span class="tag">Yeni harf: ${L.name}</span>
           ${Memo.html(L)}
-          <button class="example" data-say="${L.word}"><span class="emo">${L.emoji}</span>${arHtml(L.word, 'lg')}<span class="tr">${L.wordTr}</span></button>
-          <p class="hint">🗣️ ${L.hint}</p>
         </div>`;
         auto = () => Memo.mount(root, L);
         break;
