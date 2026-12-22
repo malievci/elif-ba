@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900">
+<defs>
+ <style>
+ .ink{stroke:#17213c;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+ .label{font:900 25px Arial,sans-serif;fill:#fff;letter-spacing:1px}
+ .role{font:700 13px Arial,sans-serif;fill:#fff}
+ </style>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#fffdf8"/><stop offset="1" stop-color="#edf2ff"/></linearGradient>
+</defs>
+<rect width="1500" height="900" rx="30" fill="url(#bg)"/>
+<text x="750" y="54" text-anchor="middle" font-family="Arial" font-size="34" font-weight="900" fill="#18233e">ARENA KAHRAMANLARI • ÖZGÜN KARAKTER SERİSİ</text>
+<!-- reusable character silhouettes -->
+<!-- ZEPHYRA -->
+<g transform="translate(145 240)">
+ <path class="ink" fill="#e9279d" d="M-55-80 Q-100-145-30-150 Q5-190 65-140 Q115-100 55-65Z"/>
+ <circle class="ink" cx="0" cy="-65" r="52" fill="#ffc18d"/><path class="ink" fill="#e9279d" d="M-48-75Q-55-140 35-128Q75-115 50-80L20-95Q-5-60-48-75"/>
+ <path class="ink" fill="#34204d" d="M-55 5L-30-8L28-8L55 12L43 110L-42 110Z"/><path class="ink" fill="#ffcf26" d="M-48-12Q0 20 50-12L38 15Q0 48-40 14Z"/>
+ <path class="ink" fill="#ffc18d" d="M-45 5L-78 62L-60 77L-20 30M45 5L76 55L60 72L25 32"/>
+ <path class="ink" fill="#24203c" d="M-38 100L-55 150L-8 150L5 110M15 110L30 150L75 150L45 100"/>
+ <rect class="ink" x="55" y="-72" width="28" height="65" rx="8" fill="#52678f" transform="rotate(20 55 -72)"/>
+ <path d="M-20-70L-5-65M18-70L32-65" stroke="#17213c" stroke-width="7" stroke-linecap="round"/>
+</g>
+<!-- BOLTEX -->
+<g transform="translate(445 245)">
+ <circle class="ink" cx="0" cy="-120" r="10" fill="#4c9cf5"/><path class="ink" d="M0-110V-90" />
+ <rect class="ink" x="-75" y="-95" width="150" height="170" rx="55" fill="#dceaff"/><rect class="ink" x="-54" y="-68" width="108" height="65" rx="30" fill="#142444"/>
+ <ellipse cx="-25" cy="-36" rx="12" ry="17" fill="#18e4ec"/><ellipse cx="25" cy="-36" rx="12" ry="17" fill="#18e4ec"/>
+ <path class="ink" fill="#3477d6" d="M-68-60L-115-35L-105 20L-65 25M68-60L115-35L105 20L65 25"/>
+ <path class="ink" fill="#3477d6" d="M-48 68L-65 140L-10 140L0 78M48 68L65 140L10 140L0 78"/>
+ <path class="ink" fill="#ffbd22" d="M0 5L12 27L37 30L18 47L23 72L0 59L-23 72L-18 47L-37 30L-12 27Z"/>
+</g>
+<!-- VEXA -->
+<g transform="translate(750 240)">
+ <path class="ink" fill="#6e35c9" d="M-75-70Q-90-155 0-160Q90-155 75-70L105 95Q0 175-105 95Z"/>
+ <path class="ink" fill="#17132c" d="M-52-90Q0-140 52-90L45-35Q0-5-45-35Z"/>
+ <path fill="#ffe044" d="M-32-73L-5-65L-28-50Z M32-73L5-65L28-50Z"/>
+ <path class="ink" fill="#29213d" d="M-55 15L55 15L48 130L-48 130Z"/><path class="ink" fill="#f2a900" d="M-17 20L0 5L17 20L0 38Z"/>
+ <path class="ink" fill="#17132c" d="M-40 125L-58 155L-10 155L0 130M40 125L58 155L10 155L0 130"/>
+ <rect class="ink" x="48" y="-60" width="45" height="58" rx="8" fill="#b98aff" transform="rotate(12 48 -60)"/>
+</g>
+<!-- RICO -->
+<g transform="translate(1050 240)">
+ <path class="ink" fill="#08c6c4" d="M-45-85Q-125-150-60-170Q-5-190 15-135Q65-180 95-130Q110-90 45-60Z"/>
+ <circle class="ink" cx="0" cy="-65" r="50" fill="#ffc18d"/><path class="ink" fill="#17345b" d="M-50-90Q0-140 55-90L48-60Q0-90-48-55Z"/>
+ <path class="ink" fill="#16365b" d="M-48 0L48 0L62 85L-60 85Z"/><path class="ink" fill="#08c6c4" d="M-38 5L-65 45L-45 65L-10 30M40 5L70 35L55 58L20 28"/>
+ <path class="ink" fill="#24304d" d="M-40 80L-48 145L-5 145L5 85M30 85L42 145L82 145L55 80"/>
+ <circle class="ink" cx="85" cy="-10" r="28" fill="#282b55"/><path fill="#fff" d="M75-18L82-8L90-18L98-8L90 2L82 2Z"/>
+ <path d="M-17-66Q0-52 17-66" fill="none" stroke="#8e3b34" stroke-width="5"/>
+</g>
+<!-- SPIKO -->
+<g transform="translate(1350 245)">
+ <path class="ink" fill="#65c928" d="M-65-55L-85-100L-40-85L0-120L38-82L82-95L62-45L70 70Q55 140 0 140Q-60 140-72 70Z"/>
+ <circle cx="-25" cy="-15" r="12" fill="#142b20"/><circle cx="25" cy="-15" r="12" fill="#142b20"/><path d="M-22 20Q0 45 22 20" fill="none" stroke="#142b20" stroke-width="9" stroke-linecap="round"/>
+ <path class="ink" fill="#8a4a28" d="M-60 55L60 55L48 110L-48 110Z"/><path class="ink" fill="#e73d50" d="M-25-112Q0-150 25-112L0-95Z"/>
+</g>
+<!-- KORVEX -->
+<g transform="translate(145 650)">
+ <path class="ink" fill="#17213c" d="M-75-40L-65-120L-20-80L15-145L50-75L75-25L55 45L-65 45Z"/>
+ <path class="ink" fill="#8796b2" d="M-40-30L65-15L-5 25L-70 5Z"/><path fill="#fff" d="M-30-42L-5-48L-18-25Z"/>
+ <path class="ink" fill="#2566c5" d="M-50 40L50 40L62 115L-58 115Z"/><path class="ink" fill="#17213c" d="M-45 110L-62 155L-10 155L0 115M35 110L55 155L95 155L55 110"/>
+</g>
+<!-- FIXIE -->
+<g transform="translate(445 650)">
+ <path class="ink" fill="#ff9f20" d="M-65-75Q-95-150-25-155Q55-180 70-105L45-60Z"/>
+ <circle class="ink" cx="0" cy="-55" r="48" fill="#ffc18d"/><circle class="ink" cx="-28" cy="-65" r="18" fill="#3ab7e9"/><circle class="ink" cx="28" cy="-65" r="18" fill="#3ab7e9"/>
+ <path class="ink" fill="#2369aa" d="M-55 0L55 0L48 95L-48 95Z"/><path class="ink" fill="#ff9f20" d="M-45 10L-85 55L-65 75L-20 35M45 10L75 48L55 70L20 35"/>
+ <path class="ink" fill="#2d3852" d="M-35 90L-50 150L-5 150L5 95M30 95L45 150L85 150L50 90"/>
+ <path class="ink" fill="#71829d" d="M75-5L105-45L118-35L92 10Z"/>
+</g>
+<!-- TURBO -->
+<g transform="translate(750 650)">
+ <circle class="ink" cx="0" cy="-75" r="50" fill="#2467dc"/><path class="ink" fill="#e63b45" d="M-42-100Q0-140 42-100L30-75L-30-75Z"/>
+ <ellipse cx="-20" cy="-78" rx="12" ry="17" fill="#fff"/><ellipse cx="20" cy="-78" rx="12" ry="17" fill="#fff"/>
+ <path class="ink" fill="#c87838" d="M-55-20Q0 10 55-20L85 75L-85 75Z"/><path class="ink" fill="#c87838" d="M-60-5L-115 25L-100 50L-45 30M60-5L115-45L135-25L85 35"/>
+ <path class="ink" fill="#2467dc" d="M-75 65L75 65L95 135L-95 135Z"/><path class="ink" fill="#f6c32e" d="M-28 35L0 20L28 35L20 65L-20 65Z"/>
+</g>
+<!-- NOX -->
+<g transform="translate(1050 650)">
+ <path class="ink" fill="#34204f" d="M-80-65Q-110-150-40-145L0-115Q65-170 90-90L65-30Z"/>
+ <circle class="ink" cx="0" cy="-65" r="48" fill="#e9b8ee"/><path class="ink" fill="#34204f" d="M-45-85L-15-75L-35-55M45-85L15-75L35-55"/>
+ <path class="ink" fill="#7a2bb0" d="M-55-5L55-5L90 125L-90 125Z"/><path class="ink" fill="#261a38" d="M-40 115L-55 155L-10 155L0 120M40 115L55 155L10 155L0 120"/>
+ <path class="ink" fill="#ffcf39" d="M90 10L115 10L115 65L90 65Z"/><path d="M-12-35L0-18L12-35" fill="#fff"/>
+</g>
+<!-- MEOWI -->
+<g transform="translate(1350 650)">
+ <path class="ink" fill="#ffc51f" d="M-65-75L-75-145L-20-115L20-115L75-145L65-75Z"/>
+ <path class="ink" fill="#18233e" d="M-48-90Q0-125 48-90L45-25Q0 10-45-25Z"/>
+ <ellipse cx="-20" cy="-60" rx="10" ry="15" fill="#ffe52c"/><ellipse cx="20" cy="-60" rx="10" ry="15" fill="#ffe52c"/>
+ <path class="ink" fill="#ffcb27" d="M-48 0L48 0L60 110L-60 110Z"/><path class="ink" fill="#ffcb27" d="M-45 15L-80 65L-60 80L-20 40M45 15L80 65L60 80L20 40"/>
+ <path class="ink" fill="#27385a" d="M-35 105L-45 150L-5 150L5 110M35 105L45 150L5 150L0 110"/>
+ <circle class="ink" cx="80" cy="30" r="27" fill="#3a6d9f"/><circle cx="80" cy="30" r="10" fill="#1de0e8"/>
+</g>
+<!-- labels -->
+<g text-anchor="middle">
+<rect x="35" y="437" width="220" height="48" rx="15" fill="#9d1b87"/><text class="label" x="145" y="463">ZEPHYRA</text><text class="role" x="145" y="480">HASAR VERİCİ</text><rect x="335" y="437" width="220" height="48" rx="15" fill="#174d9f"/><text class="label" x="445" y="463">BOLTEX</text><text class="role" x="445" y="480">TANK</text><rect x="640" y="437" width="220" height="48" rx="15" fill="#54249c"/><text class="label" x="750" y="463">VEXA</text><text class="role" x="750" y="480">SUİKASTÇI</text><rect x="940" y="437" width="220" height="48" rx="15" fill="#087f91"/><text class="label" x="1050" y="463">RICO</text><text class="role" x="1050" y="480">HASAR VERİCİ</text><rect x="1240" y="437" width="220" height="48" rx="15" fill="#267c2b"/><text class="label" x="1350" y="463">SPIKO</text><text class="role" x="1350" y="480">DESTEK</text><rect x="35" y="827" width="220" height="48" rx="15" fill="#9d1b87"/><text class="label" x="145" y="853">KORVEX</text><text class="role" x="145" y="870">SUİKASTÇI</text><rect x="335" y="827" width="220" height="48" rx="15" fill="#174d9f"/><text class="label" x="445" y="853">FIXIE</text><text class="role" x="445" y="870">DESTEK</text><rect x="640" y="827" width="220" height="48" rx="15" fill="#54249c"/><text class="label" x="750" y="853">TURBO</text><text class="role" x="750" y="870">TANK</text><rect x="940" y="827" width="220" height="48" rx="15" fill="#087f91"/><text class="label" x="1050" y="853">NOX</text><text class="role" x="1050" y="870">HASAR VERİCİ</text><rect x="1240" y="827" width="220" height="48" rx="15" fill="#267c2b"/><text class="label" x="1350" y="853">MEOWI</text><text class="role" x="1350" y="870">DESTEK</text></g></svg>

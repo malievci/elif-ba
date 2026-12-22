@@ -36,6 +36,11 @@ const HERO_ART = {
   'bd-flamingo': { kind: 'bird', body: '#f783ac', belly: '#ffdeeb', beak: '#212529', crest: 'tuft', gear: 'feather', prop: 'rapier' },
   'bd-gull': { kind: 'bird', body: '#f1f3f5', belly: '#ffffff', beak: '#fab005', crest: 'none', gear: 'captain', prop: 'anchor', wingC: '#868e96' },
   'bd-rooster': { kind: 'bird', body: '#f59f00', belly: '#ffe066', beak: '#e8590c', crest: 'comb', gear: 'crown', prop: 'bigsword', tail: '#2b8a3e', shield: true },
+  // Arena Kahramanları (kullanıcının çizdiği karakterler, js/arena.js)
+  'ar-zephyra': { kind: 'arena', id: 'zephyra' }, 'ar-boltex': { kind: 'arena', id: 'boltex' }, 'ar-vexa': { kind: 'arena', id: 'vexa' },
+  'ar-rico': { kind: 'arena', id: 'rico' }, 'ar-spiko': { kind: 'arena', id: 'spiko' }, 'ar-korvex': { kind: 'arena', id: 'korvex' },
+  'ar-fixie': { kind: 'arena', id: 'fixie' }, 'ar-turbo': { kind: 'arena', id: 'turbo' }, 'ar-nox': { kind: 'arena', id: 'nox' },
+  'ar-meowi': { kind: 'arena', id: 'meowi' },
   'bd-penguin': { kind: 'bird', body: '#343a40', belly: '#ffffff', beak: '#fd7e14', crest: 'none', gear: 'viking', prop: 'axe', wingC: '#212529' },
   'bd-toucan': { kind: 'bird', body: '#212529', belly: '#ffe066', beak: '#ff922b', crest: 'tuft', gear: 'bandana', prop: 'spear', bigBeak: true },
   // Yeni savaşçılar
@@ -94,6 +99,7 @@ function heroSVG(h, crop = false) {
   const a = artOf(h);
   if (a.kind === 'bird') return birdSVG(a, crop);
   if (a.kind === 'robot') return robotSVG(a, crop);
+  if (a.kind === 'arena') return arenaSVG(a, crop);
   const id = 'h' + (++heroArtSeq);
   const O = '#1b1530', SW = 5;
   const grads = {};
@@ -463,4 +469,38 @@ function robotSVG(a, crop = false) {
     `<linearGradient id="${k}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${shade(c, 0.32)}"/><stop offset="0.55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -0.3)}"/></linearGradient>`).join('');
   const vb = crop ? '22 -4 156 156' : '0 -40 214 262';
   return `<svg class="hero-art" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>${defs}</defs>${P.join('')}</svg>`;
+}
+
+/* ---------- Arena Kahramanları: hazır SVG çizimleri (js/arena.js) ----------
+   Her çizimin sınırları tarayıcıda bir kez ölçülür; kart için tüm boy, rozet için baş ve omuzlar kadrajlanır. */
+const arenaBox = {};
+function arenaBounds(id) {
+  if (arenaBox[id]) return arenaBox[id];
+  let b = { x: -110, y: -170, width: 220, height: 320 };
+  try {
+    const ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg');
+    sv.setAttribute('style', 'position:absolute;width:0;height:0;visibility:hidden');
+    sv.innerHTML = `<g>${ARENA_ART[id]}</g>`;
+    document.body.appendChild(sv);
+    const r = sv.firstChild.getBBox();
+    if (r.width > 0) b = { x: r.x, y: r.y, width: r.width, height: r.height };
+    sv.remove();
+  } catch (e) { /* ölçülemezse varsayılan kadraj */ }
+  return (arenaBox[id] = b);
+}
+function arenaSVG(a, crop = false) {
+  const b = arenaBounds(a.id), P = 7, cx = b.x + b.width / 2;
+  const top = b.y - P, bottom = b.y + b.height + P;
+  let vb;
+  if (crop) {
+    // Rozet: baş ve omuzlar (üstteki %62'lik bölüm), kare kadraj
+    const S = Math.max(b.width * 0.86, b.height * 0.62);
+    vb = [cx - S / 2, top, S, S];
+  } else {
+    // Kart: diğer kahramanlarla aynı en-boy oranı (210 × 262), ayaklar altta gölgenin üstünde
+    const H = Math.max(bottom - top + 26, (b.width + 2 * P) * 262 / 210), W = H * 210 / 262;
+    vb = [cx - W / 2, bottom + 20 - H, W, H];
+  }
+  const shadow = `<ellipse cx="${cx}" cy="${b.y + b.height + 6}" rx="${b.width * 0.42}" ry="11" fill="rgba(0,0,0,.25)"/>`;
+  return `<svg class="hero-art" viewBox="${vb.map(v => v.toFixed(1)).join(' ')}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${shadow}${ARENA_ART[a.id] || ''}</svg>`;
 }

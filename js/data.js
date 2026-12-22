@@ -321,13 +321,25 @@ const HEROES = [
   { e: 'rb-magnet', g: 'robot', n: 'Mıknatıs Mert', t: 'Çekim Ustası', r: 'epic', p: 90, c: ['#91a7ff', '#364fc7'], s: [8, 7, 9] },
   { e: 'rb-tank', g: 'robot', n: 'Tank Tolga', t: 'Paletli Dev', r: 'epic', p: 100, c: ['#a9e34b', '#2b5d0e'], s: [10, 5, 8] },
   { e: 'rb-mech', g: 'robot', n: 'Kaptan Mekanik', t: 'Testere Pilotu', r: 'epic', p: 110, c: ['#74c0fc', '#0b3d91'], s: [9, 8, 8] },
-  { e: 'rb-titan', g: 'robot', n: 'Titan', t: 'Altın Dev', r: 'legend', p: 240, c: ['#ffd43b', '#b35c00'], s: [10, 9, 10] }
+  { e: 'rb-titan', g: 'robot', n: 'Titan', t: 'Altın Dev', r: 'legend', p: 240, c: ['#ffd43b', '#b35c00'], s: [10, 9, 10] },
+  // Arena Kahramanları (svg/orijinal_arena_karakterleri.svg); roller: tank, hasar verici, suikastçı, destek
+  { e: 'ar-spiko', g: 'arena', n: 'Spiko', t: 'Destek', r: 'common', p: 0, c: ['#94d82d', '#267c2b'], s: [6, 6, 9] },
+  { e: 'ar-fixie', g: 'arena', n: 'Fixie', t: 'Destek', r: 'rare', p: 40, c: ['#ffc078', '#174d9f'], s: [6, 7, 9] },
+  { e: 'ar-rico', g: 'arena', n: 'Rico', t: 'Hasar Verici', r: 'rare', p: 45, c: ['#66d9e8', '#087f91'], s: [8, 8, 6] },
+  { e: 'ar-meowi', g: 'arena', n: 'Meowi', t: 'Destek', r: 'rare', p: 50, c: ['#ffe066', '#267c2b'], s: [6, 8, 9] },
+  { e: 'ar-boltex', g: 'arena', n: 'Boltex', t: 'Tank', r: 'epic', p: 90, c: ['#a5d8ff', '#174d9f'], s: [10, 5, 7] },
+  { e: 'ar-zephyra', g: 'arena', n: 'Zephyra', t: 'Hasar Verici', r: 'epic', p: 95, c: ['#faa2c1', '#9d1b87'], s: [9, 8, 7] },
+  { e: 'ar-turbo', g: 'arena', n: 'Turbo', t: 'Tank', r: 'epic', p: 100, c: ['#74c0fc', '#1c3f99'], s: [10, 6, 7] },
+  { e: 'ar-korvex', g: 'arena', n: 'Korvex', t: 'Suikastçı', r: 'epic', p: 110, c: ['#91a7ff', '#17213c'], s: [8, 10, 7] },
+  { e: 'ar-nox', g: 'arena', n: 'Nox', t: 'Hasar Verici', r: 'legend', p: 210, c: ['#d0bfff', '#54249c'], s: [10, 8, 9] },
+  { e: 'ar-vexa', g: 'arena', n: 'Vexa', t: 'Suikastçı', r: 'legend', p: 230, c: ['#b197fc', '#2b1a5c'], s: [9, 10, 9] }
 ];
 const HERO_GROUPS = [
   { id: 'war', name: 'Savaşçılar', icon: '⚔️' },
   { id: 'ninja', name: 'Element Ninjaları', icon: '🥷' },
   { id: 'bird', name: 'Kanatlı Savaşçılar', icon: '🪶' },
-  { id: 'robot', name: 'Robot Savaşçılar', icon: '🤖' }
+  { id: 'robot', name: 'Robot Savaşçılar', icon: '🤖' },
+  { id: 'arena', name: 'Arena Kahramanları', icon: '🏟️' }
 ];
 HEROES.forEach(h => { h.g = h.g || 'war'; });
 const AVATARS = HEROES;
