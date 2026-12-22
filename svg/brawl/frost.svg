@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" width="320" height="380" data-character="frost">
+  <!-- Frost: Kontrol / Buz Kasifi -->
+  <style>
+    .frost-stroke-main { stroke: #111; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+    .frost-stroke-thick { stroke: #111; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+    .frost-stroke-thin { stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  </style>
+
+  <!-- Durum tetikleyicileri: bekleme (otomatik), zafer (begin="zafer.begin"), uzuntu (begin="uzuntu.begin") -->
+  <g id="karakter-kok" transform="translate(160, 0)">
+    <animateTransform id="bekleme" attributeName="transform" type="translate"
+      values="160,0; 160,-5; 160,0; 160,-3; 160,0"
+      dur="2.6s" repeatCount="indefinite" additive="replace"/>
+    <animateTransform id="zafer" attributeName="transform" type="translate"
+      values="160,0; 160,-38; 160,0; 160,-18; 160,0"
+      dur="0.85s" begin="indefinite" fill="freeze" additive="replace"/>
+    <animateTransform id="uzuntu" attributeName="transform" type="translate"
+      values="160,0; 148,10; 172,12; 154,16; 160,18"
+      dur="0.75s" begin="indefinite" fill="freeze" additive="replace"/>
+
+    <g id="bacaklar" data-pivot="0,258">
+      <rect class="frost-stroke-main" x="-32" y="258" width="22" height="50" rx="4" fill="#0c4a6e"/>
+      <rect class="frost-stroke-main" x="10" y="258" width="22" height="50" rx="4" fill="#0c4a6e"/>
+      <rect class="frost-stroke-main" x="-38" y="306" width="32" height="46" rx="6" fill="#f8fafc"/>
+      <rect class="frost-stroke-main" x="6" y="306" width="32" height="46" rx="6" fill="#f8fafc"/>
+    </g>
+    <g id="govde" data-pivot="0,155">
+      <path class="frost-stroke-main" d="M -38,155 L -48,258 L 48,258 L 38,155 Z" fill="#0284c7"/>
+      <rect class="frost-stroke-thin" x="-14" y="155" width="28" height="103" fill="#e0f2fe"/>
+      <!-- Donme noktasi (govde): 0,258 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 258 -1.5; 0 258 1.5; 0 258 -1.5"
+        dur="2.6s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 258 0; 0 258 -3,3; 0 258 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 258 0; 0 258 6,8"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sol-kol" data-pivot="-38,170">
+      <path class="frost-stroke-main" d="M -42,170 L -65,210 L -48,223 L -28,190 Z" fill="#0284c7"/>
+      <!-- Donme noktasi (sol-kol): -38,170 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="-38 170 0; -38 170 -5; -38 170 0"
+        dur="2.6s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-38 170 0; -38 170 -35,-55; -38 170 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-38 170 0; -38 170 14,18"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sag-kol" data-pivot="38,170">
+      <g id="silah" data-pivot="62,170">
+        <rect class="frost-stroke-main" x="57" y="150" width="10" height="125" rx="4" fill="#0c4a6e"/>
+        <polygon class="frost-stroke-main" points="62,108 84,145 62,170 40,145" fill="#7dd3fc"/>
+      </g>
+      <!-- Donme noktasi (sag-kol): 38,170 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="38 170 0; 38 170 5; 38 170 0"
+        dur="2.6s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="38 170 0; 38 170 -40,-65; 38 170 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="38 170 0; 38 170 14,18"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="bas" data-pivot="0,144">
+      <circle class="frost-stroke-main" cx="0" cy="105" r="44" fill="#fde68a"/>
+      <path class="frost-stroke-main" d="M -46,97 C -48,50 48,50 46,97 Z" fill="#38bdf8"/>
+      <g id="gozler" data-pivot="0,91">
+        <rect class="frost-stroke-main" x="-36" y="79" width="72" height="24" rx="10" fill="#0369a1"/>
+        <rect x="-28" y="84" width="56" height="14" rx="6" fill="#7dd3fc"/>
+      </g>
+      <!-- Donme noktasi (bas): 0,144 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 144 -2; 0 144 2; 0 144 -2"
+        dur="2.6s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 144 0; 0 144 -6,-10; 0 144 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 144 0; 0 144 11,15"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+
+  </g>
+</svg>

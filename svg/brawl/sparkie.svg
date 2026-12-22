@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" width="320" height="380" data-character="sparkie">
+  <!-- Sparkie: Hasarci / Elektrik -->
+  <style>
+    .sparkie-stroke-main { stroke: #111; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+    .sparkie-stroke-thick { stroke: #111; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+    .sparkie-stroke-thin { stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  </style>
+
+  <!-- Durum tetikleyicileri: bekleme (otomatik), zafer (begin="zafer.begin"), uzuntu (begin="uzuntu.begin") -->
+  <g id="karakter-kok" transform="translate(160, 0)">
+    <animateTransform id="bekleme" attributeName="transform" type="translate"
+      values="160,0; 160,-5; 160,0; 160,-3; 160,0"
+      dur="2.6s" repeatCount="indefinite" additive="replace"/>
+    <animateTransform id="zafer" attributeName="transform" type="translate"
+      values="160,0; 160,-38; 160,0; 160,-18; 160,0"
+      dur="0.85s" begin="indefinite" fill="freeze" additive="replace"/>
+    <animateTransform id="uzuntu" attributeName="transform" type="translate"
+      values="160,0; 148,10; 172,12; 154,16; 160,18"
+      dur="0.75s" begin="indefinite" fill="freeze" additive="replace"/>
+
+    <g id="bacaklar" data-pivot="0,250">
+      <rect class="sparkie-stroke-main" x="-32" y="250" width="26" height="54" rx="4" fill="#f57f17"/>
+      <rect class="sparkie-stroke-main" x="6" y="250" width="26" height="54" rx="4" fill="#f57f17"/>
+      <path class="sparkie-stroke-main" d="M -40,302 L -10,302 L -6,352 L -44,352 Z" fill="#00acc1"/>
+      <path class="sparkie-stroke-main" d="M 6,302 L 36,302 L 40,352 L 2,352 Z" fill="#00acc1"/>
+    </g>
+    <g id="govde" data-pivot="0,155">
+      <path class="sparkie-stroke-main" d="M -32,155 L -40,250 L 40,250 L 32,155 Z" fill="#ffeb3b"/>
+      <!-- Donme noktasi (govde): 0,250 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 250 -1.5; 0 250 1.5; 0 250 -1.5"
+        dur="2.4s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 250 0; 0 250 -3,3; 0 250 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 250 0; 0 250 7,9"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sol-kol" data-pivot="-30,170">
+      <path class="sparkie-stroke-main" d="M -30,170 Q -62,180 -62,215 L -44,220 Q -44,190 -24,180 Z" fill="#212121"/>
+      <!-- Donme noktasi (sol-kol): -30,170 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="-30 170 0; -30 170 -6; -30 170 0"
+        dur="2.4s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-30 170 0; -30 170 -35,-55; -30 170 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-30 170 0; -30 170 16,22"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sag-kol" data-pivot="30,170">
+      <g id="silah" data-pivot="66,152">
+        <rect class="sparkie-stroke-main" x="52" y="116" width="44" height="30" rx="6" fill="#00e5ff"/>
+        <rect class="sparkie-stroke-main" x="92" y="121" width="18" height="18" rx="3" fill="#ffeb3b"/>
+      </g>
+      <!-- Donme noktasi (sag-kol): 30,170 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="30 170 0; 30 170 5; 30 170 0"
+        dur="2.4s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="30 170 0; 30 170 -40,-65; 30 170 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="30 170 0; 30 170 14,20"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="bas" data-pivot="0,152">
+      <circle class="sparkie-stroke-thick" cx="-42" cy="64" r="27" fill="#00bcd4"/>
+      <circle class="sparkie-stroke-thick" cx="42" cy="64" r="27" fill="#00bcd4"/>
+      <ellipse class="sparkie-stroke-main" cx="0" cy="118" rx="45" ry="41" fill="#ffcc80"/>
+      <g id="gozler" data-pivot="0,104">
+        <path class="sparkie-stroke-main" d="M -32,106 Q -20,94 -10,106" fill="none"/>
+        <ellipse class="sparkie-stroke-thin" cx="18" cy="104" rx="10" ry="10" fill="#fff"><animate attributeName="ry" values="10;10;1;10;10" keyTimes="0;0.45;0.48;0.51;1" dur="3.2s" repeatCount="indefinite"/></ellipse>
+        <circle cx="18" cy="104" r="5" fill="#006064"/>
+      </g>
+      <!-- Donme noktasi (bas): 0,152 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 152 -2.5; 0 152 2.5; 0 152 -2.5"
+        dur="2.4s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 152 0; 0 152 -6,-10; 0 152 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 152 0; 0 152 12,16"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+
+  </g>
+</svg>

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" width="320" height="380" data-character="rocco">
+  <!-- Rocco: Suikastci / Kanca -->
+  <style>
+    .rocco-stroke-main { stroke: #111; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+    .rocco-stroke-thick { stroke: #111; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+    .rocco-stroke-thin { stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  </style>
+
+  <!-- Durum tetikleyicileri: bekleme (otomatik), zafer (begin="zafer.begin"), uzuntu (begin="uzuntu.begin") -->
+  <g id="karakter-kok" transform="translate(160, 0)">
+    <animateTransform id="bekleme" attributeName="transform" type="translate"
+      values="160,0; 160,-5; 160,0; 160,-3; 160,0"
+      dur="2.6s" repeatCount="indefinite" additive="replace"/>
+    <animateTransform id="zafer" attributeName="transform" type="translate"
+      values="160,0; 160,-38; 160,0; 160,-18; 160,0"
+      dur="0.85s" begin="indefinite" fill="freeze" additive="replace"/>
+    <animateTransform id="uzuntu" attributeName="transform" type="translate"
+      values="160,0; 148,10; 172,12; 154,16; 160,18"
+      dur="0.75s" begin="indefinite" fill="freeze" additive="replace"/>
+
+    <g id="bacaklar" data-pivot="0,250">
+      <rect class="rocco-stroke-main" x="-28" y="250" width="24" height="54" rx="4" fill="#1a237e"/>
+      <rect class="rocco-stroke-main" x="4" y="250" width="24" height="54" rx="4" fill="#1a237e"/>
+      <path class="rocco-stroke-main" d="M -34,302 L -8,302 L -4,352 L -38,352 Z" fill="#d50000"/>
+      <path class="rocco-stroke-main" d="M 4,302 L 30,302 L 34,352 L 0,352 Z" fill="#d50000"/>
+    </g>
+    <g id="govde" data-pivot="0,155">
+      <path class="rocco-stroke-main" d="M -36,155 L -45,250 L 45,250 L 36,155 Z" fill="#263238"/>
+      <path class="rocco-stroke-main" d="M -28,136 Q 0,156 28,136 Q 38,160 0,160 Q -38,160 -28,136" fill="#d50000"/>
+      <!-- Donme noktasi (govde): 0,250 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 250 -2; 0 250 2; 0 250 -2"
+        dur="2.2s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 250 0; 0 250 -4,4; 0 250 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 250 0; 0 250 8,11"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sol-kol" data-pivot="-36,165">
+      <g id="silah" data-pivot="-54,230">
+        <circle class="rocco-stroke-thin" cx="-62" cy="242" r="9" fill="#78909c"/>
+        <path class="rocco-stroke-main" d="M -62,242 L -62,266 M -76,262 Q -62,276 -48,262" fill="none" stroke="#cfd8dc" stroke-width="5"/>
+      </g>
+      <!-- Donme noktasi (sol-kol): -36,165 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="-36 165 0; -36 165 -6; -36 165 0"
+        dur="2.2s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-36 165 0; -36 165 -32,-52; -36 165 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-36 165 0; -36 165 14,20"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sag-kol" data-pivot="36,165">
+      <circle class="rocco-stroke-main" cx="52" cy="230" r="11" fill="#cfd8dc"/>
+      <!-- Donme noktasi (sag-kol): 36,165 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="36 165 0; 36 165 6; 36 165 0"
+        dur="2.2s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="36 165 0; 36 165 -32,-52; 36 165 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="36 165 0; 36 165 14,20"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="bas" data-pivot="0,140">
+      <polygon class="rocco-stroke-thick" points="-45,66 -60,26 -20,50" fill="#37474f"/>
+      <polygon class="rocco-stroke-thick" points="45,66 60,26 20,50" fill="#37474f"/>
+      <ellipse class="rocco-stroke-main" cx="0" cy="100" rx="48" ry="38" fill="#455a64"/>
+      <g id="gozler" data-pivot="0,94">
+        <path class="rocco-stroke-main" d="M -34,82 L -10,86 L -12,108 L -36,104 Z" fill="#212121"/>
+        <ellipse class="rocco-stroke-thin" cx="23" cy="94" rx="10" ry="10" fill="#fff"><animate attributeName="ry" values="10;10;1;10;10" keyTimes="0;0.45;0.48;0.51;1" dur="3.2s" repeatCount="indefinite"/></ellipse>
+        <ellipse cx="23" cy="94" rx="3" ry="6" fill="#111"/>
+      </g>
+      <!-- Donme noktasi (bas): 0,140 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 140 -3; 0 140 3; 0 140 -3"
+        dur="2.2s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 140 0; 0 140 -7,-11; 0 140 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 140 0; 0 140 12,16"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+
+  </g>
+</svg>

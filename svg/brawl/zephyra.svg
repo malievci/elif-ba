@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" width="320" height="380" data-character="zephyra">
+  <!-- Zephyra: Ruzgar / Cevik -->
+  <style>
+    .zephyra-stroke-main { stroke: #111; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+    .zephyra-stroke-thick { stroke: #111; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+    .zephyra-stroke-thin { stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  </style>
+
+  <!-- Durum tetikleyicileri: bekleme (otomatik), zafer (begin="zafer.begin"), uzuntu (begin="uzuntu.begin") -->
+  <g id="karakter-kok" transform="translate(160, 0)">
+    <animateTransform id="bekleme" attributeName="transform" type="translate"
+      values="160,0; 160,-5; 160,0; 160,-3; 160,0"
+      dur="2.6s" repeatCount="indefinite" additive="replace"/>
+    <animateTransform id="zafer" attributeName="transform" type="translate"
+      values="160,0; 160,-38; 160,0; 160,-18; 160,0"
+      dur="0.85s" begin="indefinite" fill="freeze" additive="replace"/>
+    <animateTransform id="uzuntu" attributeName="transform" type="translate"
+      values="160,0; 148,10; 172,12; 154,16; 160,18"
+      dur="0.75s" begin="indefinite" fill="freeze" additive="replace"/>
+
+    <g id="bacaklar" data-pivot="0,248">
+      <rect class="zephyra-stroke-main" x="-26" y="248" width="20" height="54" rx="4" fill="#312e81"/>
+      <rect class="zephyra-stroke-main" x="6" y="248" width="20" height="54" rx="4" fill="#312e81"/>
+      <path class="zephyra-stroke-main" d="M -32,300 L -4,300 L -2,352 L -34,352 Z" fill="#38bdf8"/>
+      <path class="zephyra-stroke-main" d="M 4,300 L 32,300 L 34,352 L 2,352 Z" fill="#38bdf8"/>
+    </g>
+    <g id="govde" data-pivot="0,150">
+      <path class="zephyra-stroke-main" d="M -32,150 L -40,248 L 40,248 L 32,150 Z" fill="#6366f1"/>
+      <polygon points="0,172 16,204 0,224 -16,204" fill="#38bdf8"/>
+      <!-- Donme noktasi (govde): 0,248 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 248 -1.5; 0 248 1.5; 0 248 -1.5"
+        dur="2.4s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 248 0; 0 248 -4,4; 0 248 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 248 0; 0 248 7,9"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sol-kol" data-pivot="-32,162">
+      <path class="zephyra-stroke-main" d="M -32,162 L -64,196 L -50,210 L -24,178 Z" fill="#a5b4fc"/>
+      <!-- Donme noktasi (sol-kol): -32,162 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="-32 162 0; -32 162 -5; -32 162 0"
+        dur="2.4s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-32 162 0; -32 162 -35,-58; -32 162 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-32 162 0; -32 162 14,18"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sag-kol" data-pivot="32,162">
+      <g id="silah" data-pivot="56,162">
+        <polygon class="zephyra-stroke-main" points="56,162 98,118 86,168" fill="#38bdf8"/>
+      </g>
+      <!-- Donme noktasi (sag-kol): 32,162 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="32 162 0; 32 162 5; 32 162 0"
+        dur="2.4s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="32 162 0; 32 162 -42,-68; 32 162 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="32 162 0; 32 162 14,18"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="bas" data-pivot="0,142">
+      <circle class="zephyra-stroke-main" cx="0" cy="105" r="40" fill="#fde68a"/>
+      <path class="zephyra-stroke-main" d="M -42,96 C -42,46 42,46 42,96 Z" fill="#38bdf8"/>
+      <g id="gozler" data-pivot="0,104">
+        <ellipse class="zephyra-stroke-thin" cx="-15" cy="104" rx="9" ry="10" fill="#fff"><animate attributeName="ry" values="10;10;1;10;10" keyTimes="0;0.45;0.48;0.51;1" dur="3.2s" repeatCount="indefinite"/></ellipse>
+        <circle cx="-15" cy="104" r="4.5" fill="#1e1b4b"/>
+        <ellipse class="zephyra-stroke-thin" cx="15" cy="104" rx="9" ry="10" fill="#fff"><animate attributeName="ry" values="10;10;1;10;10" keyTimes="0;0.45;0.48;0.51;1" dur="3.2s" repeatCount="indefinite"/></ellipse>
+        <circle cx="15" cy="104" r="4.5" fill="#1e1b4b"/>
+      </g>
+      <!-- Donme noktasi (bas): 0,142 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 142 -2; 0 142 2; 0 142 -2"
+        dur="2.4s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 142 0; 0 142 -6,-10; 0 142 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 142 0; 0 142 11,15"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+
+  </g>
+</svg>

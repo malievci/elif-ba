@@ -43,6 +43,16 @@ const HERO_ART = {
   'ar-meowi': { kind: 'arena', id: 'meowi' },
   'ar-magma': { kind: 'arena', id: 'magma', cz: 0.5 }, 'ar-frost': { kind: 'arena', id: 'frost', cz: 0.45 }, 'ar-cyber': { kind: 'arena', id: 'cyber', cz: 0.45 },
   'ar-echo': { kind: 'arena', id: 'echo', cz: 0.5 },
+  // Canlandırılabilir parçalı çizimler (svg/brawl → js/arena-anim.js)
+  'ar-beats': { kind: 'arena', id: 'beats', src: 'anim', cz: 0.5 },
+  'ar-bramble': { kind: 'arena', id: 'bramble', src: 'anim', cz: 0.5 },
+  'ar-flora': { kind: 'arena', id: 'flora', src: 'anim', cz: 0.5 },
+  'ar-kaboom': { kind: 'arena', id: 'kaboom', src: 'anim', cz: 0.5 },
+  'ar-rocco': { kind: 'arena', id: 'rocco', src: 'anim', cz: 0.5 },
+  'ar-sable': { kind: 'arena', id: 'sable', src: 'anim', cz: 0.5 },
+  'ar-sparkie': { kind: 'arena', id: 'sparkie', src: 'anim', cz: 0.5 },
+  'ar-vex': { kind: 'arena', id: 'vex', src: 'anim', cz: 0.5 },
+  'ar-zefir': { kind: 'arena', id: 'zephyra', src: 'anim', cz: 0.5 },
   'bd-penguin': { kind: 'bird', body: '#343a40', belly: '#ffffff', beak: '#fd7e14', crest: 'none', gear: 'viking', prop: 'axe', wingC: '#212529' },
   'bd-toucan': { kind: 'bird', body: '#212529', belly: '#ffe066', beak: '#ff922b', crest: 'tuft', gear: 'bandana', prop: 'spear', bigBeak: true },
   // Yeni savaşçılar
@@ -496,13 +506,15 @@ function robotSVG(a, crop = false) {
 /* ---------- Arena Kahramanları: hazır SVG çizimleri (js/arena.js) ----------
    Her çizimin sınırları tarayıcıda bir kez ölçülür; kart için tüm boy, rozet için baş ve omuzlar kadrajlanır. */
 const arenaBox = {};
-function arenaBounds(id) {
+// src: 'anim' → js/arena-anim.js (svg/brawl), yoksa js/arena.js
+const arenaSrc = a => (a.src === 'anim' ? ANIM_ART : ARENA_ART)[a.id] || '';
+function arenaBounds(id, art) {
   if (arenaBox[id]) return arenaBox[id];
   let b = { x: -110, y: -170, width: 220, height: 320 };
   try {
     const ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg');
     sv.setAttribute('style', 'position:absolute;width:0;height:0;visibility:hidden');
-    sv.innerHTML = `<g>${ARENA_ART[id]}</g>`;
+    sv.innerHTML = `<g>${art}</g>`;
     document.body.appendChild(sv);
     const r = sv.firstChild.getBBox();
     if (r.width > 0) b = { x: r.x, y: r.y, width: r.width, height: r.height };
@@ -511,7 +523,7 @@ function arenaBounds(id) {
   return (arenaBox[id] = b);
 }
 function arenaSVG(a, crop = false) {
-  const b = arenaBounds(a.id), P = 7, cx = b.x + b.width / 2;
+  const art = arenaSrc(a), b = arenaBounds((a.src || '') + a.id, art), P = 7, cx = b.x + b.width / 2;
   const top = b.y - P, bottom = b.y + b.height + P;
   let vb;
   if (crop) {
@@ -523,5 +535,5 @@ function arenaSVG(a, crop = false) {
     vb = [cx - W / 2, bottom + 20 - H, W, H];
   }
   const shadow = `<ellipse cx="${cx}" cy="${b.y + b.height + 6}" rx="${b.width * 0.42}" ry="11" fill="rgba(0,0,0,.25)"/>`;
-  return `<svg class="hero-art" viewBox="${vb.map(v => v.toFixed(1)).join(' ')}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${shadow}<g class="ha-body" style="transform-origin:${cx.toFixed(1)}px ${(b.y + b.height).toFixed(1)}px">${ARENA_ART[a.id] || ''}</g></svg>`;
+  return `<svg class="hero-art" viewBox="${vb.map(v => v.toFixed(1)).join(' ')}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${shadow}<g class="ha-body" style="transform-origin:${cx.toFixed(1)}px ${(b.y + b.height).toFixed(1)}px">${art}</g></svg>`;
 }

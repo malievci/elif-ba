@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" width="320" height="380" data-character="kaboom">
+  <!-- Kaboom: Tank / Yikim -->
+  <style>
+    .kaboom-stroke-main { stroke: #111; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+    .kaboom-stroke-thick { stroke: #111; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+    .kaboom-stroke-thin { stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  </style>
+
+  <!-- Durum tetikleyicileri: bekleme (otomatik), zafer (begin="zafer.begin"), uzuntu (begin="uzuntu.begin") -->
+  <g id="karakter-kok" transform="translate(160, 0)">
+    <animateTransform id="bekleme" attributeName="transform" type="translate"
+      values="160,0; 160,-5; 160,0; 160,-3; 160,0"
+      dur="2.6s" repeatCount="indefinite" additive="replace"/>
+    <animateTransform id="zafer" attributeName="transform" type="translate"
+      values="160,0; 160,-38; 160,0; 160,-18; 160,0"
+      dur="0.85s" begin="indefinite" fill="freeze" additive="replace"/>
+    <animateTransform id="uzuntu" attributeName="transform" type="translate"
+      values="160,0; 148,10; 172,12; 154,16; 160,18"
+      dur="0.75s" begin="indefinite" fill="freeze" additive="replace"/>
+
+    <g id="bacaklar" data-pivot="0,255">
+      <rect class="kaboom-stroke-main" x="-28" y="255" width="18" height="44" fill="#78909c"/>
+      <rect class="kaboom-stroke-main" x="10" y="255" width="18" height="44" fill="#78909c"/>
+      <rect class="kaboom-stroke-main" x="-54" y="298" width="108" height="54" rx="10" fill="#37474f"/>
+    </g>
+    <g id="govde" data-pivot="0,175">
+      <path class="kaboom-stroke-main" d="M -45,175 L -55,256 L 55,256 L 45,175 Z" fill="#ff9800"/>
+      <rect class="kaboom-stroke-thin" x="-32" y="190" width="64" height="50" rx="6" fill="#e65100"/>
+      <!-- Donme noktasi (govde): 0,256 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 256 -1; 0 256 1; 0 256 -1"
+        dur="2.5s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 256 0; 0 256 -3,3; 0 256 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 256 0; 0 256 6,8"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sol-kol" data-pivot="45,180">
+      <circle class="kaboom-stroke-main" cx="68" cy="232" r="14" fill="#ff9800"/>
+      <!-- Donme noktasi (sol-kol): 45,180 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="45 180 0; 45 180 4; 45 180 0"
+        dur="2.5s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="45 180 0; 45 180 -35,-55; 45 180 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="45 180 0; 45 180 16,20"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sag-kol" data-pivot="-45,180">
+      <g id="silah" data-pivot="-96,136">
+        <circle class="kaboom-stroke-thick" cx="-96" cy="136" r="30" fill="#263238"/>
+      </g>
+      <!-- Donme noktasi (sag-kol): -45,180 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="-45 180 0; -45 180 -4; -45 180 0"
+        dur="2.5s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-45 180 0; -45 180 -42,-65; -45 180 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-45 180 0; -45 180 14,18"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="bas" data-pivot="0,162">
+      <path class="kaboom-stroke-main" d="M -44,120 C -44,66 44,66 44,120 Z" fill="#ffb300"/>
+      <rect class="kaboom-stroke-main" x="-35" y="130" width="70" height="30" rx="5" fill="#78909c"/>
+      <g id="gozler" data-pivot="0,145">
+        <ellipse class="kaboom-stroke-thin" cx="-18" cy="145" rx="10" ry="8" fill="#00e5ff"/>
+        <ellipse class="kaboom-stroke-thin" cx="18" cy="145" rx="10" ry="8" fill="#00e5ff"/>
+      </g>
+      <!-- Donme noktasi (bas): 0,162 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 162 -1.5; 0 162 1.5; 0 162 -1.5"
+        dur="2.5s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 162 0; 0 162 -5,-8; 0 162 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 162 0; 0 162 10,14"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+
+  </g>
+</svg>

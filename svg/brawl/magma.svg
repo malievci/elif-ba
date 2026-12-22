@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" width="320" height="380" data-character="magma">
+  <!-- Magma: Tank / Lav Golemi -->
+  <style>
+    .magma-stroke-main { stroke: #111; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+    .magma-stroke-thick { stroke: #111; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+    .magma-stroke-thin { stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  </style>
+
+  <!-- Durum tetikleyicileri: bekleme (otomatik), zafer (begin="zafer.begin"), uzuntu (begin="uzuntu.begin") -->
+  <g id="karakter-kok" transform="translate(160, 0)">
+    <animateTransform id="bekleme" attributeName="transform" type="translate"
+      values="160,0; 160,-5; 160,0; 160,-3; 160,0"
+      dur="2.6s" repeatCount="indefinite" additive="replace"/>
+    <animateTransform id="zafer" attributeName="transform" type="translate"
+      values="160,0; 160,-38; 160,0; 160,-18; 160,0"
+      dur="0.85s" begin="indefinite" fill="freeze" additive="replace"/>
+    <animateTransform id="uzuntu" attributeName="transform" type="translate"
+      values="160,0; 148,10; 172,12; 154,16; 160,18"
+      dur="0.75s" begin="indefinite" fill="freeze" additive="replace"/>
+
+    <g id="bacaklar" data-pivot="0,250">
+      <rect class="magma-stroke-main" x="-44" y="250" width="32" height="62" rx="6" fill="#27272a"/>
+      <rect class="magma-stroke-main" x="12" y="250" width="32" height="62" rx="6" fill="#27272a"/>
+      <rect class="magma-stroke-main" x="-52" y="310" width="44" height="42" rx="5" fill="#3f3f46"/>
+      <rect class="magma-stroke-main" x="8" y="310" width="44" height="42" rx="5" fill="#3f3f46"/>
+    </g>
+    <g id="govde" data-pivot="0,155">
+      <polygon class="magma-stroke-main" points="-50,155 50,155 60,250 -60,250" fill="#3f3f46"/>
+      <polygon points="-18,180 18,180 10,220 -10,220" fill="#ff6b00"/>
+      <!-- Donme noktasi (govde): 0,250 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 250 -1; 0 250 1; 0 250 -1"
+        dur="2.7s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 250 0; 0 250 -3,3; 0 250 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 250 0; 0 250 6,8"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sol-kol" data-pivot="50,170">
+      <circle class="magma-stroke-main" cx="72" cy="235" r="18" fill="#ff6b00"/>
+      <!-- Donme noktasi (sol-kol): 50,170 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="50 170 0; 50 170 4; 50 170 0"
+        dur="2.7s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="50 170 0; 50 170 -35,-55; 50 170 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="50 170 0; 50 170 16,20"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sag-kol" data-pivot="-50,170">
+      <g id="silah" data-pivot="-82,170">
+        <rect class="magma-stroke-main" x="-88" y="140" width="16" height="120" rx="5" fill="#78350f"/>
+        <rect class="magma-stroke-thick" x="-112" y="95" width="64" height="46" rx="8" fill="#27272a"/>
+      </g>
+      <!-- Donme noktasi (sag-kol): -50,170 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="-50 170 0; -50 170 -4; -50 170 0"
+        dur="2.7s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-50 170 0; -50 170 -45,-75; -50 170 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-50 170 0; -50 170 14,18"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="bas" data-pivot="0,150">
+      <polygon class="magma-stroke-main" points="-42,80 42,80 48,150 -48,150" fill="#52525b"/>
+      <g id="gozler" data-pivot="0,115">
+        <polygon class="magma-stroke-thin" points="-30,108 -8,114 -22,128" fill="#fef08a"/>
+        <polygon class="magma-stroke-thin" points="30,108 8,114 22,128" fill="#fef08a"/>
+      </g>
+      <!-- Donme noktasi (bas): 0,150 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 150 -1.5; 0 150 1.5; 0 150 -1.5"
+        dur="2.7s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 150 0; 0 150 -6,-10; 0 150 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 150 0; 0 150 12,16"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+
+  </g>
+</svg>

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" width="320" height="380" data-character="bramble">
+  <!-- Bramble: Tank / Agir Siklet -->
+  <style>
+    .bramble-stroke-main { stroke: #111; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+    .bramble-stroke-thick { stroke: #111; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+    .bramble-stroke-thin { stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  </style>
+
+  <!-- Durum tetikleyicileri: bekleme (otomatik), zafer (begin="zafer.begin"), uzuntu (begin="uzuntu.begin") -->
+  <g id="karakter-kok" transform="translate(160, 0)">
+    <animateTransform id="bekleme" attributeName="transform" type="translate"
+      values="160,0; 160,-5; 160,0; 160,-3; 160,0"
+      dur="2.6s" repeatCount="indefinite" additive="replace"/>
+    <animateTransform id="zafer" attributeName="transform" type="translate"
+      values="160,0; 160,-38; 160,0; 160,-18; 160,0"
+      dur="0.85s" begin="indefinite" fill="freeze" additive="replace"/>
+    <animateTransform id="uzuntu" attributeName="transform" type="translate"
+      values="160,0; 148,10; 172,12; 154,16; 160,18"
+      dur="0.75s" begin="indefinite" fill="freeze" additive="replace"/>
+
+    <g id="bacaklar" data-pivot="0,250">
+      <rect class="bramble-stroke-main" x="-44" y="250" width="34" height="58" rx="5" fill="#1565c0"/>
+      <rect class="bramble-stroke-main" x="10" y="250" width="34" height="58" rx="5" fill="#1565c0"/>
+      <path class="bramble-stroke-main" d="M -54,306 L -14,306 L -10,352 L -58,352 Z" fill="#4e342e"/>
+      <path class="bramble-stroke-main" d="M 10,306 L 50,306 L 54,352 L 6,352 Z" fill="#4e342e"/>
+    </g>
+    <g id="govde" data-pivot="0,165">
+      <path class="bramble-stroke-thick" d="M -68,185 L -96,145 L -62,135 L -86,95 L -44,100 L -62,48 L -15,62 L -20,18 L 24,22 L 15,62 L 58,52 L 44,100 L 82,95 L 58,140 L 90,150 L 62,190 Z" fill="#6d381e"/>
+      <path class="bramble-stroke-main" d="M -46,165 L -56,254 L 56,254 L 46,165 Z" fill="#2979ff"/>
+      <rect x="-10" y="166" width="20" height="88" fill="#f57c00"/>
+      <!-- Donme noktasi (govde): 0,250 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 250 -1.5; 0 250 1.5; 0 250 -1.5"
+        dur="2.6s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 250 0; 0 250 -4,4; 0 250 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 250 0; 0 250 8,10"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sol-kol" data-pivot="44,175">
+      <path class="bramble-stroke-main" d="M 44,175 Q 74,195 74,235 L 50,244 Q 40,206 34,180 Z" fill="#6d381e"/>
+      <circle class="bramble-stroke-main" cx="66" cy="238" r="19" fill="#ff9100"/>
+      <!-- Donme noktasi (sol-kol): 44,175 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="44 175 0; 44 175 6; 44 175 0"
+        dur="2.6s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="44 175 0; 44 175 -35,-55; 44 175 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="44 175 0; 44 175 22,28"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sag-kol" data-pivot="-44,175">
+      <path class="bramble-stroke-main" d="M -44,175 Q -84,155 -88,118 L -66,118 Q -62,150 -34,178 Z" fill="#6d381e"/>
+      <g id="silah" data-pivot="-88,118">
+        <rect class="bramble-stroke-thick" x="-108" y="-12" width="42" height="132" rx="14" fill="#8d6e63" transform="rotate(-15 -88 118)"/>
+        <circle class="bramble-stroke-main" cx="-88" cy="118" r="17" fill="#ffb300"/>
+      </g>
+      <!-- Donme noktasi (sag-kol): -44,175 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="-44 175 0; -44 175 -5; -44 175 0"
+        dur="2.6s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-44 175 0; -44 175 -45,-75; -44 175 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-44 175 0; -44 175 18,24"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="bas" data-pivot="0,155">
+      <ellipse class="bramble-stroke-main" cx="0" cy="118" rx="54" ry="46" fill="#d7ccc8"/>
+      <rect class="bramble-stroke-main" x="-44" y="60" width="88" height="22" rx="6" fill="#ff9800"/>
+      <g id="gozler" data-pivot="0,100">
+        <ellipse class="bramble-stroke-thin" cx="-24" cy="100" rx="10" ry="10" fill="#fff"><animate attributeName="ry" values="10;10;1;10;10" keyTimes="0;0.45;0.48;0.51;1" dur="3.2s" repeatCount="indefinite"/></ellipse>
+        <circle cx="-22" cy="100" r="5" fill="#111"/>
+        <ellipse class="bramble-stroke-thin" cx="24" cy="100" rx="10" ry="10" fill="#fff"><animate attributeName="ry" values="10;10;1;10;10" keyTimes="0;0.45;0.48;0.51;1" dur="3.2s" repeatCount="indefinite"/></ellipse>
+        <circle cx="22" cy="100" r="5" fill="#111"/>
+      </g>
+      <!-- Donme noktasi (bas): 0,155 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 155 -2; 0 155 2; 0 155 -2"
+        dur="2.6s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 155 0; 0 155 -8,-12; 0 155 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 155 0; 0 155 14,18"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+
+  </g>
+</svg>

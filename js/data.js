@@ -336,6 +336,16 @@ const HEROES = [
   { e: 'ar-frost', g: 'arena', n: 'Frost', t: 'Kontrol / Buz', r: 'epic', p: 95, c: ['#7dd3fc', '#0369a1'], s: [7, 8, 9] },
   { e: 'ar-echo', g: 'arena', n: 'Echo', t: 'Destek / Kalkan', r: 'epic', p: 100, c: ['#c084fc', '#4c1d95'], s: [6, 8, 10] },
   { e: 'ar-magma', g: 'arena', n: 'Magma', t: 'Ağır Siklet / Tank', r: 'legend', p: 220, c: ['#ff922b', '#7f1d1d'], s: [10, 6, 8] },
+  // svg/brawl (parçalı, canlandırılabilir çizimler)
+  { e: 'ar-flora', g: 'arena', n: 'Flora', t: 'Destek / Şifacı', r: 'rare', p: 45, c: ['#8ce99a', '#2b8a3e'], s: [5, 7, 10] },
+  { e: 'ar-sparkie', g: 'arena', n: 'Sparkie', t: 'Hasarcı / Elektrik', r: 'rare', p: 45, c: ['#fff176', '#0e7490'], s: [8, 8, 7] },
+  { e: 'ar-beats', g: 'arena', n: 'Beats', t: 'Destek / DJ', r: 'rare', p: 50, c: ['#ff8cc6', '#3b1d6e'], s: [6, 8, 9] },
+  { e: 'ar-sable', g: 'arena', n: 'Sable', t: 'Keskin Nişancı', r: 'epic', p: 90, c: ['#fdba74', '#9a3412'], s: [8, 7, 9] },
+  { e: 'ar-rocco', g: 'arena', n: 'Rocco', t: 'Suikastçı / Kanca', r: 'epic', p: 95, c: ['#94a3b8', '#1e293b'], s: [8, 10, 7] },
+  { e: 'ar-bramble', g: 'arena', n: 'Bramble', t: 'Tank / Ağır Siklet', r: 'epic', p: 100, c: ['#7fb2ff', '#5b3a1e'], s: [10, 5, 7] },
+  { e: 'ar-zefir', g: 'arena', n: 'Zefir', t: 'Rüzgâr / Çevik', r: 'epic', p: 105, c: ['#7dd3fc', '#4338ca'], s: [7, 10, 8] },
+  { e: 'ar-kaboom', g: 'arena', n: 'Kaboom', t: 'Tank / Yıkım', r: 'legend', p: 210, c: ['#ffc078', '#c2410c'], s: [10, 6, 8] },
+  { e: 'ar-vex', g: 'arena', n: 'Vex', t: 'Suikastçı / Gölge', r: 'legend', p: 230, c: ['#b197fc', '#2e1065'], s: [9, 10, 9] },
   { e: 'ar-nox', g: 'arena', n: 'Nox', t: 'Hasar Verici', r: 'legend', p: 210, c: ['#d0bfff', '#54249c'], s: [10, 8, 9] },
   { e: 'ar-vexa', g: 'arena', n: 'Vexa', t: 'Suikastçı', r: 'legend', p: 230, c: ['#b197fc', '#2b1a5c'], s: [9, 10, 9] }
 ];

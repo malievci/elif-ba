@@ -91,21 +91,24 @@ Galata Kulesi, Kız Kulesi, Rumeli Hisarı, vapurlar, martılar, gün batımı v
 - 🌈 **100 çıkartma**, 10 temalı albüm sayfası; bir sayfayı tamamlamak +25 altın
 - 🏅 Rozetler (aşama bitirme, 8 ve 28 harf ustası, 100 çıkartma, yıldız, günlük seri, yazma…)
 - 🔥 Günlük çalışma serisi
-- ⚔️ **Kahraman Arenası:** beş seri, 59 kahraman, hepsi özgün SVG'ler (Sıradan, Nadir, Epik, Efsanevi; GÜÇ puanı ve güç/hız/zekâ değerleri):
+- ⚔️ **Kahraman Arenası:** beş seri, 68 kahraman, hepsi özgün SVG'ler (Sıradan, Nadir, Epik, Efsanevi; GÜÇ puanı ve güç/hız/zekâ değerleri):
   - **Savaşçılar** – 18 çizgi film savaşçısı (Korsan Kerem, Viking Vural, Samuray Sena, Uzay Umut dahil)
   - **Element Ninjaları** – Kor (ateş), Ayaz (buz), Yıldırım, Kaya (toprak), Derya (su), Poyraz (rüzgâr), Nur (ışık), Gece (gölge)
   - **Savaşçı Kuşlar** – Güvercin Galip, Serçe Sinan, Papağan Paşa, Tavuk Tülin, Baykuş Bilge, Flamingo Feride, Martı Kaptan, Penguen Polat, Tukan Tayfun, Horoz Han
   - **Robot Savaşçılar** – Çelik Bot, Vida, Pilot Pelin, Matkap, Lazer Leyla, Mıknatıs Mert, Tank Tolga, Kaptan Mekanik, Titan.
     Robotlar parçalardan kurulur: kafa (kutu, yuvarlak, kubbe, ekran, çocuk pilotlu cam kokpit), göz, anten, bacak/palet/jet ve kol silahı (kıskaç, top, matkap, testere, çekiç, mıknatıs, roketatar).
-  - **Arena Kahramanları** – Spiko, Fixie, Rico, Meowi, Boltex, Zephyra, Turbo, Korvex, Nox, Vexa, Cyber, Frost, Echo, Magma
+  - **Arena Kahramanları** – Spiko, Fixie, Rico, Meowi, Boltex, Zephyra, Turbo, Korvex, Nox, Vexa, Cyber, Frost, Echo, Magma,
+    Flora, Sparkie, Beats, Sable, Rocco, Bramble, Zefir, Kaboom, Vex
     (tank, hasar verici, suikastçı, destek, keskin nişancı, kontrol). Çizimler `svg/orijinal_arena_karakterleri.svg` ve `svg/gemini-svg.svg`
     dosyalarından gelir; SVG'ler değişirse `python tools/import_arena.py` ile `js/arena.js` yeniden üretilir.
 - 🎬 **Canlı kahramanlar:** tüm kahramanlar parça parça canlandırılır (baş, gözler, kol ve silah, pelerin, anten).
   Ana sayfada, oluşturucuda ve seçili kartta hafifçe nefes alır, göz kırpar, silahını sallar.
   Derste seçili kahraman soru başlığında durur: **doğru cevapta zıplayıp silahını kaldırır, yanlışta başını düşürüp sarsılır.**
   Arena çizimlerinin parçaları `tools/import_arena.py` içindeki `PARTS` tablosunda işaretlidir.
-  Animasyonlu SVG dosyaları için: her karakter ayrı dosya, parçalar adlandırılmış gruplar (`bas`, `sag-kol`, `silah`, `gozler`…),
-  animasyon SMIL ile; dış resim, web fontu ve filtre kullanılmaz.
+  Parçalı SVG'ler `svg/brawl/` dizinindedir: her karakter ayrı dosya, parçalar `bas`, `gozler`, `sol-kol`, `sag-kol`, `silah` adlı
+  gruplar ve `data-pivot="x,y"` dönme noktalarıyla. `python tools/import_animated.py` bunları `js/arena-anim.js`'e aktarır;
+  dosyalardaki SMIL animasyonları atılır, hareketi uygulamanın kendi sistemi verir. Yeni karakter için `js/data.js` ve
+  `js/heroart.js` (`HERO_ART`, `src: 'anim'`) dosyalarına birer satır eklenir.
 - 🎨 **Kahramanını Yap:** önce **kahraman mı robot mu** seç.
   - Kahraman: ten, saç rengi ve modeli (kısa, diken diken, uzun, kıvırcık, topuz, kel), göz rengi, yüz ifadesi, 17 başlık, yüz aksesuarları (gözlük, güneş gözlüğü, göz bandı, bıyık, sakal, savaş boyası), kıyafet/süs/ayakkabı rengi, 21 silah, pelerin.
   - Robot: gövde ve ışık rengi, kafa, göz, anten, taç, bacak tipi, kol silahı.
@@ -187,6 +190,7 @@ elif/
 │   ├── creator.js           # Kahramanını Yap + aksesuar mağazası
 │   ├── learn.js             # Seviye yoklaması + veli gelişim raporu
 │   ├── arena.js             # Arena Kahramanları çizimleri (tools/import_arena.py üretir)
+│   ├── arena-anim.js        # Parçalı kahraman çizimleri (tools/import_animated.py üretir)
 │   ├── sniper.js            # Keskin Nişancı (2D canvas)
 │   └── dragon.js            # 3D ejderha oyunu, ahır ve düello (ES modülü)
 ├── vendor/three/            # Three.js r160 (MIT)

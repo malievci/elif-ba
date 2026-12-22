@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" width="320" height="380" data-character="beats">
+  <!-- Beats: Destek / DJ -->
+  <style>
+    .beats-stroke-main { stroke: #111; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+    .beats-stroke-thick { stroke: #111; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+    .beats-stroke-thin { stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  </style>
+
+  <!-- Durum tetikleyicileri: bekleme (otomatik), zafer (begin="zafer.begin"), uzuntu (begin="uzuntu.begin") -->
+  <g id="karakter-kok" transform="translate(160, 0)">
+    <animateTransform id="bekleme" attributeName="transform" type="translate"
+      values="160,0; 160,-5; 160,0; 160,-3; 160,0"
+      dur="2.6s" repeatCount="indefinite" additive="replace"/>
+    <animateTransform id="zafer" attributeName="transform" type="translate"
+      values="160,0; 160,-38; 160,0; 160,-18; 160,0"
+      dur="0.85s" begin="indefinite" fill="freeze" additive="replace"/>
+    <animateTransform id="uzuntu" attributeName="transform" type="translate"
+      values="160,0; 148,10; 172,12; 154,16; 160,18"
+      dur="0.75s" begin="indefinite" fill="freeze" additive="replace"/>
+
+    <g id="bacaklar" data-pivot="0,246">
+      <rect class="beats-stroke-main" x="-26" y="246" width="20" height="54" rx="3" fill="#283593"/>
+      <rect class="beats-stroke-main" x="6" y="246" width="20" height="54" rx="3" fill="#283593"/>
+      <path class="beats-stroke-main" d="M -32,298 L -4,298 L -2,352 L -34,352 Z" fill="#00e5ff"/>
+      <path class="beats-stroke-main" d="M 4,298 L 32,298 L 34,352 L 2,352 Z" fill="#00e5ff"/>
+    </g>
+    <g id="govde" data-pivot="0,146">
+      <path class="beats-stroke-main" d="M -28,146 L -35,246 L 35,246 L 28,146 Z" fill="#212121"/>
+      <path class="beats-stroke-thin" d="M -28,146 L -15,246 L 15,246 L 28,146 Z" fill="#ff007f"/>
+      <!-- Donme noktasi (govde): 0,246 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 246 -2.5; 0 246 2.5; 0 246 -2.5"
+        dur="2.0s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 246 0; 0 246 -5,5; 0 246 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 246 0; 0 246 7,9"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sol-kol" data-pivot="-30,152">
+      <path class="beats-stroke-main" d="M -30,152 Q -58,142 -65,118 L -50,113 Q -44,132 -22,149 Z" fill="#8d6e63"/>
+      <!-- Donme noktasi (sol-kol): -30,152 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="-30 152 0; -30 152 -8; -30 152 0"
+        dur="2.0s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-30 152 0; -30 152 -45,-75; -30 152 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-30 152 0; -30 152 16,22"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sag-kol" data-pivot="30,152">
+      <g id="silah" data-pivot="42,152">
+        <rect class="beats-stroke-main" x="28" y="140" width="44" height="50" rx="6" fill="#37474f"/>
+        <circle class="beats-stroke-thin" cx="42" cy="157" r="9" fill="#00e5ff"/>
+      </g>
+      <!-- Donme noktasi (sag-kol): 30,152 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="30 152 0; 30 152 5; 30 152 0"
+        dur="2.0s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="30 152 0; 30 152 -35,-55; 30 152 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="30 152 0; 30 152 14,18"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="bas" data-pivot="0,126">
+      <ellipse class="beats-stroke-main" cx="0" cy="96" rx="38" ry="32" fill="#8d6e63"/>
+      <path class="beats-stroke-main" d="M -44,76 Q 0,46 44,76" fill="none" stroke="#00e5ff" stroke-width="9"/>
+      <g id="gozler" data-pivot="0,90">
+        <rect class="beats-stroke-thin" x="-26" y="84" width="52" height="16" rx="4" fill="#111"/>
+        <rect x="-22" y="87" width="18" height="10" fill="#00e5ff" rx="2"/>
+        <rect x="4" y="87" width="18" height="10" fill="#ff007f" rx="2"/>
+      </g>
+      <!-- Donme noktasi (bas): 0,126 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 126 -3; 0 126 3; 0 126 -3"
+        dur="2.0s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 126 0; 0 126 -8,-12; 0 126 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 126 0; 0 126 12,16"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+
+  </g>
+</svg>

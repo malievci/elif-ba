@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" width="320" height="380" data-character="sable">
+  <!-- Sable: Keskin Nisanci -->
+  <style>
+    .sable-stroke-main { stroke: #111; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+    .sable-stroke-thick { stroke: #111; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+    .sable-stroke-thin { stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  </style>
+
+  <!-- Durum tetikleyicileri: bekleme (otomatik), zafer (begin="zafer.begin"), uzuntu (begin="uzuntu.begin") -->
+  <g id="karakter-kok" transform="translate(160, 0)">
+    <animateTransform id="bekleme" attributeName="transform" type="translate"
+      values="160,0; 160,-5; 160,0; 160,-3; 160,0"
+      dur="2.6s" repeatCount="indefinite" additive="replace"/>
+    <animateTransform id="zafer" attributeName="transform" type="translate"
+      values="160,0; 160,-38; 160,0; 160,-18; 160,0"
+      dur="0.85s" begin="indefinite" fill="freeze" additive="replace"/>
+    <animateTransform id="uzuntu" attributeName="transform" type="translate"
+      values="160,0; 148,10; 172,12; 154,16; 160,18"
+      dur="0.75s" begin="indefinite" fill="freeze" additive="replace"/>
+
+    <g id="bacaklar" data-pivot="0,245">
+      <rect class="sable-stroke-main" x="-26" y="245" width="20" height="54" rx="3" fill="#8d6e63"/>
+      <rect class="sable-stroke-main" x="6" y="245" width="20" height="54" rx="3" fill="#8d6e63"/>
+      <path class="sable-stroke-main" d="M -32,298 L -4,298 L -2,352 L -34,352 Z" fill="#3e2723"/>
+      <path class="sable-stroke-main" d="M 4,298 L 32,298 L 34,352 L 2,352 Z" fill="#3e2723"/>
+    </g>
+    <g id="govde" data-pivot="0,150">
+      <path class="sable-stroke-main" d="M -28,150 L -35,246 L 35,246 L 28,150 Z" fill="#d84315"/>
+      <path class="sable-stroke-main" d="M -30,120 Q 0,140 30,120 L 42,155 L -42,155 Z" fill="#00838f"/>
+      <!-- Donme noktasi (govde): 0,246 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 246 -1.5; 0 246 1.5; 0 246 -1.5"
+        dur="2.5s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 246 0; 0 246 -3,3; 0 246 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 246 0; 0 246 6,9"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sol-kol" data-pivot="-28,165">
+      <path class="sable-stroke-main" d="M -28,165 Q -54,170 -58,200 L -42,210 Q -38,185 -15,175 Z" fill="#f5b041"/>
+      <!-- Donme noktasi (sol-kol): -28,165 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="-28 165 0; -28 165 -5; -28 165 0"
+        dur="2.5s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-28 165 0; -28 165 -30,-48; -28 165 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-28 165 0; -28 165 12,16"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sag-kol" data-pivot="28,165">
+      <g id="silah" data-pivot="28,175">
+        <rect class="sable-stroke-main" x="22" y="162" width="72" height="18" rx="4" fill="#b5832a" transform="rotate(-18 28 175)"/>
+      </g>
+      <!-- Donme noktasi (sag-kol): 28,165 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="28 165 0; 28 165 4; 28 165 0"
+        dur="2.5s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="28 165 0; 28 165 -35,-55; 28 165 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="28 165 0; 28 165 12,16"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="bas" data-pivot="0,122">
+      <polygon class="sable-stroke-main" points="-22,56 -55,6 -10,41" fill="#e59866"/>
+      <polygon class="sable-stroke-main" points="22,56 55,6 10,41" fill="#e59866"/>
+      <ellipse class="sable-stroke-main" cx="0" cy="92" rx="40" ry="32" fill="#f5b041"/>
+      <g id="gozler" data-pivot="0,94">
+        <ellipse class="sable-stroke-thin" cx="-16" cy="94" rx="9" ry="10" fill="#fff"><animate attributeName="ry" values="10;10;1;10;10" keyTimes="0;0.45;0.48;0.51;1" dur="3.2s" repeatCount="indefinite"/></ellipse>
+        <circle cx="-14" cy="94" r="5" fill="#6d4c41"/>
+        <ellipse class="sable-stroke-thin" cx="16" cy="94" rx="9" ry="10" fill="#fff"><animate attributeName="ry" values="10;10;1;10;10" keyTimes="0;0.45;0.48;0.51;1" dur="3.2s" repeatCount="indefinite"/></ellipse>
+        <circle cx="14" cy="94" r="5" fill="#6d4c41"/>
+      </g>
+      <!-- Donme noktasi (bas): 0,122 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 122 -2.5; 0 122 2.5; 0 122 -2.5"
+        dur="2.5s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 122 0; 0 122 -6,-10; 0 122 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 122 0; 0 122 10,14"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+
+  </g>
+</svg>

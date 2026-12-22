@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" width="320" height="380" data-character="vex">
+  <!-- Vex: Suikastci / Golge -->
+  <style>
+    .vex-stroke-main { stroke: #111; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+    .vex-stroke-thick { stroke: #111; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+    .vex-stroke-thin { stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  </style>
+
+  <!-- Durum tetikleyicileri: bekleme (otomatik), zafer (begin="zafer.begin"), uzuntu (begin="uzuntu.begin") -->
+  <g id="karakter-kok" transform="translate(160, 0)">
+    <animateTransform id="bekleme" attributeName="transform" type="translate"
+      values="160,0; 160,-5; 160,0; 160,-3; 160,0"
+      dur="2.6s" repeatCount="indefinite" additive="replace"/>
+    <animateTransform id="zafer" attributeName="transform" type="translate"
+      values="160,0; 160,-38; 160,0; 160,-18; 160,0"
+      dur="0.85s" begin="indefinite" fill="freeze" additive="replace"/>
+    <animateTransform id="uzuntu" attributeName="transform" type="translate"
+      values="160,0; 148,10; 172,12; 154,16; 160,18"
+      dur="0.75s" begin="indefinite" fill="freeze" additive="replace"/>
+
+    <g id="bacaklar" data-pivot="0,246">
+      <rect class="vex-stroke-main" x="-26" y="246" width="20" height="54" rx="3" fill="#120024"/>
+      <rect class="vex-stroke-main" x="6" y="246" width="20" height="54" rx="3" fill="#120024"/>
+      <path class="vex-stroke-main" d="M -30,298 L -4,298 L -2,352 L -32,352 Z" fill="#4a148c"/>
+      <path class="vex-stroke-main" d="M 4,298 L 30,298 L 32,352 L 2,352 Z" fill="#4a148c"/>
+    </g>
+    <g id="govde" data-pivot="0,146">
+      <path class="vex-stroke-main" d="M -30,146 Q -80,126 -85,166 Q -65,186 -55,216 Q -40,176 -20,171" fill="#4a148c"/>
+      <path class="vex-stroke-main" d="M 30,146 Q 80,126 85,166 Q 65,186 55,216 Q 40,176 20,171" fill="#4a148c"/>
+      <path class="vex-stroke-main" d="M -30,146 L -35,246 L 35,246 L 30,146 Z" fill="#311b92"/>
+      <!-- Donme noktasi (govde): 0,246 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 246 -2; 0 246 2; 0 246 -2"
+        dur="2.1s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 246 0; 0 246 -4,4; 0 246 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 246 0; 0 246 8,11"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sol-kol" data-pivot="-30,156">
+      <g id="silah" data-pivot="-58,200">
+        <polygon class="vex-stroke-thin" points="-58,200 -72,228 -52,210" fill="#e040fb"/>
+      </g>
+      <!-- Donme noktasi (sol-kol): -30,156 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="-30 156 0; -30 156 -6; -30 156 0"
+        dur="2.1s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-30 156 0; -30 156 -38,-60; -30 156 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-30 156 0; -30 156 14,20"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sag-kol" data-pivot="30,156">
+      <g id="silah" data-pivot="58,200">
+        <polygon class="vex-stroke-thin" points="58,200 72,228 52,210" fill="#e040fb"/>
+      </g>
+      <!-- Donme noktasi (sag-kol): 30,156 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="30 156 0; 30 156 6; 30 156 0"
+        dur="2.1s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="30 156 0; 30 156 -38,-60; 30 156 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="30 156 0; 30 156 14,20"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="bas" data-pivot="0,142">
+      <path class="vex-stroke-main" d="M -40,116 C -45,62 45,62 40,116 C 35,146 -35,146 -40,116 Z" fill="#6a1b9a"/>
+      <g id="gozler" data-pivot="0,96">
+        <polygon points="-22,88 -8,91 -16,101" fill="#e040fb"/>
+        <polygon points="22,88 8,91 16,101" fill="#e040fb"/>
+      </g>
+      <!-- Donme noktasi (bas): 0,142 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 142 -3; 0 142 3; 0 142 -3"
+        dur="2.1s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 142 0; 0 142 -8,-12; 0 142 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 142 0; 0 142 12,16"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+
+  </g>
+</svg>

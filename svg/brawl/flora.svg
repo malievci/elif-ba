@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" width="320" height="380" data-character="flora">
+  <!-- Flora: Destek / Sifaci -->
+  <style>
+    .flora-stroke-main { stroke: #111; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+    .flora-stroke-thick { stroke: #111; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+    .flora-stroke-thin { stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  </style>
+
+  <!-- Durum tetikleyicileri: bekleme (otomatik), zafer (begin="zafer.begin"), uzuntu (begin="uzuntu.begin") -->
+  <g id="karakter-kok" transform="translate(160, 0)">
+    <animateTransform id="bekleme" attributeName="transform" type="translate"
+      values="160,0; 160,-5; 160,0; 160,-3; 160,0"
+      dur="2.6s" repeatCount="indefinite" additive="replace"/>
+    <animateTransform id="zafer" attributeName="transform" type="translate"
+      values="160,0; 160,-38; 160,0; 160,-18; 160,0"
+      dur="0.85s" begin="indefinite" fill="freeze" additive="replace"/>
+    <animateTransform id="uzuntu" attributeName="transform" type="translate"
+      values="160,0; 148,10; 172,12; 154,16; 160,18"
+      dur="0.75s" begin="indefinite" fill="freeze" additive="replace"/>
+
+    <g id="bacaklar" data-pivot="0,250">
+      <rect class="flora-stroke-main" x="-25" y="250" width="20" height="54" rx="3" fill="#388e3c"/>
+      <rect class="flora-stroke-main" x="5" y="250" width="20" height="54" rx="3" fill="#388e3c"/>
+      <path class="flora-stroke-main" d="M -30,302 L -6,302 L -4,352 L -34,352 Z" fill="#ffeb3b"/>
+      <path class="flora-stroke-main" d="M 6,302 L 30,302 L 34,352 L 4,352 Z" fill="#ffeb3b"/>
+    </g>
+    <g id="govde" data-pivot="0,150">
+      <rect class="flora-stroke-main" x="-74" y="112" width="38" height="68" rx="14" fill="#81c784"/>
+      <path class="flora-stroke-main" d="M -28,150 L -35,250 L 35,250 L 28,150 Z" fill="#2e7d32"/>
+      <!-- Donme noktasi (govde): 0,250 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 250 -1.5; 0 250 1.5; 0 250 -1.5"
+        dur="2.8s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 250 0; 0 250 -3,3; 0 250 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 250 0; 0 250 6,8"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sol-kol" data-pivot="-28,160">
+      <path class="flora-stroke-main" d="M -28,160 Q -54,150 -58,126 L -44,122 Q -40,140 -20,155 Z" fill="#ffe0b2"/>
+      <!-- Donme noktasi (sol-kol): -28,160 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="-28 160 0; -28 160 -5; -28 160 0"
+        dur="2.8s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-28 160 0; -28 160 -38,-58; -28 160 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="-28 160 0; -28 160 14,18"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sag-kol" data-pivot="28,160">
+      <g id="silah" data-pivot="50,200">
+        <rect class="flora-stroke-main" x="38" y="186" width="34" height="16" rx="4" fill="#ff4081"/>
+        <polygon class="flora-stroke-main" points="72,180 88,174 88,212 72,206" fill="#ffd54f"/>
+      </g>
+      <!-- Donme noktasi (sag-kol): 28,160 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="28 160 0; 28 160 5; 28 160 0"
+        dur="2.8s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="28 160 0; 28 160 -32,-52; 28 160 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="28 160 0; 28 160 14,18"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="bas" data-pivot="0,146">
+      <ellipse class="flora-stroke-main" cx="0" cy="112" rx="41" ry="37" fill="#ffe0b2"/>
+      <ellipse class="flora-stroke-thick" cx="0" cy="62" rx="64" ry="26" fill="#e0a96d"/>
+      <g id="gozler" data-pivot="0,104">
+        <circle class="flora-stroke-thin" cx="-16" cy="104" r="13" fill="#e0f7fa" stroke="#ffeb3b" stroke-width="4"/>
+        <circle class="flora-stroke-thin" cx="16" cy="104" r="13" fill="#e0f7fa" stroke="#ffeb3b" stroke-width="4"/>
+        <circle cx="-16" cy="104" r="4" fill="#111"/>
+        <circle cx="16" cy="104" r="4" fill="#111"/>
+      </g>
+      <!-- Donme noktasi (bas): 0,146 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 146 -2; 0 146 2; 0 146 -2"
+        dur="2.8s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 146 0; 0 146 -6,-9; 0 146 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 146 0; 0 146 10,14"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+
+  </g>
+</svg>

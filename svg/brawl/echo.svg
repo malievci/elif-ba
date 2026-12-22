@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" width="320" height="380" data-character="echo">
+  <!-- Echo: Destek / Hayalet Fener -->
+  <style>
+    .echo-stroke-main { stroke: #111; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+    .echo-stroke-thick { stroke: #111; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+    .echo-stroke-thin { stroke: #111; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  </style>
+
+  <!-- Durum tetikleyicileri: bekleme (otomatik), zafer (begin="zafer.begin"), uzuntu (begin="uzuntu.begin") -->
+  <g id="karakter-kok" transform="translate(160, 0)">
+    <animateTransform id="bekleme" attributeName="transform" type="translate"
+      values="160,0; 160,-5; 160,0; 160,-3; 160,0"
+      dur="2.6s" repeatCount="indefinite" additive="replace"/>
+    <animateTransform id="zafer" attributeName="transform" type="translate"
+      values="160,0; 160,-38; 160,0; 160,-18; 160,0"
+      dur="0.85s" begin="indefinite" fill="freeze" additive="replace"/>
+    <animateTransform id="uzuntu" attributeName="transform" type="translate"
+      values="160,0; 148,10; 172,12; 154,16; 160,18"
+      dur="0.75s" begin="indefinite" fill="freeze" additive="replace"/>
+
+    <g id="govde" data-pivot="0,160">
+      <path class="echo-stroke-main" d="M -52,145 C -52,55 52,55 52,145 L 58,348 Q 40,322 22,348 Q 0,322 -22,348 Q -40,322 -58,348 Z" fill="#e9d5ff"/>
+      <!-- Donme noktasi (govde): 0,340 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 340 -2; 0 340 2; 0 340 -2"
+        dur="2.9s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 340 0; 0 340 -5,5; 0 340 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 340 0; 0 340 7,10"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="sol-kol" data-pivot="52,175">
+      <g id="silah" data-pivot="68,180">
+        <rect class="echo-stroke-main" x="52" y="166" width="32" height="40" rx="8" fill="#fde047"/>
+        <circle cx="68" cy="186" r="10" fill="#fff"/>
+      </g>
+      <!-- Donme noktasi (sol-kol): 52,175 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="52 175 0; 52 175 6; 52 175 0"
+        dur="2.9s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="52 175 0; 52 175 -38,-62; 52 175 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="52 175 0; 52 175 14,20"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+    <g id="bas" data-pivot="0,140">
+      <polygon class="echo-stroke-main" points="-35,75 0,37 35,75" fill="#581c87"/>
+      <g id="gozler" data-pivot="0,133">
+        <ellipse cx="-18" cy="133" rx="9" ry="13" fill="#1e1b4b"><animate attributeName="ry" values="10;10;1;10;10" keyTimes="0;0.45;0.48;0.51;1" dur="3.2s" repeatCount="indefinite"/></ellipse>
+        <ellipse cx="18" cy="133" rx="9" ry="13" fill="#1e1b4b"><animate attributeName="ry" values="10;10;1;10;10" keyTimes="0;0.45;0.48;0.51;1" dur="3.2s" repeatCount="indefinite"/></ellipse>
+      </g>
+      <!-- Donme noktasi (bas): 0,140 -->
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 140 -3; 0 140 3; 0 140 -3"
+        dur="2.9s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 140 0; 0 140 -7,-11; 0 140 0"
+        dur="0.85s" begin="zafer.begin" fill="freeze" additive="sum"/>
+      <animateTransform attributeName="transform" type="rotate"
+        values="0 140 0; 0 140 11,15"
+        dur="0.75s" begin="uzuntu.begin" fill="freeze" additive="sum"/>
+    </g>
+
+  </g>
+</svg>
