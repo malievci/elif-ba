@@ -274,6 +274,12 @@ function checkBadges() {
 }
 
 /* ---------- Kahraman kartları ---------- */
+/* Derste yanında duran kahraman doğru cevapta sevinir, yanlışta üzülür */
+function heroReact(kind) {
+  document.querySelectorAll('.q-hero').forEach(el => {
+    el.classList.remove('ha-win', 'ha-sad'); void el.getBoundingClientRect(); el.classList.add('ha-' + kind);
+  });
+}
 function heroBadge(e, size = 'md', extra = '') {
   const h = heroOf(e);
   return `<span class="hb hb-${size} r-${h.r} ${extra}" style="--h1:${h.c[0]};--h2:${h.c[1]}">
@@ -519,7 +525,7 @@ function renderHome() {
   const greet = U.pick([`Merhaba ${S.name}! Bugün ne öğrenelim?`, `Hoş geldin ${S.name}! Hadi başlayalım!`, `Seni gördüğüme çok sevindim ${S.name}!`]);
   appEl().innerHTML = topbar() + `<main>
     <section class="hero">
-      <button class="hero-me" data-go="oduller">${heroBadge(S.avatar, 'lg', 'float')}<span class="hero-tag">${heroOf(S.avatar).n}</span></button>
+      <button class="hero-me" data-go="oduller">${heroBadge(S.avatar, 'lg', 'float live')}<span class="hero-tag">${heroOf(S.avatar).n}</span></button>
       <div class="hero-r"><div class="bubble">${esc(greet)}</div>
       ${mainBtn}</div>
     </section>
@@ -632,6 +638,7 @@ const Runner = {
     const c = $('#lc');
     if (c) { c.textContent = '🪙 ' + r.coins; c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
     Sound.play('ok');
+    heroReact('win');
     if (!quiet) praise();
   },
 
@@ -640,6 +647,7 @@ const Runner = {
     if (!r || r.failed) return;
     r.mistakes++;
     Sound.play('no');
+    heroReact('sad');
     oops();
     const cur = r.ex[r.i];
     if (cur && cur.letters) cur.letters.forEach(id => Mastery.miss(id));
@@ -720,7 +728,7 @@ const Runner = {
     const next = !res.park && !res.review && ALL[r.lesson.idx + 1];
     const title = res.park ? 'Harika oynadın!' : U.pick(['Tebrikler!', 'Muhteşem!', 'Süpersin!', 'Aferin sana!']);
     appEl().innerHTML = `<main class="result">
-      <div class="victory"><span class="rays"></span>${heroBadge(App.S.avatar, 'xl', 'win')}</div>
+      <div class="victory"><span class="rays"></span>${heroBadge(App.S.avatar, 'xl', 'win live ha-win')}</div>
       <h1>${title}</h1>
       <p class="lead">${esc(r.lesson.name)}</p>
       ${res.park || res.review ? '' : `<div class="stars">${[1, 2, 3].map(i => `<span class="${i <= res.stars ? 'on' : ''}" style="animation-delay:${i * 0.25}s">★</span>`).join('')}</div>`}
@@ -877,7 +885,7 @@ function renderRewards() {
   const list = HEROES.filter(h => h.g === heroTab);
   appEl().innerHTML = subbar('Ödüllerim') + `<main class="pad">
     <div class="sumrow"><span class="chip big">⭐ ${totalStars()}</span><span class="chip big">🪙 ${S.coins}</span><span class="chip big">🔥 ${streakNow()}</span></div>
-    <div class="champ">${heroBadge(S.avatar, 'xl', 'float')}<div><small>Kahramanın</small><b>${heroOf(S.avatar).n}</b><span>${RARITY[heroOf(S.avatar).r].icon} ${heroOf(S.avatar).t}</span>${heroStats(heroOf(S.avatar))}</div></div>
+    <div class="champ">${heroBadge(S.avatar, 'xl', 'float live')}<div><small>Kahramanın</small><b>${heroOf(S.avatar).n}</b><span>${RARITY[heroOf(S.avatar).r].icon} ${heroOf(S.avatar).t}</span>${heroStats(heroOf(S.avatar))}</div></div>
     <h2 class="sec">⚔️ Kahraman Arenası <small>${S.avatars.filter(e => e !== 'custom').length}/${HEROES.length}</small></h2>
     <button class="maker" data-go="karakter"><span>🎨</span><div><b>Kendi kahramanını yap!</b><small>Başlık, silah, pelerin… aksesuar satın al ve kuşan</small></div>${heroBadge('custom', 'md')}</button>
     <nav class="tabs">${HERO_GROUPS.map(g => `<button class="tab ${g.id === heroTab ? 'on' : ''}" data-ht="${g.id}">${g.icon} ${g.name}</button>`).join('')}</nav>
@@ -904,7 +912,7 @@ function renderRewards() {
     const a = heroOf(b.dataset.av);
     if (S.avatars.includes(a.e)) { S.avatar = a.e; App.save(); Sound.play('tap'); renderRewards(); return; }
     if (S.coins < a.p) { Sound.play('no'); toast(`🪙 ${a.p - S.coins} altın daha lazım. Ders yaparak altın kazan!`); return; }
-    Modal.open(`<div class="victory sm"><span class="rays"></span>${heroBadge(a.e, 'xl')}</div><span class="rar r-${a.r}">${RARITY[a.r].icon} ${RARITY[a.r].name}</span><h2>${a.n}</h2><p class="ht">${a.t}</p>${heroStats(a)}<p>🪙 ${a.p} altın harcanacak.</p>
+    Modal.open(`<div class="victory sm"><span class="rays"></span>${heroBadge(a.e, 'xl', 'live ha-win')}</div><span class="rar r-${a.r}">${RARITY[a.r].icon} ${RARITY[a.r].name}</span><h2>${a.n}</h2><p class="ht">${a.t}</p>${heroStats(a)}<p>🪙 ${a.p} altın harcanacak.</p>
       <div class="row"><button class="btn ghost" data-close>Vazgeç</button><button class="btn ok" id="buy">Satın al</button></div>`, m => {
       $('#buy', m).onclick = () => {
         S.coins -= a.p; S.avatars.push(a.e); S.avatar = a.e; App.save();

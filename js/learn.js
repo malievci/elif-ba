@@ -80,8 +80,8 @@ const Placement = {
     const [id, round] = P.q[P.i], ex = this.ex(id, round), myI = P.i;
     let ok = true, fin = false;
     const ctx = {
-      correct: () => Sound.play('ok'),
-      wrong: (_, picked) => { ok = false; logConfusion(ex, picked); Sound.play('no'); },
+      correct: () => { Sound.play('ok'); heroReact('win'); },
+      wrong: (_, picked) => { ok = false; logConfusion(ex, picked); Sound.play('no'); heroReact('sad'); },
       praise: () => {},
       done: () => {
         if (fin || App.S.place !== P || P.i !== myI) return;
@@ -111,7 +111,7 @@ const Placement = {
     App.save();
     const ks = LETTERS.filter(L => known.includes(L.id)), ms = LETTERS.filter(L => miss.includes(L.id));
     appEl().innerHTML = `<main class="result">
-      <div class="victory"><span class="rays"></span>${heroBadge(S.avatar, 'xl', 'win')}</div>
+      <div class="victory"><span class="rays"></span>${heroBadge(S.avatar, 'xl', 'win live ha-win')}</div>
       <h1>Yoklama bitti!</h1>
       <p class="lead"><b>${ids.length}</b> harften <b>${known.length}</b> tanesini biliyorsun.</p>
       ${ks.length ? `<h3 class="pl-h">✅ Bildiğin harfler</h3><div class="wk ok" dir="rtl">${ks.map(L => `<button class="say-l" data-say="${L.arName}">${arHtml(L.ch, 'lg')}<small>${L.name}</small></button>`).join('')}</div>` : ''}

@@ -225,7 +225,7 @@ function renderCreator(tab) {
     <div class="cr-wrap">
       <section class="cr-stage" style="--h1:${h.c[0]};--h2:${h.c[1]}">
         <span class="cr-rays"></span>
-        <div class="cr-big">${heroSVG(h)}</div>
+        <div class="cr-big live">${heroSVG(h)}</div>
         <div class="cr-info">
           <b class="hn">${esc(h.n)}</b>
           <span class="rar r-${h.r}">${RARITY[h.r].icon} ${RARITY[h.r].name}</span>

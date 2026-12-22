@@ -805,3 +805,40 @@ textarea.inp.code { font-family: ui-monospace, monospace; font-size: .75rem; wor
 .rl.learn { background: #fff9db; border-color: #fab005; }
 .rl.off { opacity: .5; }
 @media (max-width: 560px) { .place-card { flex-wrap: wrap; } .place-card div { flex: 1 1 200px; } .place-card .btn { width: 100%; } }
+
+/* Kahraman canlandırma: parça grupları heroart.js / arena.js içinde (ha-body, ha-head, ha-eye, ha-arm, ha-arm2, ha-cape, ha-ant)
+   .live → sürekli bekleme hareketi; .ha-win / .ha-sad → bir kez oynayan sevinç / üzüntü */
+.hero-art g[class^="ha-"] { transform-box: view-box; }
+:where(.live, .hcard.cur, .hcard:hover) .ha-body { animation: haBreath 2.6s ease-in-out infinite; }
+:where(.live, .hcard.cur, .hcard:hover) .ha-head { animation: haHead 2.6s ease-in-out infinite; }
+:where(.live, .hcard.cur, .hcard:hover) .ha-eye { animation: haBlink 4.2s linear infinite; }
+:where(.live, .hcard.cur, .hcard:hover) .ha-arm { animation: haArm 2.6s ease-in-out infinite; }
+:where(.live, .hcard.cur, .hcard:hover) .ha-arm2 { animation: haArm2 2.6s ease-in-out infinite; }
+:where(.live, .hcard.cur, .hcard:hover) .ha-cape { animation: haCape 2.2s ease-in-out infinite; }
+:where(.live, .hcard.cur, .hcard:hover) .ha-ant { animation: haAnt 1.6s ease-in-out infinite; }
+@keyframes haBreath { 50% { transform: scale(1.02, .975); } }
+@keyframes haHead { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg) translateY(1.5px); } }
+@keyframes haBlink { 0%, 91%, 97%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.08); } }
+@keyframes haArm { 50% { transform: rotate(-6deg); } }
+@keyframes haArm2 { 50% { transform: rotate(5deg); } }
+@keyframes haCape { 50% { transform: skewX(-5deg); } }
+@keyframes haAnt { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+.ha-win .ha-body { animation: haJump .9s cubic-bezier(.3, .7, .4, 1) both; }
+.ha-win .ha-head { animation: haNod .9s ease-out both; }
+.ha-win .ha-arm { animation: haRaise .9s ease-out both; }
+.ha-win .ha-arm2 { animation: haRaise2 .9s ease-out both; }
+.ha-sad .ha-body { animation: haShake .7s ease-in-out both; }
+.ha-sad .ha-head { animation: haDroop 1.2s ease-out both; }
+.ha-sad .ha-arm { animation: haDrop 1.2s ease-out both; }
+.ha-sad .ha-eye { animation: haSquint 1.2s ease-out both; }
+@keyframes haJump { 0% { transform: none; } 18% { transform: scale(1.1, .88); } 50% { transform: translateY(-24px) scale(.94, 1.07); } 78% { transform: scale(1.06, .94); } 100% { transform: none; } }
+@keyframes haNod { 30% { transform: rotate(-7deg); } 60% { transform: rotate(6deg); } }
+@keyframes haRaise { 35%, 70% { transform: rotate(-30deg); } }
+@keyframes haRaise2 { 35%, 70% { transform: rotate(24deg); } }
+@keyframes haShake { 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes haDroop { 30%, 75% { transform: rotate(8deg) translateY(5px); } }
+@keyframes haDrop { 30%, 75% { transform: rotate(16deg); } }
+@keyframes haSquint { 30%, 75% { transform: scaleY(.45); } }
+.q-head .mini .q-hero { --sz: 62px; }
+@media (prefers-reduced-motion: reduce) { .hero-art g[class^="ha-"] { animation: none !important; } }
+.hero-art { overflow: visible; }

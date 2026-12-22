@@ -118,9 +118,11 @@ function heroSVG(h, crop = false) {
 
   // Gölge
   P(`<ellipse cx="100" cy="212" rx="56" ry="9" fill="rgba(0,0,0,.28)"/>`);
+  // Canlandırma için parça grupları (css: .ha-body, .ha-head, .ha-eye, .ha-arm, .ha-arm2, .ha-cape)
+  P('<g class="ha-body" style="transform-origin:100px 210px">');
 
   // Pelerin
-  if (a.cape) P(`<path d="M66 128 Q40 180 52 208 L148 208 Q160 180 134 128 Z" fill="${g(a.cape)}" ${st}/>`);
+  if (a.cape) P(`<g class="ha-cape" style="transform-origin:100px 128px"><path d="M66 128 Q40 180 52 208 L148 208 Q160 180 134 128 Z" fill="${g(a.cape)}" ${st}/></g>`);
 
   // Bacaklar ve ayakkabılar
   P(`<rect x="74" y="168" width="22" height="34" rx="8" fill="${g(shade(a.outfit, -0.35))}" ${st}/>`);
@@ -128,8 +130,10 @@ function heroSVG(h, crop = false) {
   P(`<ellipse cx="83" cy="204" rx="16" ry="9" fill="${g(a.shoe || '#3a2d4f')}" ${st}/><ellipse cx="117" cy="204" rx="16" ry="9" fill="${g(a.shoe || '#3a2d4f')}" ${st}/>`);
 
   // Arka kol (sol)
+  P('<g class="ha-arm2" style="transform-origin:70px 132px">');
   P(`<path d="M70 132 Q52 146 50 166" fill="none" stroke="${O}" stroke-width="19" stroke-linecap="round"/><path d="M70 132 Q52 146 50 166" fill="none" stroke="${a.outfit}" stroke-width="10" stroke-linecap="round"/>`);
   P(`<circle cx="50" cy="168" r="10" fill="${sk}" ${st}/>`);
+  P('</g>');
 
   // Gövde
   P(`<path d="M64 132 Q66 120 100 118 Q134 120 136 132 L132 176 Q100 184 68 176 Z" fill="${out}" ${st}/>`);
@@ -159,6 +163,7 @@ function heroSVG(h, crop = false) {
     dragon: `<path d="M${HX - 40} ${HY - 40} Q${HX - 78} ${HY - 70} ${HX - 70} ${HY - 104} Q${HX - 56} ${HY - 70} ${HX - 22} ${HY - 52} Z" fill="${g('#fff1c9')}" ${st}/><path d="M${HX + 40} ${HY - 40} Q${HX + 78} ${HY - 70} ${HX + 70} ${HY - 104} Q${HX + 56} ${HY - 70} ${HX + 22} ${HY - 52} Z" fill="${g('#fff1c9')}" ${st}/><circle cx="${HX}" cy="${HY}" r="${HR + 9}" fill="${g(a.hood)}" ${st}/>`,
     wolf: `<path d="M${HX - 48} ${HY - 18} L${HX - 44} ${HY - 82} L${HX - 10} ${HY - 48} Z" fill="${g(a.skin)}" ${st}/><path d="M${HX + 48} ${HY - 18} L${HX + 44} ${HY - 82} L${HX + 10} ${HY - 48} Z" fill="${g(a.skin)}" ${st}/><path d="M${HX - 42} ${HY - 30} L${HX - 40} ${HY - 66} L${HX - 20} ${HY - 46} Z" fill="#f4b6c2"/><path d="M${HX + 42} ${HY - 30} L${HX + 40} ${HY - 66} L${HX + 20} ${HY - 46} Z" fill="#f4b6c2"/>`
   };
+  P('<g class="ha-head" style="transform-origin:100px 128px">');
   if (backTop[a.top]) P(backTop[a.top]);
   const HAIR_BACK = ['hair', 'crown', 'mask', 'pirate', 'cap', 'astronaut', 'viking', 'samurai'];
   const hs = a.hairStyle || 'classic';
@@ -208,7 +213,7 @@ function heroSVG(h, crop = false) {
     }
     for (const sx of [-1, 1]) {
       const ex = HX + sx * 21;
-      P(`<ellipse cx="${ex}" cy="${eyeY}" rx="12" ry="14" fill="#fff" stroke="${O}" stroke-width="4"/><circle cx="${ex + sx * 2}" cy="${eyeY + 2}" r="7" fill="${a.top === 'robot' ? '#3ee6ff' : (a.eyeC || '#1b1530')}"/><circle cx="${ex + sx * 2 - 2}" cy="${eyeY - 2}" r="2.6" fill="#fff"/>`);
+      P(`<g class="ha-eye" style="transform-origin:${ex}px ${eyeY}px"><ellipse cx="${ex}" cy="${eyeY}" rx="12" ry="14" fill="#fff" stroke="${O}" stroke-width="4"/><circle cx="${ex + sx * 2}" cy="${eyeY + 2}" r="7" fill="${a.top === 'robot' ? '#3ee6ff' : (a.eyeC || '#1b1530')}"/><circle cx="${ex + sx * 2 - 2}" cy="${eyeY - 2}" r="2.6" fill="#fff"/></g>`);
       // Kararlı kaşlar
       P(`<path d="M${ex - sx * 14} ${eyeY - 22} L${ex + sx * 10} ${eyeY - 15}" stroke="${O}" stroke-width="7" stroke-linecap="round"/>`);
     }
@@ -268,6 +273,8 @@ function heroSVG(h, crop = false) {
     if (a.top === 'dragon') P(`<path d="M${HX - 30} ${HY - 56} L${HX - 22} ${HY - 74} L${HX - 14} ${HY - 58} Z M${HX + 30} ${HY - 56} L${HX + 22} ${HY - 74} L${HX + 14} ${HY - 58} Z M${HX - 6} ${HY - 62} L${HX} ${HY - 80} L${HX + 6} ${HY - 62} Z" fill="${g('#ffb000')}" stroke="${O}" stroke-width="3.5"/>`);
   }
 
+  P('</g>');   // ha-head
+
   // ---- Ön kol ve silah ----
   const prop = {
     sword: `<rect x="150" y="62" width="12" height="78" rx="4" fill="${g('#e6edf5')}" ${st}/><rect x="140" y="136" width="32" height="10" rx="4" fill="${g('#ffd23f')}" ${st}/><rect x="151" y="144" width="10" height="16" rx="3" fill="${g('#8b5a2b')}" ${st}/>`,
@@ -291,9 +298,11 @@ function heroSVG(h, crop = false) {
     katana: `<path d="M155 30 Q166 80 160 136 L166 136 Q172 80 159 30 Z" fill="${g('#f1f3f5')}" ${st}/><ellipse cx="160" cy="138" rx="15" ry="5" fill="${g('#fcc419')}" stroke="${O}" stroke-width="3.5"/><rect x="155" y="141" width="11" height="26" rx="3" fill="${g('#212529')}" ${st}/><path d="M155 148 l11 5 M155 156 l11 5" stroke="#e03131" stroke-width="2.5"/>`,
     blaster: `<rect x="132" y="112" width="58" height="22" rx="8" fill="${g('#495057')}" ${st}/><rect x="186" y="116" width="14" height="14" rx="4" fill="${g('#99e9f2')}" ${st}/><rect x="146" y="130" width="14" height="24" rx="4" fill="${g('#343a40')}" ${st}/><rect x="140" y="117" width="34" height="5" rx="2" fill="#66d9e8"/>`
   }[a.prop] || '';
+  P('<g class="ha-arm" style="transform-origin:132px 134px">');
   P(prop);
   P(`<path d="M130 132 Q148 140 156 156" fill="none" stroke="${O}" stroke-width="19" stroke-linecap="round"/><path d="M130 132 Q148 140 156 156" fill="none" stroke="${a.outfit}" stroke-width="10" stroke-linecap="round"/>`);
   P(`<circle cx="156" cy="156" r="11" fill="${sk}" ${st}/>`);
+  P('</g></g>');   // ha-arm, ha-body
 
   const defs = Object.entries(grads).map(([k, c]) =>
     `<linearGradient id="${k}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${shade(c, 0.28)}"/><stop offset="0.55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -0.28)}"/></linearGradient>`).join('') +
@@ -309,6 +318,7 @@ function birdSVG(a, crop = false) {
   const gr = {}, g = c => { const k = id + c.slice(1); gr[k] = c; return `url(#${k})`; };
   const P = [], CX = 100, CY = 128, R = 66;
   P.push(`<ellipse cx="100" cy="212" rx="60" ry="9" fill="rgba(0,0,0,.28)"/>`);
+  P.push('<g class="ha-body" style="transform-origin:100px 196px">');
   // Kuyruk tüyleri
   const tc = a.tail || a.wingC || shade(a.body, -0.25);
   [-0.5, -0.15, 0.2].forEach((t, i) => P.push(`<path d="M${CX - R + 12} ${CY + 10} Q${CX - R - 30} ${CY - 10 + i * 18 + t * 10} ${CX - R - 34} ${CY + 14 + i * 16} Q${CX - R - 10} ${CY + 26 + i * 6} ${CX - R + 16} ${CY + 30} Z" fill="${g(tc)}" ${st}/>`));
@@ -328,8 +338,10 @@ function birdSVG(a, crop = false) {
   else P.push(`<path d="M${CX - R + 6} ${CY + 4} Q${CX - R - 22} ${CY + 30} ${CX - R + 4} ${CY + 52} Q${CX - R + 22} ${CY + 40} ${CX - R + 18} ${CY + 10} Z" fill="${g(a.wingC || shade(a.body, -0.18))}" ${st}/>`);
   // Gözler: büyük, beyaz, çatık kaşlı
   const ey = CY - 22;
+  P.push(`<g class="ha-eye" style="transform-origin:100px ${ey}px">`);
   P.push(`<ellipse cx="${CX - 16}" cy="${ey}" rx="17" ry="19" fill="#fff" ${st}/><ellipse cx="${CX + 22}" cy="${ey}" rx="17" ry="19" fill="#fff" ${st}/>`);
   P.push(`<circle cx="${CX - 10}" cy="${ey + 4}" r="8" fill="${O}"/><circle cx="${CX + 28}" cy="${ey + 4}" r="8" fill="${O}"/><circle cx="${CX - 12}" cy="${ey + 1}" r="2.8" fill="#fff"/><circle cx="${CX + 26}" cy="${ey + 1}" r="2.8" fill="#fff"/>`);
+  P.push('</g>');
   if (a.gear === 'glasses') P.push(`<circle cx="${CX - 16}" cy="${ey}" r="21" fill="none" stroke="#fcc419" stroke-width="5"/><circle cx="${CX + 22}" cy="${ey}" r="21" fill="none" stroke="#fcc419" stroke-width="5"/><path d="M${CX + 5} ${ey - 2} h-4" stroke="#fcc419" stroke-width="5"/>`);
   P.push(`<path d="M${CX - 40} ${ey - 30} L${CX + 2} ${ey - 12} L${CX + 46} ${ey - 30} L${CX + 44} ${ey - 20} L${CX + 2} ${ey - 4} L${CX - 38} ${ey - 20} Z" fill="${O}"/>`);
   // Gaga
@@ -360,8 +372,10 @@ function birdSVG(a, crop = false) {
     axe: `<rect x="160" y="50" width="10" height="140" rx="4" fill="${g('#8b5a2b')}" ${st}/><path d="M167 54 Q200 40 204 86 Q186 78 167 90 Z" fill="${g('#ced4da')}" ${st}/>`,
     bigsword: `<path d="M158 20 L172 20 L172 132 L165 144 L158 132 Z" fill="${g('#f1f3f5')}" ${st}/><rect x="142" y="132" width="46" height="12" rx="5" fill="${g('#ffd43b')}" ${st}/><rect x="159" y="144" width="12" height="26" rx="4" fill="${g('#c92a2a')}" ${st}/>`
   };
+  P.push('<g class="ha-arm" style="transform-origin:158px 134px">');
   P.push(W[a.prop] || '');
   P.push(`<path d="M${CX + R - 8} ${CY + 6} Q${CX + R + 22} ${CY + 18} ${CX + 70} ${CY + 30}" fill="none" stroke="${O}" stroke-width="20" stroke-linecap="round"/><path d="M${CX + R - 8} ${CY + 6} Q${CX + R + 22} ${CY + 18} ${CX + 70} ${CY + 30}" fill="none" stroke="${a.wingC || shade(a.body, -0.18)}" stroke-width="11" stroke-linecap="round"/>`);
+  P.push('</g></g>');   // ha-arm, ha-body
   const defs = Object.entries(gr).map(([k, c]) =>
     `<linearGradient id="${k}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${shade(c, 0.3)}"/><stop offset="0.55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -0.28)}"/></linearGradient>`).join('');
   const vb = crop ? '18 18 164 164' : '0 -40 210 262';
@@ -379,6 +393,7 @@ function robotSVG(a, crop = false) {
   const B = a.body || '#adb5bd', A = a.acc || '#3ee6ff', D = shade(B, -0.35), SC = '#14324a';
   const P = [], HX = 100, HY = 74;
   P.push(`<ellipse cx="100" cy="212" rx="60" ry="9" fill="rgba(0,0,0,.28)"/>`);
+  P.push('<g class="ha-body" style="transform-origin:100px 206px">');
 
   // Bacaklar
   if (a.legs === 'tracks') {
@@ -407,6 +422,7 @@ function robotSVG(a, crop = false) {
   // Boyun
   P.push(`<rect x="88" y="104" width="24" height="12" rx="4" fill="${g(D)}" stroke="${O}" stroke-width="4"/>`);
 
+  P.push('<g class="ha-head" style="transform-origin:100px 108px">');
   // Anten (kafanın arkasında başlar)
   const topY = { box: HY - 40, round: HY - 44, dome: HY - 52, tv: HY - 36, pilot: HY - 46 }[a.head || 'box'] || HY - 40;
   if (a.ant === 'ball') P.push(`<line x1="${HX}" y1="${topY}" x2="${HX}" y2="${topY - 24}" stroke="${O}" stroke-width="5"/><circle cx="${HX}" cy="${topY - 28}" r="8" fill="${g(A)}" ${st}/>`);
@@ -453,6 +469,8 @@ function robotSVG(a, crop = false) {
   }
   if (a.crown) P.push(`<path d="M${HX - 28} ${topY + 6} L${HX - 32} ${topY - 22} L${HX - 14} ${topY - 8} L${HX} ${topY - 30} L${HX + 14} ${topY - 8} L${HX + 32} ${topY - 22} L${HX + 28} ${topY + 6} Z" fill="${g('#ffd43b')}" ${st}/>`);
 
+  P.push('</g>');   // ha-head
+
   // Ön kol ve silah
   const W = {
     claw: `<circle cx="160" cy="156" r="12" fill="${g(B)}" ${st}/><path d="M154 164 Q146 180 156 186 M166 164 Q174 180 164 186" fill="none" stroke="${O}" stroke-width="9" stroke-linecap="round"/><path d="M154 164 Q146 180 156 186 M166 164 Q174 180 164 186" fill="none" stroke="${shade(B, 0.25)}" stroke-width="4" stroke-linecap="round"/>`,
@@ -464,8 +482,10 @@ function robotSVG(a, crop = false) {
     rocket: `<circle cx="160" cy="156" r="12" fill="${g(B)}" ${st}/><g transform="rotate(-28 170 100)"><rect x="140" y="88" width="60" height="22" rx="10" fill="${g('#495057')}" ${st}/><path d="M200 88 L214 99 L200 110 Z" fill="${g('#e03131')}" ${st}/><rect x="146" y="93" width="30" height="5" rx="2" fill="${A}"/></g>`
   };
   const arm = a.arm || 'claw';
+  P.push('<g class="ha-arm" style="transform-origin:132px 128px">');
   P.push(`<path d="M132 128 Q150 136 158 154" fill="none" stroke="${O}" stroke-width="20" stroke-linecap="round"/><path d="M132 128 Q150 136 158 154" fill="none" stroke="${D}" stroke-width="11" stroke-linecap="round"/>`);
   P.push(W[arm] || W.claw);
+  P.push('</g></g>');   // ha-arm, ha-body
 
   const defs = Object.entries(gr).map(([k, c]) =>
     `<linearGradient id="${k}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${shade(c, 0.32)}"/><stop offset="0.55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -0.3)}"/></linearGradient>`).join('');
@@ -503,5 +523,5 @@ function arenaSVG(a, crop = false) {
     vb = [cx - W / 2, bottom + 20 - H, W, H];
   }
   const shadow = `<ellipse cx="${cx}" cy="${b.y + b.height + 6}" rx="${b.width * 0.42}" ry="11" fill="rgba(0,0,0,.25)"/>`;
-  return `<svg class="hero-art" viewBox="${vb.map(v => v.toFixed(1)).join(' ')}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${shadow}${ARENA_ART[a.id] || ''}</svg>`;
+  return `<svg class="hero-art" viewBox="${vb.map(v => v.toFixed(1)).join(' ')}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${shadow}<g class="ha-body" style="transform-origin:${cx.toFixed(1)}px ${(b.y + b.height).toFixed(1)}px">${ARENA_ART[a.id] || ''}</g></svg>`;
 }

@@ -463,7 +463,7 @@ const Cards = {
 
 /* ---------------- Oyunlar ---------------- */
 const head = (prompt, spk) =>
-  `<div class="q-head"><div class="mini">🦉</div><div class="q-prompt">${prompt}</div>${spk ? '<button class="spk" data-spk aria-label="Dinle">🔊</button>' : ''}</div>`;
+  `<div class="q-head"><div class="mini">${typeof heroBadge === 'function' && App.S ? heroBadge(App.S.avatar, 'sm', 'live q-hero') : '🦉'}</div><div class="q-prompt">${prompt}</div>${spk ? '<button class="spk" data-spk aria-label="Dinle">🔊</button>' : ''}</div>`;
 
 const Games = {
   render(ex, root, ctx) {

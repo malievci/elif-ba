@@ -100,6 +100,12 @@ Galata Kulesi, Kız Kulesi, Rumeli Hisarı, vapurlar, martılar, gün batımı v
   - **Arena Kahramanları** – Spiko, Fixie, Rico, Meowi, Boltex, Zephyra, Turbo, Korvex, Nox, Vexa, Cyber, Frost, Echo, Magma
     (tank, hasar verici, suikastçı, destek, keskin nişancı, kontrol). Çizimler `svg/orijinal_arena_karakterleri.svg` ve `svg/gemini-svg.svg`
     dosyalarından gelir; SVG'ler değişirse `python tools/import_arena.py` ile `js/arena.js` yeniden üretilir.
+- 🎬 **Canlı kahramanlar:** tüm kahramanlar parça parça canlandırılır (baş, gözler, kol ve silah, pelerin, anten).
+  Ana sayfada, oluşturucuda ve seçili kartta hafifçe nefes alır, göz kırpar, silahını sallar.
+  Derste seçili kahraman soru başlığında durur: **doğru cevapta zıplayıp silahını kaldırır, yanlışta başını düşürüp sarsılır.**
+  Arena çizimlerinin parçaları `tools/import_arena.py` içindeki `PARTS` tablosunda işaretlidir.
+  Animasyonlu SVG dosyaları için: her karakter ayrı dosya, parçalar adlandırılmış gruplar (`bas`, `sag-kol`, `silah`, `gozler`…),
+  animasyon SMIL ile; dış resim, web fontu ve filtre kullanılmaz.
 - 🎨 **Kahramanını Yap:** önce **kahraman mı robot mu** seç.
   - Kahraman: ten, saç rengi ve modeli (kısa, diken diken, uzun, kıvırcık, topuz, kel), göz rengi, yüz ifadesi, 17 başlık, yüz aksesuarları (gözlük, güneş gözlüğü, göz bandı, bıyık, sakal, savaş boyası), kıyafet/süs/ayakkabı rengi, 21 silah, pelerin.
   - Robot: gövde ve ışık rengi, kafa, göz, anten, taç, bacak tipi, kol silahı.

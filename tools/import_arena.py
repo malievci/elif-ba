@@ -46,6 +46,76 @@ for m in re.finditer(r'\n  <g transform="translate\([-\d.]+, [-\d.]+\)">(.*?)\n 
         assert len(names) == len(set(names)), (name, tag)
     out[name] = re.sub(r'\s*\n\s*', '', body).strip()
 assert len(out) == 14, sorted(out)
+# ---------- Canlandırma için parça grupları ----------
+# Her karakterin çizimi üst düzey öğelere bölünür (iç içe <g> tek öğe sayılır) ve öğe sıra numaralarıyla işaretlenir.
+# head: baş (boyundan döner), eyes: göz kırpma, arm: silah/el (tutma noktasından döner), ant: anten/çiçek gibi süs.
+# Bir grup, son öğesinin yerinde çizilir; göz grubu baş grubunun içinde kalabilir.
+PARTS = {
+    'zephyra': {'head': ([0, 1, 2, 8], (0, -15)), 'eyes': ([8], (0, -68)), 'arm': ([7], (60, -12))},
+    'boltex': {'ant': ([0, 1], (0, -92)), 'eyes': ([4, 5], (0, -36))},
+    'vexa': {'eyes': ([2], (0, -62)), 'arm': ([6], (52, -8))},
+    'rico': {'head': ([0, 1, 2, 8], (0, -15)), 'arm': ([6, 7], (85, -10))},
+    'spiko': {'eyes': ([1, 2], (0, -15)), 'ant': ([5], (0, -100))},
+    'korvex': {'eyes': ([2], (-18, -38))},
+    'fixie': {'head': ([0, 1, 2, 3], (0, -8)), 'arm': ([7], (80, 0))},
+    'turbo': {'head': ([0, 1, 2, 3], (0, -25)), 'eyes': ([2, 3], (0, -78))},
+    'nox': {'head': ([0, 1, 2, 6], (0, -15)), 'eyes': ([2], (0, -72)), 'arm': ([5], (100, 12))},
+    'meowi': {'head': ([0, 1, 2, 3], (0, -20)), 'eyes': ([2, 3], (0, -60)), 'arm': ([7, 8], (80, 30))},
+    'magma': {'head': ([5, 6, 7, 8, 9], (0, 148)), 'eyes': ([7, 8], (0, 112)), 'arm': ([10, 11], (-65, 200))},
+    'frost': {'head': ([3, 4, 5, 6, 7, 8, 9, 10, 11], (0, 145)), 'eyes': ([9, 10], (0, 112)), 'arm': ([12, 13], (55, 195))},
+    'cyber': {'head': ([0, 1, 2, 3, 4, 5, 6], (0, 128)), 'eyes': ([4, 5, 6], (0, 90)), 'arm': ([10], (36, 175))},
+    'echo': {'eyes': ([4, 5, 6, 7], (0, 128)), 'arm': ([9], (68, 157))},
+}
+CLASS = {'head': 'ha-head', 'eyes': 'ha-eye', 'arm': 'ha-arm', 'ant': 'ha-ant'}
+TOK = re.compile(r'<g\b[^>]*>|</g>|<[a-z]+\b[^>]*/>|<[a-z]+\b[^>]*>.*?</[a-z]+>', re.S)
+
+def top_level(body):
+    out, cur, depth = [], '', 0
+    for m in TOK.finditer(body):
+        t = m.group(0); cur += t
+        if t.startswith('<g'): depth += 1; continue
+        if t == '</g>': depth -= 1
+        if depth == 0: out.append(cur); cur = ''
+    assert ''.join(out) == body.replace('\n', ''), 'bölme kayıpsız olmalı'
+    return out
+
+def group(cls, origin, inner):
+    return f'<g class="{cls}" style="transform-origin:{origin[0]}px {origin[1]}px">{inner}</g>'
+
+def animate(name, body):
+    els, parts = top_level(body), PARTS.get(name, {})
+    for k, (idx, _) in parts.items():
+        assert max(idx) < len(els), (name, k)
+    head = set(parts['head'][0]) if 'head' in parts else set()
+    eyes = parts.get('eyes')
+    def emit(indices, inside_head):
+        s = ''
+        for i in indices:
+            if eyes and i in eyes[0] and (i in head) == inside_head:
+                if i == max(eyes[0]):
+                    s += group('ha-eye', eyes[1], ''.join(els[j] for j in eyes[0]))
+                continue
+            s += els[i]
+        return s
+    out = ''
+    for i, e in enumerate(els):
+        owner = next((k for k, (idx, _) in parts.items() if k != 'eyes' and i in idx), None)
+        if owner == 'head':
+            if i == max(parts['head'][0]):
+                out += group('ha-head', parts['head'][1], emit(sorted(parts['head'][0]), True))
+        elif owner:
+            if i == max(parts[owner][0]):
+                out += group(CLASS[owner], parts[owner][1], ''.join(els[j] for j in parts[owner][0]))
+        elif eyes and i in eyes[0]:
+            if i == max(eyes[0]):
+                out += group('ha-eye', eyes[1], ''.join(els[j] for j in eyes[0]))
+        else:
+            out += e
+    return out
+
+assert set(PARTS) <= set(out), set(PARTS) - set(out)
+out = {k: animate(k, v) for k, v in out.items()}
+
 js = ("'use strict';\n/* Arena Kahramanları: svg/ dizinindeki çizimlerden üretilmiştir.\n"
       "   Elle düzenlemeyin; SVG'yi değiştirip  python tools/import_arena.py  çalıştırın. */\n"
       "const ARENA_ART = " + json.dumps(out, ensure_ascii=False, indent=1) + ";\n")
