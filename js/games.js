@@ -505,7 +505,7 @@ const Games = {
         b.classList.add('bad');
         const right = [...root.querySelectorAll('.opt')].find(x => ex.options[+x.dataset.i].v === ex.answer);
         if (right) { right.classList.remove('fade'); right.classList.add('ok', 'reveal'); }
-        ctx.wrong(ex);
+        ctx.wrong(ex, o.v);
         if (ex.hintText) toast('💡 ' + ex.hintText);
         setTimeout(() => Voice.ar(ex.after || ex.say || ''), 500);
         setTimeout(ctx.done, 2600);

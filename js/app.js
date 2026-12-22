@@ -5,13 +5,13 @@
 
 const STORE_KEY = 'elif-progress-v1';     // anahtar hiç değişmez: yeni sürümler eski kaydı okur
 const BACKUP_KEY = 'elif-progress-prev';   // son sağlam kaydın kopyası
-const SAVE_VER = 2;
+const SAVE_VER = 3;
 const DEF = () => ({
   ver: SAVE_VER,
   name: '', avatar: '🤺', coins: 0, coinsTotal: 0, stars: {}, stickers: [],
   avatars: AVATARS.filter(a => !a.p).map(a => a.e), badges: [],
   streak: { count: 0, last: '' }, traced: 0, unlockAll: false,
-  mastery: {}, opened: [], pages: [], acc: [], custom: null, dragons: ['ember'], dragon: 'ember',
+  mastery: {}, place: null, conf: {}, log: {}, opened: [], pages: [], acc: [], custom: null, dragons: ['ember'], dragon: 'ember',
   settings: { sfx: true, voiceTr: true, rate: 0.8 }
 });
 
@@ -30,6 +30,23 @@ function migrate(S) {
       if (!S.mastery[id]) S.mastery[id] = { p: 60, d: [], t: Date.now() };
     }));
     S.ver = 2;
+  }
+  if (S.ver < 3) {
+    // Aralıklı tekrar alanları: eski "iki farklı gün" kuralıyla öğrenilmiş harfler 2. basamaktan başlar
+    const now = Date.now();
+    Object.values(S.mastery).forEach(m => {
+      if (!m || m.lv !== undefined) return;
+      m.d = m.d || [];
+      const learned = m.d.length >= 2 && m.p >= 80;
+      m.lv = learned ? 2 : (m.p >= 80 ? 1 : 0);
+      m.ok = learned;
+      m.due = m.lv ? dayStart(m.t || now) + SR_DAYS[m.lv] * DAY : 0;
+      m.lu = m.d[m.d.length - 1] || '';
+    });
+    // Harf dersleri bitmiş ama harfleri gerçekten öğrenilmemişse bir kez seviye yoklaması yapılır
+    const studied = STAGES[0].lessons.filter(l => l.type === 'letters' && S.stars[l.id]).flatMap(l => l.letters);
+    if (studied.some(id => !(S.mastery[id] && S.mastery[id].ok))) S.place = { need: true };
+    S.ver = 3;
   }
   return S;
 }
@@ -50,10 +67,8 @@ const App = {
       const d = DEF();
       this.S = Object.assign(d, raw || {});
       this.S.settings = Object.assign(DEF().settings, (raw && raw.settings) || {});
-      ['stars', 'mastery'].forEach(k => { if (!this.S[k] || typeof this.S[k] !== 'object') this.S[k] = {}; });
+      ['stars', 'mastery', 'conf', 'log'].forEach(k => { if (!this.S[k] || typeof this.S[k] !== 'object') this.S[k] = {}; });
       ['stickers', 'avatars', 'badges', 'opened', 'pages', 'acc', 'dragons'].forEach(k => { if (!Array.isArray(this.S[k])) this.S[k] = []; });
-      // Yeni sürümle gelen ücretsiz kahramanlar herkese açık
-      AVATARS.filter(h => !h.p).forEach(h => { if (!this.S.avatars.includes(h.e)) this.S.avatars.push(h.e); });
       if (raw) { this.S.ver = raw.ver || 1; migrate(this.S); } else this.S.ver = SAVE_VER;
       // Eski karakterleri yeni kahramanlara taşı
       const valid = new Set([...HEROES.map(h => h.e), ...(this.S.custom ? ['custom'] : [])]);
@@ -86,48 +101,106 @@ const esc = U.esc;
 /* ---------- Yardımcılar ---------- */
 const starsOf = id => App.S.stars[id] || 0;
 const totalStars = () => Object.values(App.S.stars).reduce((a, b) => a + b, 0);
-/* ---------- Ustalık: bir harf, iki farklı günde ve %80 ile öğrenilmiş sayılır ---------- */
-const MASTER_P = 80, MASTER_DAYS = 2, GAIN = 12, LOSS = 20;
+/* ---------- Ustalık ve aralıklı tekrar ----------
+   Bir harf %80'e ulaştığı gün 1. basamağa çıkar; ertesi gün yine bilinirse "öğrenildi" sayılır.
+   Sonraki tekrarlar giderek seyrekleşir: 1 → 3 → 7 → 14 → 30 gün. Hata, tekrar takvimini başa alır. */
+const MASTER_P = 80, GAIN = 12, LOSS = 20, DAY = 864e5;
+const SR_DAYS = [0, 1, 3, 7, 14, 30];
+const SR_MAX = SR_DAYS.length - 1;
+const dayStart = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const Mastery = {
   get(id) { return App.S.mastery[id] || null; },
-  // Unutma eğrisi: 2 günden uzun ara verilirse her gün 4 puan düşer
+  rec(id) { return App.S.mastery[id] || (App.S.mastery[id] = { p: 0, d: [], t: 0, lv: 0, due: 0, ok: false }); },
+  // Unutma eğrisi: tekrar günü (ya da son çalışma) 2 günden fazla geçerse her gün 4 puan düşer
   eff(id) {
     const m = this.get(id); if (!m) return 0;
-    const days = Math.floor((Date.now() - (m.t || 0)) / 864e5);
-    return Math.max(0, Math.round(m.p - Math.max(0, days - 2) * 4));
+    const ref = m.lv ? (m.due || m.t || 0) : (m.t || 0);
+    const late = Math.floor((Date.now() - ref) / DAY);
+    return Math.max(0, Math.round(m.p - Math.max(0, late - 2) * 4));
   },
   hit(id) {
-    const m = App.S.mastery[id] || (App.S.mastery[id] = { p: 0, d: [], t: 0 });
+    const m = this.rec(id), now = Date.now(), today = dayStr(new Date(now));
     m.p = Math.min(100, this.eff(id) + GAIN);
-    const t = dayStr(new Date());
-    if (!m.d.includes(t)) m.d = m.d.concat(t).slice(-4);
-    m.t = Date.now();
+    if (!m.d.includes(today)) m.d = m.d.concat(today).slice(-4);
+    m.t = now;
+    // Tekrar günü geldiyse ve harf iyi biliniyorsa bir basamak çıkar (günde en çok bir kez)
+    if (m.p >= MASTER_P && now >= (m.due || 0) && m.lu !== today) {
+      m.lv = Math.min(SR_MAX, (m.lv || 0) + 1);
+      m.due = dayStart(now) + SR_DAYS[m.lv] * DAY;
+      m.lu = today;
+      if (m.lv >= 2) m.ok = true;
+    }
   },
   miss(id) {
-    const m = App.S.mastery[id] || (App.S.mastery[id] = { p: 0, d: [], t: 0 });
+    const m = this.rec(id), now = Date.now();
     m.p = Math.max(0, this.eff(id) - LOSS);
-    m.t = Date.now();
+    m.t = now;
+    if (m.lv) { m.lv = 1; m.due = dayStart(now) + DAY; }   // takvim başa döner: yarın yine sorulur
+    if (m.p < 40) m.ok = false;                             // çok zayıfladıysa yeniden öğrenilmeli
   },
-  ok(id) { const m = this.get(id); return !!m && this.eff(id) >= MASTER_P && m.d.length >= MASTER_DAYS; },
-  // Tanışılmış ama henüz öğrenilmemiş ya da unutulmaya başlanmış harfler
+  ok(id) { const m = this.get(id); return !!m && !!m.ok && this.eff(id) >= MASTER_P; },
+  isDue(id) { const m = this.get(id); return !!m && m.lv >= 1 && Date.now() >= m.due; },
+  // Bugün tekrar edilmesi gereken: günü gelen ya da %80'in altında olan harfler
+  needs(id) { const m = this.get(id); return !!m && (this.isDue(id) || this.eff(id) < MASTER_P); },
+  due() { return LETTERS.filter(L => this.isDue(L.id)); },
   weak() { return LETTERS.filter(L => this.get(L.id) && !this.ok(L.id)); },
-  known() { return LETTERS.filter(L => this.get(L.id)); }
+  toReview() { return LETTERS.filter(L => this.needs(L.id)); },
+  known() { return LETTERS.filter(L => this.get(L.id)); },
+  status(id) {
+    if (!this.get(id)) return 'off';
+    if (this.isDue(id)) return 'due';
+    return this.ok(id) ? 'ok' : 'learn';
+  },
+  // "bugün", "yarın", "5 gün sonra", "3 gün gecikti"
+  when(id) {
+    const m = this.get(id); if (!m || !m.lv) return '';
+    const d = Math.round((dayStart(m.due) - dayStart(Date.now())) / DAY);
+    return d < 0 ? `${-d} gün gecikti` : d === 0 ? 'bugün' : d === 1 ? 'yarın' : `${d} gün sonra`;
+  }
 };
+
+/* Günlük çalışma kaydı (veli raporu için) ve karıştırılan harf çiftleri */
+function dayLog() {
+  const S = App.S, k = dayStr(new Date(Date.now()));
+  if (!S.log[k]) {
+    S.log[k] = { q: 0, ok: 0, l: 0 };
+    const keys = Object.keys(S.log).sort((a, b) => new Date(a) - new Date(b));
+    keys.slice(0, Math.max(0, keys.length - 60)).forEach(x => delete S.log[x]);
+  }
+  return S.log[k];
+}
+function logConfusion(ex, picked) {
+  if (picked == null || !ex || !ex.letters || ex.letters.length !== 1) return;
+  if (!LBY[ex.answer] || !LBY[picked] || picked === ex.answer) return;
+  const k = ex.answer + '>' + picked;
+  App.S.conf[k] = (App.S.conf[k] || 0) + 1;
+}
 
 /* Bu dersten önce öğrenilmiş olması gereken harfler */
 function lettersBefore(l) {
-  if (l.stage !== STAGES[0]) return [];
+  // Sonraki aşamalar (harekeler, kelimeler…) için 28 harfin hepsi öğrenilmiş olmalı
   const out = [];
   for (const x of STAGES[0].lessons) { if (x === l) break; if (x.type === 'letters') out.push(...x.letters); }
   return out;
 }
 function lockReason(l) {
-  if (App.S.unlockAll || App.S.opened.includes(l.id) || l.idx === 0) return null;
+  if (App.S.unlockAll || l.idx === 0) return null;
+  if (App.S.place && App.S.place.need) return { kind: 'place' };
+  if (App.S.opened.includes(l.id)) return null;
   const prev = ALL[l.idx - 1];
   if (!starsOf(prev.id)) return { kind: 'prev', prev };
   const weak = lettersBefore(l).filter(id => !Mastery.ok(id)).map(id => LBY[id]);
   if (weak.length) return { kind: 'mastery', weak };
+  // Günü gelen tekrarlar yapılmadan yeni ders açılmaz
+  const due = Mastery.due();
+  if (due.length && !starsOf(l.id)) return { kind: 'due', due };
   return null;
+}
+/* Yoklamadan sonra açık dersler, gerçek bilgiye göre yeniden belirlenir (yıldızlar silinmez) */
+function recomputeOpened() {
+  const S = App.S;
+  S.opened = [ALL[0].id];
+  for (const l of ALL.slice(1)) { if (lockReason(l)) break; S.opened.push(l.id); }
 }
 const isUnlocked = l => !lockReason(l);
 const stageDone = st => st.lessons.every(l => starsOf(l.id) > 0);
@@ -145,7 +218,7 @@ function learnedLetters() {
 
 /* Günlük tekrar dersi: zayıf harfler önce */
 function reviewLesson(only) {
-  const weak = (only || Mastery.weak()).slice().sort((a, b) => Mastery.eff(a.id) - Mastery.eff(b.id)).slice(0, 5);
+  const weak = (only || Mastery.toReview()).slice().sort((a, b) => Mastery.eff(a.id) - Mastery.eff(b.id)).slice(0, 5);
   return { id: 'review', type: 'review', name: 'Günlük Tekrar', letters: weak.map(L => L.id), pool: learnedLetters(), review: true };
 }
 
@@ -313,6 +386,7 @@ function route() {
   const h = (location.hash || '').replace(/^#\/?/, '');
   Modal.close();
   if (h !== 'ders') { Runner.stop(); Runner.r = null; }
+  if (h !== 'yoklama') Placement.stop();
   if (!App.S.name) { renderWelcome(); return; }
   switch (h) {
     case 'alfabe': renderAlphabet(); break;
@@ -320,6 +394,8 @@ function route() {
     case 'oduller': renderRewards(); break;
     case 'ayarlar': renderSettings(); break;
     case 'karakter': renderCreator(); break;
+    case 'yoklama': Placement.mount(); break;
+    case 'rapor': renderReport(); break;
     case 'ders': Runner.mount(); break;
     default: renderHome();
   }
@@ -376,24 +452,50 @@ function masteryBar() {
   const done = LETTERS.filter(L => Mastery.ok(L.id)).length;
   return `<section class="mbar"><h3>🧠 Harf ustalığı <small>${done}/28 harf tam öğrenildi</small></h3>
     <div class="mgrid2" dir="rtl">${LETTERS.map(L => {
-      const m = Mastery.get(L.id), e = Mastery.eff(L.id), ok = Mastery.ok(L.id);
-      return `<span class="ml ${m ? (ok ? 'ok' : 'w') : 'off'}" title="${L.name}: %${e}">${arHtml(L.ch)}<i style="--p:${m ? e : 0}%"></i></span>`;
+      const m = Mastery.get(L.id), e = Mastery.eff(L.id), st = Mastery.status(L.id);
+      return `<span class="ml ${st === 'learn' ? 'w' : st}" title="${L.name}: %${e}${m && m.lv ? ' · tekrar: ' + Mastery.when(L.id) : ''}">${arHtml(L.ch)}<i style="--p:${m ? e : 0}%"></i></span>`;
     }).join('')}</div></section>`;
 }
 function reviewCard() {
-  const weak = Mastery.weak();
-  if (!weak.length) return '';
-  return `<section class="review-card"><div><b>🔁 Günlük Tekrar</b><small>Öğrenmen gereken harfler: ${weak.slice(0, 6).map(L => L.name).join(', ')}${weak.length > 6 ? '…' : ''}</small></div>
+  const list = Mastery.toReview();
+  if (!list.length || (App.S.place && App.S.place.need)) return '';
+  const due = list.filter(L => Mastery.isDue(L.id)).length;
+  return `<section class="review-card"><div><b>🔁 Günlük Tekrar <span class="cnt">${list.length} harf</span></b><small>${due ? `${due} harfin tekrar günü geldi. ` : ''}${list.slice(0, 6).map(L => L.name).join(', ')}${list.length > 6 ? '…' : ''}${due ? ' · Tekrar bitmeden yeni ders açılmaz.' : ''}</small></div>
     <button class="btn ok" id="rev">Tekrar et ▶</button></section>`;
+}
+function placeCard() {
+  const P = App.S.place;
+  if (!P || !P.need) return '';
+  const started = P.q && P.i > 0;
+  return `<section class="place-card"><span class="pc-ic">🧭</span><div><b>Seviye Yoklaması</b>
+    <small>Yeni sürümde harfleri gerçekten öğrenip öğrenmediğine bakıyoruz. Can kaybı yok, acele etme! Bildiğin harfler geçer, bilmediklerini birlikte çalışırız.</small></div>
+    <button class="btn ok" data-go="yoklama">${started ? 'Devam et ▶' : 'Başla ▶'}</button></section>`;
 }
 function startLesson(l) {
   const why = lockReason(l);
   if (why) {
     Sound.play('no');
     if (why.kind === 'prev') { toast('🔒 Önce "' + why.prev.name + '" dersini bitir!'); return; }
+    if (why.kind === 'place') {
+      Modal.open(`<div class="mascot">🧭</div><h2>Önce seviye yoklaması!</h2>
+        <p>Hangi harfleri bildiğine bakalım. Bildiğin harflerle devam eder, bilmediklerini birlikte öğreniriz.</p>
+        <div class="row"><button class="btn ghost" data-close>Kapat</button><button class="btn ok" id="pl">🧭 Başla</button></div>`, m => {
+        $('#pl', m).onclick = () => { Modal.close(); go('yoklama'); };
+      });
+      return;
+    }
+    if (why.kind === 'due') {
+      Modal.open(`<div class="mascot">🦉</div><h2>Önce bugünün tekrarı!</h2>
+        <p>Bu harflerin tekrar günü geldi. Unutmamak için önce onları tekrar et, sonra yeni derse geç.</p>
+        <div class="wk" dir="rtl">${why.due.map(L => `<span>${arHtml(L.ch, 'lg')}<small>${L.name}</small></span>`).join('')}</div>
+        <div class="row"><button class="btn ghost" data-close>Kapat</button><button class="btn ok" id="rv">🔁 Tekrar et</button></div>`, m => {
+        $('#rv', m).onclick = () => { Modal.close(); Runner.start(reviewLesson()); };
+      });
+      return;
+    }
     Modal.open(`<div class="mascot">🦉</div><h2>Önce bu harfleri öğrenelim!</h2>
-      <p>Yeni harflere geçmek için önceki harfleri <b>iki farklı günde</b> ve <b>%${MASTER_P}</b> doğrulukla bilmelisin.</p>
-      <div class="wk" dir="rtl">${why.weak.map(L => `<span>${arHtml(L.ch, 'lg')}<small>${L.name} · %${Mastery.eff(L.id)}${Mastery.get(L.id) && Mastery.get(L.id).d.length < MASTER_DAYS && Mastery.eff(L.id) >= MASTER_P ? ' · yarın tekrar' : ''}</small></span>`).join('')}</div>
+      <p>Yeni harflere geçmek için önceki harfleri <b>%${MASTER_P}</b> doğrulukla bilmeli ve <b>ertesi gün</b> yine bilmelisin.</p>
+      <div class="wk" dir="rtl">${why.weak.map(L => { const m = Mastery.get(L.id); return `<span>${arHtml(L.ch, 'lg')}<small>${L.name} · %${Mastery.eff(L.id)}${m && m.lv === 1 && !Mastery.isDue(L.id) && Mastery.eff(L.id) >= MASTER_P ? ' · yarın tekrar' : ''}</small></span>`; }).join('')}</div>
       <div class="row"><button class="btn ghost" data-close>Kapat</button><button class="btn ok" id="rv">🔁 Tekrar et</button></div>`, m => {
       $('#rv', m).onclick = () => { Modal.close(); Runner.start(reviewLesson(why.weak)); };
     });
@@ -408,12 +510,18 @@ function renderHome() {
   const S = App.S;
   const cur = ALL.find(l => isUnlocked(l) && !starsOf(l.id));
   const next = cur || ALL[ALL.length - 1];
+  // Öğretmen gibi: önce yoklama, sonra günü gelen tekrar, sonra yeniden öğrenilecek harfler, sonra yeni ders
+  const relearn = STAGES[0].lessons.find(l => l.type === 'letters' && starsOf(l.id) && isUnlocked(l) && l.letters.some(id => Mastery.get(id) && !Mastery.ok(id) && Mastery.eff(id) < MASTER_P));
+  const mainBtn = (S.place && S.place.need) ? `<button class="btn yel" data-go="yoklama">🧭 Seviye yoklaması</button>`
+    : Mastery.due().length ? `<button class="btn yel" id="rev2">🔁 Bugünün tekrarı (${Mastery.due().length} harf)</button>`
+    : (relearn && (!cur || relearn.idx < cur.idx)) ? `<button class="btn yel" data-lesson="${relearn.id}">📖 Yeniden öğren: ${esc(relearn.name)}</button>`
+    : `<button class="btn yel" data-lesson="${next.id}">▶ ${cur ? 'Devam et' : 'Tekrar et'}: ${esc(next.name)}</button>`;
   const greet = U.pick([`Merhaba ${S.name}! Bugün ne öğrenelim?`, `Hoş geldin ${S.name}! Hadi başlayalım!`, `Seni gördüğüme çok sevindim ${S.name}!`]);
   appEl().innerHTML = topbar() + `<main>
     <section class="hero">
       <button class="hero-me" data-go="oduller">${heroBadge(S.avatar, 'lg', 'float')}<span class="hero-tag">${heroOf(S.avatar).n}</span></button>
       <div class="hero-r"><div class="bubble">${esc(greet)}</div>
-      <button class="btn yel" data-lesson="${next.id}">▶ ${cur ? 'Devam et' : 'Tekrar et'}: ${esc(next.name)}</button></div>
+      ${mainBtn}</div>
     </section>
     <nav class="quick">
       <button class="qbtn" data-go="alfabe"><span>🔤</span>Alfabe</button>
@@ -421,13 +529,14 @@ function renderHome() {
       <button class="qbtn" data-go="oduller"><span>🏆</span>Ödüllerim</button>
       <button class="qbtn" data-go="ayarlar"><span>⚙️</span>Ayarlar</button>
     </nav>
+    ${placeCard()}
     ${reviewCard()}
     ${masteryBar()}
     ${STAGES.map(st => stageHtml(st, cur)).join('')}
     <footer class="foot">🦉 Elif · Çocuklar için Arapça okuma · İlerlemen bu cihazda saklanır</footer>
   </main>`;
   $$('[data-lesson]').forEach(b => b.onclick = () => startLesson(lessonById(b.dataset.lesson)));
-  const rv = $('#rev'); if (rv) rv.onclick = () => { Sound.play('tap'); Runner.start(reviewLesson()); };
+  ['#rev', '#rev2'].forEach(k => { const rv = $(k); if (rv) rv.onclick = () => { Sound.play('tap'); Runner.start(reviewLesson()); }; });
   const c = $('.node.current');
   if (c && c.getBoundingClientRect().top > window.innerHeight) setTimeout(() => c.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
 }
@@ -503,12 +612,13 @@ const Runner = {
     r.exMiss = 0;
     const ctx = {
       correct: quiet => this.correct(quiet),
-      wrong: opt => this.wrong(opt || ex),
+      wrong: (opt, picked) => { logConfusion(ex, picked); this.wrong(opt || ex); },
       praise,
       done: () => {
         if (this.r !== r || r.i !== myI || r.finished) return;
         // İlk denemede, hatasız çözülen alıştırma harfin ustalığını artırır
         if (!r.exMiss && ex.letters) ex.letters.forEach(id => Mastery.hit(id));
+        const lg = dayLog(); lg.q++; if (!r.exMiss) lg.ok++;
         r.i++; this.step();
       }
     };
@@ -596,6 +706,7 @@ const Runner = {
       if (!r.mistakes && Math.random() < 0.35) res.sticker = grantSticker();
     }
     addCoins(r.coins + res.bonus);
+    dayLog().l++;
     bumpStreak();
     res.badges = checkBadges();
     App.save();
@@ -616,7 +727,7 @@ const Runner = {
       <div class="earn"><span class="chip big">🪙 +${res.coins + res.bonus}</span>${streakNow() ? `<span class="chip big">🔥 ${streakNow()} gün</span>` : ''}</div>
       ${res.sticker ? `<div class="newsticker"><p>Yeni çıkartma kazandın!</p><div class="stk">${res.sticker}</div></div>` : ''}
       ${r.lesson.letters && !res.park ? `<div class="mrow" dir="rtl">${r.lesson.letters.map(id => LBY[id]).filter(Boolean).map(L => `<span class="${Mastery.ok(L.id) ? 'ok' : ''}">${arHtml(L.ch, 'md')}<i style="--p:${Mastery.eff(L.id)}%"></i><small>%${Mastery.eff(L.id)}</small></span>`).join('')}</div>
-      <p class="note">${r.lesson.letters.every(id => Mastery.ok(id)) ? '🧠 Bu harfleri tam öğrendin!' : `🧠 Harfi tam öğrenmek için iki farklı günde %${MASTER_P} olmalı. Yarın tekrar et!`}</p>` : ''}
+      <p class="note">${r.lesson.letters.every(id => Mastery.ok(id)) ? '🧠 Bu harfleri öğrendin! Unutmaman için onları ileriki günlerde yeniden soracağım.' : `🧠 Harfi tam öğrenmek için %${MASTER_P}'e ulaş ve ertesi gün yine bil. Yarın tekrar et!`}</p>` : ''}
       ${res.badges.map(b => `<div class="newbadge"><span>${b.icon}</span><div><b>Yeni rozet: ${b.name}</b><small>${b.desc}</small></div></div>`).join('')}
       <div class="row wrap">
         <button class="btn ghost" data-go="${res.park ? 'park' : ''}">${res.park ? '🎮 Park' : '🗺️ Harita'}</button>
@@ -822,6 +933,7 @@ function renderSettings() {
     </div>
     <div class="panel parent">
       <h3>👨‍👩‍👧 Ebeveyn Alanı</h3>
+      <button class="btn ok" id="rpt">📊 Gelişim raporu</button>
       <label class="tog"><span>🔓 Tüm dersleri aç</span><input type="checkbox" id="ua" ${S.unlockAll ? 'checked' : ''}></label>
       <button class="btn ghost" id="bk">💾 Yedek kodu al / yedekten yükle</button>
       <button class="btn ghost" id="reset">🗑️ İlerlemeyi sıfırla</button>
@@ -834,6 +946,7 @@ function renderSettings() {
   $('#vtr').onchange = e => { st.voiceTr = e.target.checked; App.save(); if (st.voiceTr) Voice.tr('Sesli yönerge açık.'); };
   $('#rate').oninput = e => { st.rate = +e.target.value; App.save(); };
   $('#test').onclick = () => Voice.ar('أَ بَ تَ');
+  $('#rpt').onclick = () => parentGate(() => { Report.ok = true; go('rapor'); });
   $('#ua').onchange = e => {
     if (e.target.checked) {
       e.target.checked = false;

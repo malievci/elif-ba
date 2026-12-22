@@ -20,15 +20,31 @@ Her ders önce **tanıtım kartlarıyla** (dokun-dinle) başlar, ardından oyunl
 
 ### Ustalık sistemi – harfi öğrenmeden geçilmez
 - Her harfin bir **ustalık puanı** (0–100) vardır. İlk denemede doğru cevap **+12**, yanlış cevap **−20** puan.
-  Çalışılmayan harfin puanı 2 günden sonra her gün biraz düşer (unutma eğrisi).
-- Bir harf **en az 80 puan** ve **en az 2 farklı günde** doğru bilinince "öğrenildi" sayılır.
-- Yeni harf dersi, önceki derslerin bütün harfleri öğrenilmeden **açılmaz**. Kilitli derse dokununca hangi harflerin
-  eksik olduğu gösterilir ve **🔁 Tekrar et** ile o harflere özel tekrar dersi başlar. Ana sayfadaki tekrar kartı zayıf harfleri çalıştırır.
+  Tekrar günü 2 günden fazla geçen harfin puanı her gün biraz düşer (unutma eğrisi).
+- **Aralıklı tekrar:** harf 80 puana ulaştığı gün 1. basamağa çıkar; **ertesi gün** yine bilinirse "öğrenildi" sayılır.
+  Sonraki tekrarlar giderek seyrekleşir: **1 → 3 → 7 → 14 → 30 gün**. Hata yapılırsa takvim başa döner (ertesi gün yeniden sorulur);
+  puan 40'ın altına düşerse harf yeniden öğrenilmelidir.
+- Yeni harf dersi, önceki derslerin bütün harfleri öğrenilmeden **açılmaz**. Harekeler, kelimeler ve sonraki aşamalar için
+  **28 harfin hepsi** öğrenilmiş olmalıdır. **Günü gelen tekrarlar yapılmadan yeni ders açılmaz.**
+  Kilitli derse dokununca nedeni gösterilir ve **🔁 Tekrar et** ile o harflere özel tekrar dersi başlar.
+  Ana sayfadaki ana düğme sırayla şunu önerir: seviye yoklaması → bugünün tekrarı → yeniden öğrenilecek harf dersi → yeni ders.
+- **🧭 Seviye yoklaması:** eski sürümde dersleri bitirmiş ama harfleri gerçekten öğrenmemiş kullanıcılar için bir kez yapılır.
+  Çalışılmış her harf iki yolla sorulur (sesini duyup harfi bulma, benzer harfler şık olarak; harfi görüp adını bulma).
+  Can kaybı yoktur, yarıda bırakılırsa kaldığı yerden sürer. İkisini de bilen harf öğrenilmiş sayılır ve ertesi gün yeniden sorulur;
+  bilinmeyen harfler çalışılacak olarak işaretlenir. Açık dersler bu sonuca göre yeniden belirlenir; **yıldızlar ve ödüller silinmez.**
 - **Canlar:** her derste 3 (sınavlarda 2) can vardır. Yanlış cevap can götürür, doğru cevap gösterilir ve soru sona yeniden eklenir.
   Canlar biterse ders başarısız olur, **hiç ödül verilmez**.
 - **Rastgele seçim kazandırmaz:** seçenekler soru sesi bitmeden açılmaz; altın yalnızca **ilk denemede** doğru cevaba verilir.
   Yıldızlar hatasızlığa göre verilir (0 hata = 3 yıldız, 1 hata = 2 yıldız).
 - Oyun Parkı oyunları ve ejderha oyunu yalnızca **öğrenilmiş harfleri** kullanır.
+
+### 📊 Veli raporu
+Ayarlar → Ebeveyn Alanı → **Gelişim raporu** (ebeveyn doğrulamasıyla açılır):
+- Özet: sağlam, öğreniliyor, tekrar günü gelmiş ve başlanmamış harf sayıları ile o güne özel öneriler
+- Son 7 gün: günlük soru sayısı, çalışılan gün sayısı, ilk denemede doğru oranı, seri
+- En çok karıştırılan harf çiftleri (ب–ت, ص–ض gibi; yanlış seçimlerden kaydedilir)
+- Harf harf durum: ustalık yüzdesi, tekrar basamağı ve bir sonraki tekrar günü
+- Seviye yoklamasının sonucu ve yeniden yaptırma düğmesi
 
 ### Kazanımlar korunur
 İlerleme her açılışta yedeklenir (`elif-progress-prev`). Yeni sürümler eski kayıtları otomatik olarak yeni biçime taşır:
@@ -160,6 +176,7 @@ elif/
 │   ├── app.js               # Ekranlar, ders akışı, ustalık, ödüller, kayıt taşıma
 │   ├── heroart.js           # Özgün kahraman çizimleri (savaşçı, ninja, kuş – SVG)
 │   ├── creator.js           # Kahramanını Yap + aksesuar mağazası
+│   ├── learn.js             # Seviye yoklaması + veli gelişim raporu
 │   ├── sniper.js            # Keskin Nişancı (2D canvas)
 │   └── dragon.js            # 3D ejderha oyunu, ahır ve düello (ES modülü)
 ├── vendor/three/            # Three.js r160 (MIT)
