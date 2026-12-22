@@ -41,6 +41,8 @@ const HERO_ART = {
   'ar-rico': { kind: 'arena', id: 'rico' }, 'ar-spiko': { kind: 'arena', id: 'spiko' }, 'ar-korvex': { kind: 'arena', id: 'korvex' },
   'ar-fixie': { kind: 'arena', id: 'fixie' }, 'ar-turbo': { kind: 'arena', id: 'turbo' }, 'ar-nox': { kind: 'arena', id: 'nox' },
   'ar-meowi': { kind: 'arena', id: 'meowi' },
+  'ar-magma': { kind: 'arena', id: 'magma', cz: 0.5 }, 'ar-frost': { kind: 'arena', id: 'frost', cz: 0.45 }, 'ar-cyber': { kind: 'arena', id: 'cyber', cz: 0.45 },
+  'ar-echo': { kind: 'arena', id: 'echo', cz: 0.5 },
   'bd-penguin': { kind: 'bird', body: '#343a40', belly: '#ffffff', beak: '#fd7e14', crest: 'none', gear: 'viking', prop: 'axe', wingC: '#212529' },
   'bd-toucan': { kind: 'bird', body: '#212529', belly: '#ffe066', beak: '#ff922b', crest: 'tuft', gear: 'bandana', prop: 'spear', bigBeak: true },
   // Yeni savaşçılar
@@ -493,8 +495,7 @@ function arenaSVG(a, crop = false) {
   const top = b.y - P, bottom = b.y + b.height + P;
   let vb;
   if (crop) {
-    // Rozet: baş ve omuzlar (üstteki %62'lik bölüm), kare kadraj
-    const S = Math.max(b.width * 0.86, b.height * 0.62);
+    const S = b.height * (a.cz || 0.6);   // rozet: üst kısım (varsayılan %60), kare kadraj
     vb = [cx - S / 2, top, S, S];
   } else {
     // Kart: diğer kahramanlarla aynı en-boy oranı (210 × 262), ayaklar altta gölgenin üstünde

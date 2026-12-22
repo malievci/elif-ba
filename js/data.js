@@ -331,6 +331,11 @@ const HEROES = [
   { e: 'ar-zephyra', g: 'arena', n: 'Zephyra', t: 'Hasar Verici', r: 'epic', p: 95, c: ['#faa2c1', '#9d1b87'], s: [9, 8, 7] },
   { e: 'ar-turbo', g: 'arena', n: 'Turbo', t: 'Tank', r: 'epic', p: 100, c: ['#74c0fc', '#1c3f99'], s: [10, 6, 7] },
   { e: 'ar-korvex', g: 'arena', n: 'Korvex', t: 'Suikastçı', r: 'epic', p: 110, c: ['#91a7ff', '#17213c'], s: [8, 10, 7] },
+  // svg/gemini-svg.svg (Seri 3: Element ve Siber)
+  { e: 'ar-cyber', g: 'arena', n: 'Cyber', t: 'Keskin Nişancı', r: 'rare', p: 55, c: ['#4ade80', '#14532d'], s: [8, 7, 9] },
+  { e: 'ar-frost', g: 'arena', n: 'Frost', t: 'Kontrol / Buz', r: 'epic', p: 95, c: ['#7dd3fc', '#0369a1'], s: [7, 8, 9] },
+  { e: 'ar-echo', g: 'arena', n: 'Echo', t: 'Destek / Kalkan', r: 'epic', p: 100, c: ['#c084fc', '#4c1d95'], s: [6, 8, 10] },
+  { e: 'ar-magma', g: 'arena', n: 'Magma', t: 'Ağır Siklet / Tank', r: 'legend', p: 220, c: ['#ff922b', '#7f1d1d'], s: [10, 6, 8] },
   { e: 'ar-nox', g: 'arena', n: 'Nox', t: 'Hasar Verici', r: 'legend', p: 210, c: ['#d0bfff', '#54249c'], s: [10, 8, 9] },
   { e: 'ar-vexa', g: 'arena', n: 'Vexa', t: 'Suikastçı', r: 'legend', p: 230, c: ['#b197fc', '#2b1a5c'], s: [9, 10, 9] }
 ];
