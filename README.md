@@ -156,6 +156,12 @@ Cihazda Arapça ses yoksa *Ayarlar* sayfası nasıl ekleneceğini anlatır:
 - **iPhone / iPad:** Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler › Arapça
 - **Windows:** Ayarlar › Zaman ve dil › Konuşma › Ses ekle › Arapça
 
+### Harf adı kayıtları (`sounds/`)
+28 harfin adı (Elif, Be, Te, Se, Cim…) `sounds/` klasöründeki kayıtlarla seslendirilir; bu kayıtlar `audio/` içindeki
+üretilmiş harf adlarının yerine geçer. Eşleme `js/sound.js` içindeki `LETTER_SOUNDS` tablosundadır (harf kimliği → dosya adı).
+Heceler, kelimeler, cümleler ve Türkçe yönergeler `audio/` kayıtlarıyla çalmaya devam eder.
+`28_hamzah` ve `29_laaa` (Hemze, Lamelif) şimdilik kullanılmıyor. Sitede yalnızca MP3'ler kullanılır; WAV kopyaları depoya eklenmez.
+
 ### Kendi ses kayıtlarınızı eklemek (isteğe bağlı)
 Daha doğal bir telaffuz için kendi kayıtlarınızı kullanabilirsiniz. Dosyaları `audio/` klasörüne koyun
 ve `audio/manifest.json` içinde **ekranda görünen Arapça metni** dosya adıyla eşleyin:

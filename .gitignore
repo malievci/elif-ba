@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+
+# Harf kayıtlarının WAV kopyaları (sitede MP3 kullanılır)
+sounds/*.wav

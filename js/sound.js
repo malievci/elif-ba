@@ -47,6 +47,15 @@ const Sound = {
 /* Arapça harf adı yazımı → Türkiye'deki okunuşu (ör. بَاء → Be) */
 const NAME_OF = Object.fromEntries(LETTERS.map(L => [L.arName, L.name]));
 
+/* Harf adlarının seslendirmesi: sounds/ klasöründeki kayıtlar (Türkiye'deki elif-ba okunuşu: Elif, Be, Te…).
+   Harf kimliği → dosya adı (uzantısız). 28_hamzah ve 29_laaa (Hemze, Lamelif) şimdilik kullanılmıyor. */
+const LETTER_SOUNDS = {
+  alif: '1_alif', ba: '2_baa', ta: '3_taa', tha: '4_thaa', jim: '5_jeem', hha: '6_haa', kha: '7_khaa',
+  dal: '8_daal', dhal: '9_zaal', ra: '10_raa', zay: '11_zaa', sin: '12_seen', shin: '13_sheen', sad: '14_saad',
+  dad: '15_daad', tta: '16_taah', zza: '17_zhaa', ayn: '18_ain', ghayn: '19_ghain', fa: '20_faa', qaf: '21_qaaf',
+  kaf: '22_kaaf', lam: '23_laam', mim: '24_meem', nun: '25_noon', ha: '26_haah', waw: '27_waw', ya: '30_yaa'
+};
+
 const Voice = {
   hasSynth: 'speechSynthesis' in window,
   arVoice: null, trVoice: null, map: {}, token: 0, cur: null, lastCancel: 0, unlocked: false, checked: false,
@@ -66,9 +75,12 @@ const Voice = {
       setTimeout(() => { load(); this.checked = true; }, 2000);
     }
     // İsteğe bağlı kayıtlı sesler: audio/manifest.json → { "بَ": "ba.mp3", ... }
+    // Harf adlarında sounds/ klasöründeki kayıtlar önceliklidir (manifest gelmese de çalışır)
+    const own = () => { const o = {}; LETTERS.forEach(L => { if (LETTER_SOUNDS[L.id]) o[L.arName] = 'sounds/' + LETTER_SOUNDS[L.id] + '.mp3'; }); return o; };
+    this.map = own();
     fetch('audio/manifest.json', { cache: 'no-cache' })
       .then(r => (r.ok ? r.json() : {}))
-      .then(m => { this.map = m || {}; })
+      .then(m => { this.map = Object.assign({}, m || {}, own()); })
       .catch(() => {});
   },
 
@@ -115,7 +127,7 @@ const Voice = {
 
   file(f, rate = 1) {
     return new Promise(res => {
-      const a = new Audio('audio/' + f);
+      const a = new Audio(f.startsWith('sounds/') ? f : 'audio/' + f);
       a.playbackRate = rate; a.preservesPitch = true;
       this.cur = a;
       a.onended = res; a.onerror = res;
