@@ -732,7 +732,14 @@ textarea.inp.code { font-family: ui-monospace, monospace; font-size: .75rem; wor
 .dg-st em { font-style: normal; font-weight: 700; }
 .dg-st i { display: block; height: 6px; border-radius: 4px; background: var(--a); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
 .dg-pr { font-weight: 800; color: var(--pri); font-size: .9rem; margin-top: 2px; }
-.dg-modes { display: flex; gap: 8px; width: 100%; }
+.dg-mini { width: 78px; height: 62px; }
+.dg-dr.lock .dg-mini { filter: saturate(.5) brightness(.85); }
+.dg-helpers .dg-pr { margin-top: auto; }
+.dg-team { display: flex; gap: 14px; justify-content: center; font-weight: 800; }
+.dg-team span { display: flex; flex-direction: column; align-items: center; }
+#dg .dg-pop { z-index: 2; }
+.dg-modes { display: flex; gap: 8px; width: 100%; position: sticky; bottom: -22px; z-index: 1; padding: 6px 0 12px; background: #fff; }
+@media (max-width: 480px) { .dg-panel .dg-modes .btn { font-size: 1.05rem; padding: 10px 8px; white-space: nowrap; } }
 .dg-modes .btn { flex: 1; }
 .dg-help { font-size: .9rem !important; color: #555; }
 .dg-lives { white-space: nowrap; } .dg-lives i { font-style: normal; opacity: .45; }

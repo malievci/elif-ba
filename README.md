@@ -77,6 +77,9 @@ Galata Kulesi, Kız Kulesi, Rumeli Hisarı, vapurlar, martılar, gün batımı v
   martıya çarpmak yavaşlatır. Köprülerin altından ya da ana kablonun üstünden geçilebilir.
 - **Ejderha Ahırı:** 6 ejderha (Kızıl Alev, Buz Kanat, Zümrüt Pençe, Fırtına, Kaya Zırh, Altın Güneş).
   Hız, çeviklik, ateş, zırh (çarpmaya dayanma) ve mıknatıs (halkayı kolay yakalama) güçleri farklıdır; altınla satın alınır.
+- **🐣 Yardımcı Ejderhalar:** uçuştan önce en çok 2 yavru ejderha seçilir, ana ejderhanın yanında uçarlar. Kıvılcım (+3 puan,
+  düelloda ateş) ve Pamuk (martı kovalar) ücretsizdir; Işıltı (erken ipucu), Tosbik (+1 zırh), Filiz (5 doğruda 1 can) ve
+  Zerrin (%25 fazla altın) altınla alınır.
 - **⚔️ Düello:** başka renkte bir rakip ejderha da harfi arar. Rakipten önce doğru halkadan geçen turu alır.
   🔥 ATEŞ (F tuşu) ile rakibi sersemletebilirsin; rakip de sana ateş eder. Düelloyu kazanmak +10 altın.
 - Yön: alttaki **sanal klavye** (▲ ◀ ▼ ▶, 💨 HIZ, 🔥 ATEŞ, 🔊 Harf), klavyedeki ok/WASD tuşları ve Boşluk, ya da ekranı sürüklemek.

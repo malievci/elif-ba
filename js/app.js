@@ -12,6 +12,7 @@ const DEF = () => ({
   avatars: AVATARS.filter(a => !a.p).map(a => a.e), badges: [],
   streak: { count: 0, last: '' }, traced: 0, unlockAll: false,
   mastery: {}, place: null, conf: {}, log: {}, opened: [], pages: [], acc: [], custom: null, dragons: ['ember'], dragon: 'ember',
+  minis: ['spark', 'cloud'], miniSel: ['spark', 'cloud'],
   settings: { sfx: true, voiceTr: true, rate: 0.8 }
 });
 
@@ -68,7 +69,7 @@ const App = {
       this.S = Object.assign(d, raw || {});
       this.S.settings = Object.assign(DEF().settings, (raw && raw.settings) || {});
       ['stars', 'mastery', 'conf', 'log'].forEach(k => { if (!this.S[k] || typeof this.S[k] !== 'object') this.S[k] = {}; });
-      ['stickers', 'avatars', 'badges', 'opened', 'pages', 'acc', 'dragons'].forEach(k => { if (!Array.isArray(this.S[k])) this.S[k] = []; });
+      ['stickers', 'avatars', 'badges', 'opened', 'pages', 'acc', 'dragons', 'minis', 'miniSel'].forEach(k => { if (!Array.isArray(this.S[k])) this.S[k] = []; });
       if (raw) { this.S.ver = raw.ver || 1; migrate(this.S); } else this.S.ver = SAVE_VER;
       // Eski karakterleri yeni kahramanlara taşı
       const valid = new Set([...HEROES.map(h => h.e), ...(this.S.custom ? ['custom'] : [])]);
