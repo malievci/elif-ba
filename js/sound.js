@@ -58,7 +58,7 @@ const LETTER_SOUNDS = {
 
 const Voice = {
   hasSynth: 'speechSynthesis' in window,
-  arVoice: null, trVoice: null, map: {}, token: 0, cur: null, lastCancel: 0, unlocked: false, checked: false,
+  arVoice: null, trVoice: null, map: {}, alt: {}, token: 0, cur: null, lastCancel: 0, unlocked: false, checked: false,
 
   init() {
     if (this.hasSynth) {
@@ -80,7 +80,7 @@ const Voice = {
     this.map = own();
     fetch('audio/manifest.json', { cache: 'no-cache' })
       .then(r => (r.ok ? r.json() : {}))
-      .then(m => { this.map = Object.assign({}, m || {}, own()); })
+      .then(m => { this.alt = m || {}; this.map = Object.assign({}, m || {}, own()); })
       .catch(() => {});
   },
 
@@ -125,13 +125,17 @@ const Voice = {
     });
   },
 
-  file(f, rate = 1) {
+  // alt: kayıt açılamazsa (eksik/bozuk dosya) yerine çalınacak yedek kayıt
+  file(f, rate = 1, alt = null) {
     return new Promise(res => {
       const a = new Audio(f.startsWith('sounds/') ? f : 'audio/' + f);
       a.playbackRate = rate; a.preservesPitch = true;
       this.cur = a;
-      a.onended = res; a.onerror = res;
-      a.play().catch(res);
+      const fail = () => {
+        if (alt && alt !== f && this.cur === a) this.file(alt, rate).then(res); else res();
+      };
+      a.onended = res; a.onerror = fail;
+      a.play().catch(() => { if (!a.error) res(); }); // yükleme hatasını onerror ele alır
     });
   },
 
@@ -139,7 +143,7 @@ const Voice = {
   arRate() { return Math.min(1.35, Math.max(0.7, (App.S.settings.rate || 0.8) / 0.8)); },
   _ar(t) {
     if (!t) return Promise.resolve();
-    if (this.map[t]) return this.file(this.map[t], NAME_OF[t] ? 1 : this.arRate());
+    if (this.map[t]) return this.file(this.map[t], NAME_OF[t] ? 1 : this.arRate(), this.alt[t]);
     // Kayıt yoksa harf adı Türkiye'deki okunuşuyla (Be, Te, Şın…) Türkçe sesle söylenir
     if (NAME_OF[t] && this.trVoice) return this.speak(NAME_OF[t], 'tr');
     return this.speak(t, 'ar');
