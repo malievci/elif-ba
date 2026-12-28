@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   Elif – Seviye yoklaması ve veli için gelişim raporu
+   Elif – Seviye yoklaması, veli ödevi ve gelişim raporu
    ========================================================= */
 
 /* ---------- Seviye yoklaması ----------
@@ -31,11 +31,16 @@ const Placement = {
       options: this.opts(t, 4).map(l => ({ v: l.id, html: `<span class="nm">${l.name}</span>` })) };
   },
 
+  // Kayıttan ya da yedekten gelen yarım yoklama kullanılabilir mi? (değilse baştan kurulur)
+  valid(P) {
+    return Array.isArray(P.q) && P.q.every(x => Array.isArray(x) && LETTERS.some(L => L.id === x[0]) && (x[1] === 1 || x[1] === 2)) &&
+      Number.isInteger(P.i) && P.i >= 0 && P.i <= P.q.length && !!P.res && typeof P.res === 'object';
+  },
   state() {
     const S = App.S;
     if (!S.place) S.place = { need: true };
     const P = S.place;
-    if (!P.q) {
+    if (!this.valid(P)) {
       const ls = this.letters();
       P.q = ls.map(L => [L.id, 1]);
       P.i = 0; P.res = {};
@@ -106,6 +111,7 @@ const Placement = {
     known.forEach(id => { S.mastery[id] = { p: 90, d: [today], t: now, lv: 1, due: dayStart(now) + DAY, lu: today, ok: true }; });
     miss.forEach(id => { S.mastery[id] = { p: 20, d: [], t: now, lv: 0, due: 0, ok: false }; });
     S.place = { need: false, at: now, known: known.length, total: ids.length, miss };
+    Redo.check();
     recomputeOpened();
     addCoins(10);
     App.save();
@@ -128,9 +134,162 @@ const Placement = {
   restart() { App.S.place = { need: true }; App.save(); go('yoklama'); }
 };
 
+/* ---------- Veli ödevi ("Tekrar çalıştır") ----------
+   Veli, anlaşılmadığını düşündüğü harfleri ve konuları seçer; çocuk önce onları bitirir.
+   Harf %80'e ulaşınca, konu en fazla 1 hatayla bitirilince ödevden çıkar ve geri eklenmez.
+   Hepsi bitince App.S.redoDone kutlama gösterilene kadar kayıtta durur.
+   App.S.redo = { at, letters: [harf id], lessons: [ders id] } ya da null */
+const REDO_P = 20, REDO_N = 4;   // başlangıç puanı, bir derste en çok harf
+const Redo = {
+  // Kayıttan ya da yedekten gelen değer: bilinmeyen ve yinelenen id'ler atılır
+  clean(r) {
+    if (!r || typeof r !== 'object') return null;
+    const only = (a, ids) => Array.isArray(a) ? ids.filter(id => a.includes(id)) : [];
+    const letters = only(r.letters, LETTERS.map(L => L.id)), lessons = only(r.lessons, ALL.map(l => l.id));
+    return letters.length || lessons.length ? { at: Number.isFinite(r.at) ? r.at : Date.now(), letters, lessons } : null;
+  },
+  active() { return !!App.S.redo; },
+  has(id) { const R = App.S.redo; return !!R && (R.letters.includes(id) || R.lessons.includes(id)); },
+  countOf(n, k) { return [n ? n + ' harf' : '', k ? k + ' konu' : ''].filter(Boolean).join(', '); },
+  count() { const R = App.S.redo; return R ? this.countOf(R.letters.length, R.lessons.length) : ''; },
+
+  // Veli yalnızca çocuğun çalıştığı harfleri ve bitirdiği konuları seçebilir
+  letters() { return Placement.letters(); },
+  lessons(st) { return st.lessons.filter(l => l.type !== 'letters' && starsOf(l.id)); },
+
+  assign(letters, lessons) {
+    const S = App.S, now = Date.now(), old = S.redo || { letters: [], lessons: [] };
+    const fresh = letters.filter(id => !old.letters.includes(id));
+    // O an açık olan dersler, puanlar düşmeden önce kalıcı açılır: ödev bitince çocuk kaldığı yerden sürdürür
+    ALL.forEach(l => { if (!S.opened.includes(l.id) && !baseLock(l)) S.opened.push(l.id); });
+    this.reask(fresh);
+    fresh.forEach(id => { S.mastery[id] = { p: REDO_P, d: [], t: now, lv: 0, due: 0, ok: false }; });
+    S.redo = this.clean({ at: now, letters: old.letters.concat(letters), lessons: old.lessons.concat(lessons) });
+    S.redoDone = false;
+    App.save();
+  },
+  cancel() { App.S.redo = null; App.save(); },
+  // Yarım kalmış yoklamada bu harflerin ödevden önceki cevapları sayılmaz: 1. turdan yeniden sorulur
+  reask(ids) {
+    const P = App.S.place;
+    if (!P || !P.need || !Placement.valid(P)) return;
+    ids.forEach(id => {
+      P.i -= P.q.slice(0, P.i).filter(x => x[0] === id).length;
+      P.q = P.q.filter(x => x[0] !== id).concat([[id, 1]]);
+      delete P.res[id];
+    });
+  },
+
+  // Tamamlananları çıkarır; doneLesson: az önce başarıyla bitirilen ders
+  check(doneLesson) {
+    const R = App.S.redo; if (!R) return;
+    const letters = R.letters.filter(id => Mastery.eff(id) < MASTER_P), lessons = R.lessons.filter(id => id !== doneLesson);
+    if (letters.length === R.letters.length && lessons.length === R.lessons.length) return;
+    if (letters.length || lessons.length) App.S.redo = { at: R.at, letters, lessons };
+    else { App.S.redo = null; App.S.redoDone = true; }
+    App.save();
+  },
+
+  // Sıradaki ödev dersi: önce harfler (tanıtım kartları + alıştırma), sonra konular
+  next() {
+    const R = App.S.redo, ls = R.letters.slice(0, REDO_N);
+    if (!ls.length) { const l = lessonById(R.lessons[0]); return { title: l.name, lesson: l }; }
+    const title = ls.map(id => LBY[id].name).join(', ');
+    return { title, lesson: { id: 'redo', type: 'letters', name: 'Ödev: ' + title, letters: ls, pool: learnedLetters(), review: true, redo: true } };
+  },
+  // Kilit denetiminden geçmez: ödevdeki ders her zaman başlatılabilir
+  start() { if (this.active()) Runner.start(this.next().lesson); else go(''); },
+
+  // full: velinin gördüğü tam liste; çocuk kısa listeyi görür
+  listHtml(full) {
+    const R = App.S.redo, items = [
+      ...R.letters.map(id => LBY[id]).map(L => `<span>${arHtml(L.ch, 'lg')}<small>${L.name}${full ? ' · %' + Mastery.eff(L.id) : ''}</small></span>`),
+      ...R.lessons.map(lessonById).map(l => `<span class="wk-t"><small>📘 ${esc(l.name)}</small></span>`)];
+    const more = full ? 0 : Math.max(0, items.length - 6);
+    return `<div class="wk">${items.slice(0, items.length - more).join('')}${more ? `<span class="wk-t"><small>+${more} tane daha</small></span>` : ''}</div>`;
+  }
+};
+
+/* Rapordaki "Tekrar çalıştır" paneli */
+function redoPanel() {
+  if (typeof baseLock === 'undefined') return '';   // önbellekten eski app.js geldiyse ödev bu açılışta kapalı
+  const S = App.S, ids = Redo.letters().map(L => L.id);
+  const box = (id, inner, off, tag) => `<label class="rd-i ${off ? 'off' : ''}"><input type="checkbox" value="${id}" ${off ? 'disabled' : ''}>${inner}<small>${tag}</small></label>`;
+  const topics = STAGES.map(st => ({ st, ls: Redo.lessons(st) })).filter(x => x.ls.length);
+  return `<div class="panel" id="rd">
+    <h3 id="rdh" tabindex="-1">🎒 Tekrar çalıştır</h3>
+    <p class="note">Anlaşılmadığını düşündüğünüz harfleri ya da konuları seçin. Çocuğunuz önce bunları yeniden çalışır, sonra yeni derslere geçer.</p>
+    ${Redo.active() ? `<div class="rd-now"><b>Etkin ödev · kalan: ${Redo.count()}</b>${Redo.listHtml(true)}
+      ${S.place && S.place.need ? '<p class="note">Önce seviye yoklaması yapılacak, ödev ondan sonra başlayacak.</p>' : ''}
+      <p class="note">Aşağıdan yapacağınız yeni seçim bu ödeve eklenir.</p>
+      <button class="btn ghost sm" id="rdx">✕ Ödevi iptal et</button></div>` : ''}
+    <fieldset class="rd-f" id="rdl"><legend>🔤 Harfler</legend>
+      ${ids.length ? '<button class="btn yel sm" id="rdw">Zayıf harfleri seç</button>' : '<p class="note">Henüz çalışılmış harf yok.</p>'}
+      <div class="rd-g">${LETTERS.map(L => {
+        const known = ids.includes(L.id), on = Redo.has(L.id);
+        return box(L.id, `${arHtml(L.ch, 'lg')}<b>${L.name}</b>`, !known || on, on ? 'Ödevde' : known ? '%' + Mastery.eff(L.id) : 'Çalışılmadı');
+      }).join('')}</div></fieldset>
+    <div id="rdt">${topics.length ? topics.map(({ st, ls }) => `<fieldset class="rd-f"><legend>${st.icon} ${st.title}</legend>
+      <div class="rd-g wide">${ls.map(l => box(l.id, `<b>${esc(l.name)}</b>`, Redo.has(l.id), Redo.has(l.id) ? 'Ödevde' : '★'.repeat(starsOf(l.id)))).join('')}</div></fieldset>`).join('')
+      : '<p class="note">Bitirilen konular (sınavlar, şekiller, harekeler, kelimeler…) burada listelenir. Harf dersleri için yukarıdan harf seçin.</p>'}</div>
+    <button class="btn ok" id="rdgo" disabled>Seçim yapın</button>
+  </div>`;
+}
+
+function bindRedoPanel() {
+  if (!$('#rd')) return;
+  const root = $('#rd'), go1 = $('#rdgo'), S = App.S;
+  const picked = k => $$(k + ' input:checked', root).map(x => x.value);
+  const upd = () => {
+    const n = Redo.countOf(picked('#rdl').length, picked('#rdt').length);
+    go1.disabled = !n;
+    go1.textContent = n ? `🎒 ${Redo.active() ? 'Ödeve ekle' : 'Tekrar çalıştır'} (${n})` : 'Seçim yapın';
+  };
+  root.addEventListener('change', upd);
+  const w = $('#rdw');
+  if (w) w.onclick = () => {
+    const weak = $$('#rdl input:not(:disabled)').filter(x => Mastery.eff(x.value) < MASTER_P);
+    weak.forEach(x => { x.checked = true; });
+    toast(weak.length ? `${weak.length} zayıf harf seçildi` : `%${MASTER_P}'in altında başka harf yok`);
+    upd();
+  };
+  go1.onclick = () => {
+    const ls = picked('#rdl'), ts = picked('#rdt');
+    Modal.open(`<h2>${Redo.active() ? 'Ödeve eklensin mi?' : 'Ödev verilsin mi?'}</h2>
+      <div class="rd-ask">
+        ${ls.length ? `<p><b>Harfler:</b> ${ls.map(id => LBY[id].name).join(', ')}</p>` : ''}
+        ${ts.length ? `<p><b>Konular:</b> ${ts.map(id => esc(lessonById(id).name)).join(' · ')}</p>` : ''}
+        <ul>
+          ${ls.length ? `<li>Seçilen harflerin ustalık puanı <b>%${REDO_P}</b> olur; her harf %${MASTER_P}'e ulaşınca ödevden çıkar.</li>` : ''}
+          ${ts.length ? '<li>Seçilen konular en fazla 1 hatayla bitirilince ödevden çıkar.</li>' : ''}
+          <li>${S.unlockAll ? '"Tüm dersleri aç" ayarı açık olduğu için dersler kilitlenmez; ödev ana sayfada görünür.' : 'Ödev bitene kadar <b>yeni ders açılmaz</b>. Bitirilmiş dersler oynanabilir.'}</li>
+          ${S.unlockAll ? '' : '<li>Şu anda açık olan dersler, ödev bitince ya da iptal edilince yine açık olur.</li>'}
+          <li>Yıldız, altın, çıkartma ve rozetler <b>silinmez</b>.</li>
+        </ul>
+      </div>
+      <div class="row"><button class="btn ghost" data-close>Vazgeç</button><button class="btn ok" id="rdy">Onayla</button></div>`, m => {
+      $('#rdy', m).onclick = () => { Redo.assign(ls, ts); Modal.close(); toast('🎒 Ödev verildi'); Report.redo = true; renderReport(); };
+    });
+  };
+  const x = $('#rdx');
+  if (x) x.onclick = () => Modal.open(`<h2>Ödev iptal edilsin mi?</h2>
+    <p>Kalan harf ve konular ödevden çıkar; ödev verilirken açık olan dersler yeniden açılır.</p>
+    <p><b>Harflerin düşen ustalık puanı geri gelmez;</b> bu harfler günlük tekrarda yeniden çalışılır.</p>
+    <div class="row"><button class="btn ghost" data-close>Vazgeç</button><button class="btn" id="rdc">İptal et</button></div>`, m => {
+    $('#rdc', m).onclick = () => { Redo.cancel(); Modal.close(); toast('Ödev iptal edildi'); Report.redo = true; renderReport(); };
+  });
+  // Ayarlardaki düğmeden gelindiyse ya da panel yenilendiyse doğrudan panele kaydır
+  if (Report.redo) {
+    Report.redo = false;
+    setTimeout(() => { const h = $('#rdh'); if (h) { h.focus({ preventScroll: true }); $('#rd').scrollIntoView({ block: 'start' }); } }, 0);
+  }
+}
+
 /* ---------- Veli raporu ---------- */
-const Report = { ok: false };
+const Report = { ok: false, redo: false };   // redo: açılınca "Tekrar çalıştır" paneline kaydır
 const WD = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+
+const numOf = v => Number.isFinite(+v) ? +v : 0;   // yedekten gelen değer metin olabilir
 
 function renderReport() {
   if (!Report.ok) { go('ayarlar'); return; }   // ebeveyn doğrulaması ayarlardan yapılır
@@ -185,6 +344,7 @@ function renderReport() {
       </div>
       <ul class="rp-tips">${tips.map(t => `<li>${t}</li>`).join('')}</ul>
     </div>
+    ${redoPanel()}
     <div class="panel">
       <h3>📅 Son 7 gün</h3>
       <div class="rp-week">${days.map(d => `<div class="dcol"><span class="dbar"><i style="height:${Math.round(100 * d.q / maxQ)}%"></i></span><b>${d.q || ''}</b><small>${d.lbl}</small></div>`).join('')}</div>
@@ -202,11 +362,12 @@ function renderReport() {
     </div>
     <div class="panel">
       <h3>🧭 Seviye yoklaması</h3>
-      <p>${S.place && S.place.at ? `Son yoklama: <b>${new Date(S.place.at).toLocaleDateString('tr-TR')}</b> · ${S.place.total} harften ${S.place.known} tanesi biliniyordu.` : (S.place && S.place.need ? 'Yoklama henüz yapılmadı.' : 'Yoklama yapılmadı.')}</p>
+      <p>${S.place && S.place.at ? `Son yoklama: <b>${new Date(numOf(S.place.at)).toLocaleDateString('tr-TR')}</b> · ${numOf(S.place.total)} harften ${numOf(S.place.known)} tanesi biliniyordu.` : (S.place && S.place.need ? 'Yoklama henüz yapılmadı.' : 'Yoklama yapılmadı.')}</p>
       <button class="btn ghost" id="rpl">🧭 Yoklamayı yeniden yaptır</button>
       <p class="note">Yeniden yoklama, harflerin durumunu çocuğun cevaplarına göre günceller; yoklama bitene kadar dersler bekler.</p>
     </div>
   </main>`;
+  bindRedoPanel();
   $('#rpl').onclick = () => Modal.open(`<h2>Yoklama yeniden yapılsın mı?</h2><p>Yıldızlar ve ödüller silinmez. Harflerin durumu çocuğun cevaplarına göre yenilenir.</p>
     <div class="row"><button class="btn ghost" data-close>Vazgeç</button><button class="btn ok" id="rpy">Başlat</button></div>`, m => {
     $('#rpy', m).onclick = () => { Modal.close(); Report.ok = false; Placement.restart(); };

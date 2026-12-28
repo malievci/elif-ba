@@ -27,7 +27,7 @@ Her ders önce **tanıtım kartlarıyla** (dokun-dinle) başlar, ardından oyunl
 - Yeni harf dersi, önceki derslerin bütün harfleri öğrenilmeden **açılmaz**. Harekeler, kelimeler ve sonraki aşamalar için
   **28 harfin hepsi** öğrenilmiş olmalıdır. **Günü gelen tekrarlar yapılmadan yeni ders açılmaz.**
   Kilitli derse dokununca nedeni gösterilir ve **🔁 Tekrar et** ile o harflere özel tekrar dersi başlar.
-  Ana sayfadaki ana düğme sırayla şunu önerir: seviye yoklaması → bugünün tekrarı → yeniden öğrenilecek harf dersi → yeni ders.
+  Ana sayfadaki ana düğme sırayla şunu önerir: seviye yoklaması → veli ödevi → bugünün tekrarı → yeniden öğrenilecek harf dersi → yeni ders.
 - **🧭 Seviye yoklaması:** eski sürümde dersleri bitirmiş ama harfleri gerçekten öğrenmemiş kullanıcılar için bir kez yapılır.
   Çalışılmış her harf iki yolla sorulur (sesini duyup harfi bulma, benzer harfler şık olarak; harfi görüp adını bulma).
   Can kaybı yoktur, yarıda bırakılırsa kaldığı yerden sürer. İkisini de bilen harf öğrenilmiş sayılır ve ertesi gün yeniden sorulur;
@@ -45,6 +45,19 @@ Ayarlar → Ebeveyn Alanı → **Gelişim raporu** (ebeveyn doğrulamasıyla aç
 - En çok karıştırılan harf çiftleri (ب–ت, ص–ض gibi; yanlış seçimlerden kaydedilir)
 - Harf harf durum: ustalık yüzdesi, tekrar basamağı ve bir sonraki tekrar günü
 - Seviye yoklamasının sonucu ve yeniden yaptırma düğmesi
+- **🎒 Tekrar çalıştır:** anlaşılmadığı düşünülen harfleri ve konuları çocuğa ödev olarak verme (aşağıda)
+
+#### 🎒 Tekrar çalıştır (veli ödevi)
+Veli, çocuğun çalıştığı harfleri ve bitirdiği konuları işaretleyip onaylar; çalışılmamış harf seçilemez,
+**Zayıf harfleri seç** 80 puanın altındakileri işaretler.
+- Seçilen harflerin ustalık puanı 20 olur. **Yıldız, altın, çıkartma ve rozetler silinmez.**
+- Ana sayfada ödev kartı çıkar, ana düğme ödevi başlatır. Önce harfler gelir (en çok 4 harflik dersler: tanıtım kartları + alıştırma), sonra konular.
+- Ödev bitene kadar **yıldızı olmayan dersler kilitlenir**; bitirilmiş dersler oynanabilir.
+  Ödev verildiği anda açık olan dersler kaydedilir; ödev bitince ya da iptal edilince yine açık olur. "Tüm dersleri aç" açıksa kilit yoktur, kart yine görünür.
+- Harf 80 puana ulaşınca (derste, Oyun Parkı'nda ya da yoklamada), konu en fazla 1 hatayla bitirilince ödevden çıkar; puan sonradan düşse de geri eklenmez.
+  Yarım kalmış yoklama varsa ödevdeki harfler yoklamada baştan sorulur.
+  Biten harfler ertesi gün normal tekrar takvimiyle yeniden sorulur.
+- Etkin ödev raporda görünür: yeni seçim ödeve eklenir, **Ödevi iptal et** ödev kilidini kaldırır ama düşen ustalık puanını geri getirmez.
 
 ### Kazanımlar korunur
 İlerleme her açılışta yedeklenir (`elif-progress-prev`). Yeni sürümler eski kayıtları otomatik olarak yeni biçime taşır:
@@ -197,7 +210,7 @@ elif/
 │   ├── app.js               # Ekranlar, ders akışı, ustalık, ödüller, kayıt taşıma
 │   ├── heroart.js           # Özgün kahraman çizimleri (savaşçı, ninja, kuş – SVG)
 │   ├── creator.js           # Kahramanını Yap + aksesuar mağazası
-│   ├── learn.js             # Seviye yoklaması + veli gelişim raporu
+│   ├── learn.js             # Seviye yoklaması + veli ödevi + gelişim raporu
 │   ├── arena.js             # Arena Kahramanları çizimleri (tools/import_arena.py üretir)
 │   ├── arena-anim.js        # Parçalı kahraman çizimleri (tools/import_animated.py üretir)
 │   ├── sniper.js            # Keskin Nişancı (2D canvas)
@@ -256,5 +269,7 @@ Ardından tarayıcıda `http://localhost:8080` adresini açın.
 ## Ebeveyn alanı
 
 *Ayarlar › Ebeveyn Alanı* bölümünde (basit bir çarpma sorusuyla korunur):
+- Gelişim raporu
+- Harf ya da konu tekrar çalıştırma (veli ödevi)
 - Tüm dersleri açma
 - İlerlemeyi sıfırlama

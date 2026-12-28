@@ -189,15 +189,18 @@ const Lessons = {
     switch (l.type) {
       case 'letters': {
         const g = l.letters.map(id => LBY[id]);
-        const pool = LETTERS.slice(0, l.upto);
-        const popPool = pool.length > 4 ? U.sample(pool, 6).concat(g) : g;
-        const old = LETTERS.slice(0, l.upto - g.length);           // önceki derslerin harfleri
+        // Ödev dersinde (l.redo) harfler farklı gruplardan gelebilir: havuz, öğrenilmiş harflerdir
+        const pool = l.redo ? l.pool : LETTERS.slice(0, l.upto);
+        const popPool = l.redo || pool.length > 4 ? U.sample(pool, 6).concat(g) : g;
+        const old = l.redo ? pool.filter(L => !g.includes(L)) : LETTERS.slice(0, l.upto - g.length);   // önceki derslerin harfleri
+        // Eşleştirme en az 4 çift olsun; tamamlayan harflerin puanı değişmez
+        const pairs = l.redo ? g.concat(U.sample(old, Math.max(0, 4 - g.length))) : g;
         const withFam = g.filter(L => familyOf(L.id));
         return {
-          intro: g.map(L => ({ kind: 'letter', L })),
+          intro: g.map(L => ({ kind: 'letter', L, again: !!l.redo })),
           ex: [
             ...U.shuffle(g).map(L => Ex.letterListen(L, pool)),
-            Ex.letterMatch(g),
+            { ...Ex.letterMatch(pairs), letters: l.letters },
             ...U.shuffle(g).map(L => Ex.letterName(L, pool)),
             Ex.dotCount(U.pick(g)),
             ...U.sample(g, 2).map(L => Ex.letterLook(L, pool)),
@@ -372,7 +375,7 @@ const Cards = {
       case 'letter': {
         const L = c.L;
         html = `<div class="card">
-          <span class="tag">Yeni harf: ${L.name}</span>
+          <span class="tag">${c.again ? 'Hatırlayalım' : 'Yeni harf'}: ${L.name}</span>
           ${Memo.html(L)}
         </div>`;
         auto = () => Memo.mount(root, L);

@@ -11,7 +11,7 @@ const DEF = () => ({
   name: '', avatar: '🤺', coins: 0, coinsTotal: 0, stars: {}, stickers: [],
   avatars: AVATARS.filter(a => !a.p).map(a => a.e), badges: [],
   streak: { count: 0, last: '' }, traced: 0, unlockAll: false,
-  mastery: {}, place: null, conf: {}, log: {}, opened: [], pages: [], acc: [], custom: null, dragons: ['ember'], dragon: 'ember',
+  mastery: {}, place: null, redo: null, redoDone: false, conf: {}, log: {}, opened: [], pages: [], acc: [], custom: null, dragons: ['ember'], dragon: 'ember',
   minis: ['spark', 'cloud'], miniSel: ['spark', 'cloud'],
   settings: { sfx: true, voiceTr: true, rate: 0.8 }
 });
@@ -52,6 +52,25 @@ function migrate(S) {
   return S;
 }
 
+/* Veli ödevi (js/learn.js). Güncelleme sırasında önbellekten eski learn.js gelirse ödev özelliği o açılışta
+   kapalı kalır; kayıt ve içindeki ödev olduğu gibi korunur. */
+const Hw = typeof Redo !== 'undefined' ? Redo : { off: true, clean: r => r, active: () => false, has: () => false, check() {} };
+
+/* Bozuk ustalık kayıtlarını (yedekten gelebilir) onarır; yalnızca bozuk alan değişir */
+function repairMastery(M) {
+  const num = (v, d) => { const n = typeof v === 'string' && v.trim() ? +v : v; return Number.isFinite(n) ? n : d; };
+  Object.keys(M).forEach(id => {
+    const m = M[id];
+    if (!m || typeof m !== 'object' || Array.isArray(m)) { delete M[id]; return; }
+    if (!Number.isFinite(m.p)) m.p = num(m.p, 0);
+    if (!Array.isArray(m.d)) m.d = [];
+    if (!Number.isFinite(m.t)) m.t = num(m.t, Date.now());
+    // lv hiç yoksa dokunulmaz: eski sürüm kaydıdır, migrate doldurur
+    if (m.lv !== undefined && !(Number.isInteger(m.lv) && m.lv >= 0 && m.lv <= SR_MAX)) m.lv = 0;
+    if (m.due !== undefined && !Number.isFinite(m.due)) m.due = num(m.due, 0);
+  });
+}
+
 const App = {
   S: null,
   load() {
@@ -70,6 +89,9 @@ const App = {
       this.S.settings = Object.assign(DEF().settings, (raw && raw.settings) || {});
       ['stars', 'mastery', 'conf', 'log'].forEach(k => { if (!this.S[k] || typeof this.S[k] !== 'object') this.S[k] = {}; });
       ['stickers', 'avatars', 'badges', 'opened', 'pages', 'acc', 'dragons', 'minis', 'miniSel'].forEach(k => { if (!Array.isArray(this.S[k])) this.S[k] = []; });
+      repairMastery(this.S.mastery);
+      this.S.redo = Hw.clean(this.S.redo);
+      this.S.redoDone = this.S.redoDone === true;
       if (raw) { this.S.ver = raw.ver || 1; migrate(this.S); } else this.S.ver = SAVE_VER;
       // Eski karakterleri yeni kahramanlara taşı
       const valid = new Set([...HEROES.map(h => h.e), ...(this.S.custom ? ['custom'] : [])]);
@@ -131,6 +153,7 @@ const Mastery = {
       m.lu = today;
       if (m.lv >= 2) m.ok = true;
     }
+    Hw.check();
   },
   miss(id) {
     const m = this.rec(id), now = Date.now();
@@ -141,11 +164,11 @@ const Mastery = {
   },
   ok(id) { const m = this.get(id); return !!m && !!m.ok && this.eff(id) >= MASTER_P; },
   isDue(id) { const m = this.get(id); return !!m && m.lv >= 1 && Date.now() >= m.due; },
-  // Bugün tekrar edilmesi gereken: günü gelen ya da %80'in altında olan harfler
+  // Bugün tekrar edilmesi gereken: günü gelen ya da %80'in altında olan harfler (veli ödevindekiler ödev kartında durur)
   needs(id) { const m = this.get(id); return !!m && (this.isDue(id) || this.eff(id) < MASTER_P); },
   due() { return LETTERS.filter(L => this.isDue(L.id)); },
   weak() { return LETTERS.filter(L => this.get(L.id) && !this.ok(L.id)); },
-  toReview() { return LETTERS.filter(L => this.needs(L.id)); },
+  toReview() { return LETTERS.filter(L => this.needs(L.id) && !Hw.has(L.id)); },
   known() { return LETTERS.filter(L => this.get(L.id)); },
   status(id) {
     if (!this.get(id)) return 'off';
@@ -185,7 +208,14 @@ function lettersBefore(l) {
   return out;
 }
 function lockReason(l) {
-  if (App.S.unlockAll || l.idx === 0) return null;
+  if (App.S.unlockAll) return null;
+  // Veli ödevi varken bitirilmemiş dersler bekler, bitirilmişler hep oynanabilir (yoklama ödevden önce gelir)
+  if (Hw.active() && !(App.S.place && App.S.place.need)) return starsOf(l.id) ? null : { kind: 'redo' };
+  return baseLock(l);
+}
+/* "Tüm dersleri aç" ayarı ve veli ödevi hesaba katılmadan kilit nedeni */
+function baseLock(l) {
+  if (l.idx === 0) return null;
   if (App.S.place && App.S.place.need) return { kind: 'place' };
   if (App.S.opened.includes(l.id)) return null;
   const prev = ALL[l.idx - 1];
@@ -197,11 +227,12 @@ function lockReason(l) {
   if (due.length && !starsOf(l.id)) return { kind: 'due', due };
   return null;
 }
-/* Yoklamadan sonra açık dersler, gerçek bilgiye göre yeniden belirlenir (yıldızlar silinmez) */
+/* Yoklamadan sonra açık dersler, gerçek bilgiye göre yeniden belirlenir (yıldızlar silinmez).
+   Veli ödevi geçici bir kilittir; bu listeyi daraltmaz. */
 function recomputeOpened() {
   const S = App.S;
   S.opened = [ALL[0].id];
-  for (const l of ALL.slice(1)) { if (lockReason(l)) break; S.opened.push(l.id); }
+  for (const l of ALL.slice(1)) { if (!S.unlockAll && baseLock(l)) break; S.opened.push(l.id); }
 }
 const isUnlocked = l => !lockReason(l);
 const stageDone = st => st.lessons.every(l => starsOf(l.id) > 0);
@@ -394,6 +425,7 @@ function route() {
   Modal.close();
   if (h !== 'ders') { Runner.stop(); Runner.r = null; }
   if (h !== 'yoklama') Placement.stop();
+  if (h !== 'rapor') Report.ok = false;   // rapordan çıkınca ebeveyn doğrulaması yeniden istenir
   if (!App.S.name) { renderWelcome(); return; }
   switch (h) {
     case 'alfabe': renderAlphabet(); break;
@@ -478,6 +510,24 @@ function placeCard() {
     <small>Yeni sürümde harfleri gerçekten öğrenip öğrenmediğine bakıyoruz. Can kaybı yok, acele etme! Bildiğin harfler geçer, bilmediklerini birlikte çalışırız.</small></div>
     <button class="btn ok" data-go="yoklama">${started ? 'Devam et ▶' : 'Başla ▶'}</button></section>`;
 }
+function redoCard() {
+  if (!Hw.active() || (App.S.place && App.S.place.need)) return '';
+  return `<section class="redo-card"><span class="pc-ic">🎒</span><div><b>Sana özel ödev!</b>
+    <small>Bunları bir kez daha çalışıp iyice öğrenelim. Yapabilirsin! 💪</small></div>
+    ${Hw.listHtml()}
+    <button class="btn ok" id="rdo1">Hadi başla ▶</button></section>`;
+}
+/* Ödev ders dışında bittiyse (oyun, yoklama, yarıda bırakılan ders) kutlama burada çıkar */
+function redoCheer() {
+  if (!App.S.redoDone) return;
+  const seen = () => { if (App.S.redoDone) { App.S.redoDone = false; App.save(); } };
+  Modal.open(`<div class="mascot">🎉</div><h2>Ödevini bitirdin!</h2><p>Harika çalıştın!</p>
+    <div class="row"><button class="btn ok" data-close>Yaşasın!</button></div>`, m => {
+    m.addEventListener('click', () => { if (!Modal.el) seen(); });
+    setTimeout(() => { if (Modal.el === m) seen(); }, 600);   // görülmeden kapanırsa yeniden çıkar
+  });
+  confetti(); Sound.play('win');
+}
 function startLesson(l) {
   const why = lockReason(l);
   if (why) {
@@ -488,6 +538,15 @@ function startLesson(l) {
         <p>Hangi harfleri bildiğine bakalım. Bildiğin harflerle devam eder, bilmediklerini birlikte öğreniriz.</p>
         <div class="row"><button class="btn ghost" data-close>Kapat</button><button class="btn ok" id="pl">🧭 Başla</button></div>`, m => {
         $('#pl', m).onclick = () => { Modal.close(); go('yoklama'); };
+      });
+      return;
+    }
+    if (why.kind === 'redo') {
+      Modal.open(`<div class="mascot">🎒</div><h2>Önce ödevini bitirelim!</h2>
+        <p>Bunları bir kez daha birlikte çalışalım. Bitince kaldığın yerden devam edersin!</p>
+        ${Hw.listHtml()}
+        <div class="row"><button class="btn ghost" data-close>Kapat</button><button class="btn ok" id="rdo">🎒 Ödeve başla</button></div>`, m => {
+        $('#rdo', m).onclick = () => { Modal.close(); Hw.start(); };
       });
       return;
     }
@@ -516,10 +575,11 @@ function startLesson(l) {
 function renderHome() {
   const S = App.S;
   const cur = ALL.find(l => isUnlocked(l) && !starsOf(l.id));
-  const next = cur || ALL[ALL.length - 1];
-  // Öğretmen gibi: önce yoklama, sonra günü gelen tekrar, sonra yeniden öğrenilecek harfler, sonra yeni ders
+  const next = cur || ALL.slice().reverse().find(isUnlocked) || ALL[0];   // yeni ders yoksa oynanabilir son ders
+  // Öğretmen gibi: önce yoklama, sonra veli ödevi, sonra günü gelen tekrar, sonra yeniden öğrenilecek harfler, sonra yeni ders
   const relearn = STAGES[0].lessons.find(l => l.type === 'letters' && starsOf(l.id) && isUnlocked(l) && l.letters.some(id => Mastery.get(id) && !Mastery.ok(id) && Mastery.eff(id) < MASTER_P));
   const mainBtn = (S.place && S.place.need) ? `<button class="btn yel" data-go="yoklama">🧭 Seviye yoklaması</button>`
+    : Hw.active() ? `<button class="btn yel" id="rdo2">🎒 Ödevine başla: ${esc(Hw.next().title)}</button>`
     : Mastery.due().length ? `<button class="btn yel" id="rev2">🔁 Bugünün tekrarı (${Mastery.due().length} harf)</button>`
     : (relearn && (!cur || relearn.idx < cur.idx)) ? `<button class="btn yel" data-lesson="${relearn.id}">📖 Yeniden öğren: ${esc(relearn.name)}</button>`
     : `<button class="btn yel" data-lesson="${next.id}">▶ ${cur ? 'Devam et' : 'Tekrar et'}: ${esc(next.name)}</button>`;
@@ -537,6 +597,7 @@ function renderHome() {
       <button class="qbtn" data-go="ayarlar"><span>⚙️</span>Ayarlar</button>
     </nav>
     ${placeCard()}
+    ${redoCard()}
     ${reviewCard()}
     ${masteryBar()}
     ${STAGES.map(st => stageHtml(st, cur)).join('')}
@@ -544,6 +605,8 @@ function renderHome() {
   </main>`;
   $$('[data-lesson]').forEach(b => b.onclick = () => startLesson(lessonById(b.dataset.lesson)));
   ['#rev', '#rev2'].forEach(k => { const rv = $(k); if (rv) rv.onclick = () => { Sound.play('tap'); Runner.start(reviewLesson()); }; });
+  ['#rdo1', '#rdo2'].forEach(k => { const b = $(k); if (b) b.onclick = () => { Sound.play('tap'); Hw.start(); }; });
+  redoCheer();
   const c = $('.node.current');
   if (c && c.getBoundingClientRect().top > window.innerHeight) setTimeout(() => c.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
 }
@@ -684,7 +747,7 @@ const Runner = {
       </div></main>`;
     bindSay(appEl());
     setTimeout(() => Voice.tr('Kalplerin bitti. Dikkatlice dinleyip baştan deneyelim.'), 400);
-    $('#again').onclick = () => this.start(r.lesson, r.opts);
+    $('#again').onclick = () => { if (r.lesson.redo && Hw.active()) Hw.start(); else this.start(r.lesson, r.opts); };
   },
 
   askQuit() {
@@ -709,6 +772,7 @@ const Runner = {
       res.improved = stars > prev;
       res.bonus = res.improved ? stars * 3 + (res.first ? 10 : 0) : 0;
       if (stars > prev) S.stars[r.lesson.id] = stars;
+      if (stars >= 2) Hw.check(r.lesson.id);   // ödevdeki konu en fazla 1 hatayla bitince tamamlanır
       if (res.first || (stars === 3 && res.improved)) res.sticker = grantSticker();
     } else {
       res.bonus = r.mistakes ? 0 : 3;
@@ -718,6 +782,7 @@ const Runner = {
     dayLog().l++;
     bumpStreak();
     res.badges = checkBadges();
+    res.cheer = S.redoDone; S.redoDone = false;
     App.save();
     r.finished = true;
     r.result = res;
@@ -725,8 +790,8 @@ const Runner = {
   },
 
   showResult() {
-    const r = this.r, res = r.result;
-    const next = !res.park && !res.review && ALL[r.lesson.idx + 1];
+    const r = this.r, res = r.result, redo = Hw.active();
+    const next = !redo && !res.park && !res.review && ALL[r.lesson.idx + 1];
     const title = res.park ? 'Harika oynadın!' : U.pick(['Tebrikler!', 'Muhteşem!', 'Süpersin!', 'Aferin sana!']);
     appEl().innerHTML = `<main class="result">
       <div class="victory"><span class="rays"></span>${heroBadge(App.S.avatar, 'xl', 'win live ha-win')}</div>
@@ -736,18 +801,22 @@ const Runner = {
       <div class="earn"><span class="chip big">🪙 +${res.coins + res.bonus}</span>${streakNow() ? `<span class="chip big">🔥 ${streakNow()} gün</span>` : ''}</div>
       ${res.sticker ? `<div class="newsticker"><p>Yeni çıkartma kazandın!</p><div class="stk">${res.sticker}</div></div>` : ''}
       ${r.lesson.letters && !res.park ? `<div class="mrow" dir="rtl">${r.lesson.letters.map(id => LBY[id]).filter(Boolean).map(L => `<span class="${Mastery.ok(L.id) ? 'ok' : ''}">${arHtml(L.ch, 'md')}<i style="--p:${Mastery.eff(L.id)}%"></i><small>%${Mastery.eff(L.id)}</small></span>`).join('')}</div>
-      <p class="note">${r.lesson.letters.every(id => Mastery.ok(id)) ? '🧠 Bu harfleri öğrendin! Unutmaman için onları ileriki günlerde yeniden soracağım.' : `🧠 Harfi tam öğrenmek için %${MASTER_P}'e ulaş ve ertesi gün yine bil. Yarın tekrar et!`}</p>` : ''}
+      <p class="note">${r.lesson.redo ? `🧠 Harf %${MASTER_P}'e ulaşınca ödevden çıkar. Yarın bir kez daha soracağım.` : r.lesson.letters.every(id => Mastery.ok(id)) ? '🧠 Bu harfleri öğrendin! Unutmaman için onları ileriki günlerde yeniden soracağım.' : `🧠 Harfi tam öğrenmek için %${MASTER_P}'e ulaş ve ertesi gün yine bil. Yarın tekrar et!`}</p>` : ''}
+      ${redo ? `<p class="note">🎒 Ödevinde kalan: <b>${Hw.count()}</b></p>` : ''}
+      ${res.cheer ? '<div class="newbadge"><span>🎒</span><div><b>Ödevini bitirdin!</b><small>Harika çalıştın!</small></div></div>' : ''}
       ${res.badges.map(b => `<div class="newbadge"><span>${b.icon}</span><div><b>Yeni rozet: ${b.name}</b><small>${b.desc}</small></div></div>`).join('')}
       <div class="row wrap">
         <button class="btn ghost" data-go="${res.park ? 'park' : ''}">${res.park ? '🎮 Park' : '🗺️ Harita'}</button>
-        <button class="btn yel" id="again">🔁 Tekrar</button>
+        ${redo && r.lesson.redo ? '' : '<button class="btn yel" id="again">🔁 Tekrar</button>'}
+        ${redo ? '<button class="btn ok" id="rdo">🎒 Ödeve devam ▶</button>' : ''}
         ${next ? `<button class="btn ok" id="nextL">${isUnlocked(next) ? 'Sonraki ▶' : '🔒 Sonraki'}</button>` : ''}
       </div>
     </main>`;
     confetti();
     Sound.play('win');
     setTimeout(() => Voice.tr(res.park ? 'Harika oynadın!' : 'Tebrikler! Çok güzel çalıştın.'), 500);
-    $('#again').onclick = () => this.start(r.lesson, r.opts);
+    const ag = $('#again'); if (ag) ag.onclick = () => this.start(r.lesson, r.opts);
+    const rd = $('#rdo'); if (rd) rd.onclick = () => { Sound.play('tap'); Hw.start(); };
     const n = $('#nextL'); if (n) n.onclick = () => startLesson(next);
   }
 };
@@ -804,6 +873,7 @@ function renderPark() {
     Sound.play('tap');
     startPark(g.id);
   });
+  redoCheer();
 }
 
 async function startDragon() {
@@ -943,6 +1013,7 @@ function renderSettings() {
     <div class="panel parent">
       <h3>👨‍👩‍👧 Ebeveyn Alanı</h3>
       <button class="btn ok" id="rpt">📊 Gelişim raporu</button>
+      ${Hw.off ? '' : '<button class="btn yel" id="rdp">🎒 Harf ya da konu tekrar çalıştır</button>'}
       <label class="tog"><span>🔓 Tüm dersleri aç</span><input type="checkbox" id="ua" ${S.unlockAll ? 'checked' : ''}></label>
       <button class="btn ghost" id="bk">💾 Yedek kodu al / yedekten yükle</button>
       <button class="btn ghost" id="reset">🗑️ İlerlemeyi sıfırla</button>
@@ -956,6 +1027,7 @@ function renderSettings() {
   $('#rate').oninput = e => { st.rate = +e.target.value; App.save(); };
   $('#test').onclick = () => Voice.ar('أَ بَ تَ');
   $('#rpt').onclick = () => parentGate(() => { Report.ok = true; go('rapor'); });
+  if (!Hw.off) $('#rdp').onclick = () => parentGate(() => { Report.ok = Report.redo = true; go('rapor'); });
   $('#ua').onchange = e => {
     if (e.target.checked) {
       e.target.checked = false;
